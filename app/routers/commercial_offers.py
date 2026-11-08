@@ -237,9 +237,27 @@ def update_offer_status(offer_id: int, data: Dict[str, Any]):
     new_status = data.get("status", "EMITIDA").upper()
     with get_db() as db:
         with db.cursor() as cur:
-            cur.execute("UPDATE proposals SET status = %s, updated_at = NOW() WHERE id = %s RETURNING id, status;", (new_status, offer_id))
-            db.commit()
+            cur.execute(
+                "UPDATE proposals SET status = %s, updated_at = NOW() WHERE id = %s RETURNING id, proposal_number, customer_nit, status;",
+                (new_status, offer_id)
+            )
             row = cur.fetchone()
             if not row:
                 raise HTTPException(status_code=404, detail="Oferta no encontrada.")
-            return {"status": "ok", "message": f"Estado actualizado a {new_status}."}
+            nit = row.get("customer_nit") or ""
+            prop_num = row.get("proposal_number") or f"ID-{offer_id}"
+            if nit:
+                cust_st = "CLIENTE_ACTIVO" if new_status in ("ACEPTADA", "CONTRATO", "GANADO") else (
+                    "EN_NEGOCIACION" if new_status in ("ENVIADA", "OFERTADA", "PRE_OFERTA_ENVIADA", "NEGOCIACION", "SEGUIMIENTO") else None
+                )
+                if cust_st:
+                    cur.execute("UPDATE customers SET status = %s, updated_at = NOW() WHERE nit = %s;", (cust_st, nit))
+                cur.execute(
+                    """
+                    INSERT INTO commercial_logs (customer_nit, interaction_type, occurred_at, summary, observations)
+                    VALUES (%s, 'CAMBIO_ESTADO', NOW(), %s, %s);
+                    """,
+                    (nit, f"Oferta {prop_num} actualizada a {new_status}", f"Transición comercial registrada en CORALIS-PS: estado {new_status}.")
+                )
+            db.commit()
+            return {"status": "ok", "message": f"Estado actualizado a {new_status} y registrado en bitácora."}

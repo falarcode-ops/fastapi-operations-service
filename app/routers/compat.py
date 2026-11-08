@@ -258,14 +258,14 @@ def pipeline_summary(request_type: Optional[str] = "FORMAL_INBOUND"):
             total_proposals = int((cur.fetchone() or {"count": 0})["count"])
             return {
                 "stages": {
-                    "NUEVO": status_map.get("NUEVO", 0),
-                    "ASIGNADO": status_map.get("CONTACTO_INICIAL", 0),
-                    "VISITA_AGENDADA": status_map.get("DIAGNOSTIC_SCHEDULED", 0),
-                    "PRE_OFERTA_ENVIADA": status_map.get("OFERTADA", 0),
-                    "NEGOCIACION": status_map.get("NEGOCIACION", 0),
-                    "CONTRATO": status_map.get("CONTRATO", 0),
+                    "NUEVO": status_map.get("NUEVO", 0) + status_map.get("NUEVA", 0),
+                    "ASIGNADO": status_map.get("CONTACTO_INICIAL", 0) + status_map.get("ASIGNADA", 0) + status_map.get("ASIGNADO", 0),
+                    "VISITA_AGENDADA": status_map.get("DIAGNOSTIC_SCHEDULED", 0) + status_map.get("VISITA_AGENDADA", 0),
+                    "PRE_OFERTA_ENVIADA": status_map.get("OFERTADA", 0) + status_map.get("ENVIADA", 0) + status_map.get("EMITIDA", 0) + status_map.get("PRE_OFERTA_ENVIADA", 0),
+                    "NEGOCIACION": status_map.get("NEGOCIACION", 0) + status_map.get("SEGUIMIENTO", 0),
+                    "CONTRATO": status_map.get("CONTRATO", 0) + status_map.get("ACEPTADA", 0),
                     "GANADO": status_map.get("GANADO", 0),
-                    "PERDIDO": status_map.get("PERDIDO", 0)
+                    "PERDIDO": status_map.get("PERDIDO", 0) + status_map.get("RECHAZADA", 0)
                 },
                 "advisors": [{"name": "Fabián Andrés Alarcón Chávez", "count": total_proposals}],
                 "totals": {"all": total_proposals, "own": total_proposals}
