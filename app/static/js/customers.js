@@ -92,11 +92,18 @@ function openCompanyFormModal(nit = null) {
             }
         });
 
-    document.getElementById('company-form-modal').classList.add('active');
+    const modal = document.getElementById('company-form-modal');
+    if (modal) {
+        modal.style.zIndex = '10005';
+        modal.classList.add('active');
+    }
 }
 
 function closeCompanyFormModal() {
-    document.getElementById('company-form-modal').classList.remove('active');
+    const modal = document.getElementById('company-form-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
 }
 
 async function submitCompanyForm(event) {
@@ -133,10 +140,16 @@ async function submitCompanyForm(event) {
         }
 
         closeCompanyFormModal();
+        if (typeof showToast === 'function') showToast('Ficha del cliente actualizada con éxito', 'success');
         // Refresh local cache and list
-        await loadCustomers();
-        if (isEdit) {
-            // Refresh detail modal
+        if (typeof loadCustomers === 'function') await loadCustomers();
+        
+        // If opened from request modal, refresh the request view title and company name
+        if (window.currentViewedReq && (window.currentViewedReq.customer_nit === nit || window.currentViewedReq.nit === nit)) {
+            window.currentViewedReq.company_name = payload.company_name;
+            const compTitleEl = document.getElementById('view-req-comp-name');
+            if (compTitleEl) compTitleEl.innerText = payload.company_name;
+        } else if (isEdit && typeof openCustomerModal === 'function') {
             openCustomerModal(nit);
         }
     } catch (e) {

@@ -1,9 +1,9 @@
 {
-  "version": "1.7.9",
+  "version": "1.7.10",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Unificación definitiva de Oferta Comercial: eliminación de selector de pre-oferta en generador, remoción de botón redundante de PDF y activación de apertura directa de PDF en el navegador (inline disposition).",
+  "description": "Elevación de z-index a 10005 para Ficha Cliente en primer plano sobre modal de requerimiento e implementación de persistencia REST PUT /api/customers/{nit}.",
   "updated": "2026-11-07",
   "last_updated": "2026-11-07"
 }

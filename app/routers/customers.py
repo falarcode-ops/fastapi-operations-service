@@ -17,6 +17,19 @@ class CustomerCreate(BaseModel):
     city: Optional[str] = None
     observations: Optional[str] = None
 
+class CustomerUpdate(BaseModel):
+    company_name: Optional[str] = None
+    sector: Optional[str] = None
+    status: Optional[str] = None
+    customer_type: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    city: Optional[str] = None
+    department: Optional[str] = None
+    assigned_user: Optional[str] = None
+    observations: Optional[str] = None
+
 class ContactCreate(BaseModel):
     customer_nit: str
     name: str
@@ -80,6 +93,40 @@ def get_customer_detail(nit: str):
                 "logs": logs
             })
             return res
+
+@router.put("/{nit}")
+def update_customer(nit: str, data: CustomerUpdate):
+    with get_db() as db:
+        with db.cursor() as cur:
+            cur.execute("SELECT * FROM customers WHERE nit = %s", (nit,))
+            existing = cur.fetchone()
+            if not existing:
+                raise HTTPException(status_code=404, detail="Cliente no encontrado.")
+            
+            cur.execute("""
+                UPDATE customers
+                SET company_name = COALESCE(%s, company_name),
+                    sector = COALESCE(%s, sector),
+                    status = COALESCE(%s, status),
+                    customer_type = COALESCE(%s, customer_type),
+                    email = COALESCE(%s, email),
+                    phone = COALESCE(%s, phone),
+                    address = COALESCE(%s, address),
+                    city = COALESCE(%s, city),
+                    observations = COALESCE(%s, observations),
+                    updated_at = NOW()
+                WHERE nit = %s
+                RETURNING *;
+            """, (
+                data.company_name, data.sector, data.status, data.customer_type,
+                data.email, data.phone, data.address, data.city, data.observations,
+                nit
+            ))
+            updated = cur.fetchone()
+            if data.company_name:
+                cur.execute("UPDATE proposals SET client_name = %s WHERE customer_nit = %s", (data.company_name, nit))
+            db.commit()
+            return dict(updated) if updated else {}
 
 @router.post("/contacts")
 def add_contact(data: ContactCreate):
