@@ -101,7 +101,13 @@ def list_requests(
                     "contact_email": r["contact_email"] or "",
                     "contact_phone": r["contact_phone"] or "",
                     "vertical": "Servicios Profesionales B2B",
-                    "status": "COTIZADA" if r["status"] == "ENVIADA" else ("ASIGNADA" if r["status"] == "DIAGNOSTIC_SCHEDULED" else "NUEVA"),
+                    "status": (
+                        "NEGOCIACION" if r["status"] in ("NEGOCIACION", "SEGUIMIENTO")
+                        else "COTIZADA" if r["status"] in ("ENVIADA", "EMITIDA", "OFERTADA", "PRE_OFERTA_ENVIADA", "COTIZADA")
+                        else "GANADA" if r["status"] in ("ACEPTADA", "CONTRATO", "GANADO")
+                        else "ASIGNADA" if r["status"] in ("ASIGNADA", "ASIGNADO", "CONTACTO_INICIAL", "DIAGNOSTIC_SCHEDULED", "VISITA_AGENDADA")
+                        else "NUEVA"
+                    ),
                     "pipeline_stage": r["status"] or "NUEVO",
                     "assigned_salesperson": r.get("assigned_salesperson") or "Fabián Andrés Alarcón Chávez",
                     "created_at": r["created_at"].isoformat() if r["created_at"] else None,

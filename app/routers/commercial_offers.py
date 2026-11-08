@@ -92,24 +92,36 @@ def create_offer(data: Dict[str, Any]):
             cust = _lookup_customer(cur, nit)
             client_name = cust.get("company_name") or f"Cliente {nit}"
 
-            cur.execute("SELECT COUNT(*) FROM proposals;")
-            count = (cur.fetchone() or {'count': 0})['count'] + 1
-            prop_num = f"PROP-2026-{count:03d}"
-
             total_val = est_impl + (est_month * 12) * (1.0 - (disc_pct / 100.0))
+            scope_str = f"Oferta Comercial Directa CORALIS-PS. Paquete: {pkg_code}. Modalidad: {pay_mode}."
+            notes_str = f"Impl: {est_impl} | Mes: {est_month} | Desc: {disc_pct}% | {notes}"
 
-            cur.execute("""
-                INSERT INTO proposals (
-                    proposal_number, customer_nit, client_name, title, 
-                    scope_description, estimated_value, status, submission_date, notes, request_type
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'FORMAL_INBOUND')
-                RETURNING id, proposal_number;
-            """, (
-                prop_num, nit, client_name, pkg_code,
-                f"Oferta Comercial Directa CORALIS-PS. Paquete: {pkg_code}. Modalidad: {pay_mode}.",
-                total_val, "EMITIDA", date.today(),
-                f"Impl: {est_impl} | Mes: {est_month} | Desc: {disc_pct}% | {notes}"
-            ))
+            cur.execute(
+                "SELECT id, proposal_number, status FROM proposals WHERE customer_nit = %s AND status NOT IN ('GANADO', 'PERDIDO', 'RECHAZADA') ORDER BY id ASC LIMIT 1;",
+                (nit,)
+            )
+            existing = cur.fetchone()
+            if existing:
+                new_st = existing["status"] if existing["status"] in ("NEGOCIACION", "ACEPTADA", "CONTRATO") else "EMITIDA"
+                cur.execute("""
+                    UPDATE proposals
+                    SET client_name = %s, title = %s, scope_description = %s,
+                        estimated_value = %s, status = %s, submission_date = %s,
+                        notes = %s, assigned_salesperson = 'Fabián Andrés Alarcón Chávez', updated_at = NOW()
+                    WHERE id = %s
+                    RETURNING id, proposal_number;
+                """, (client_name, pkg_code, scope_str, total_val, new_st, date.today(), notes_str, existing["id"]))
+            else:
+                cur.execute("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM proposals;")
+                next_id = (cur.fetchone() or {'next_id': 1})['next_id']
+                prop_num = f"PROP-2026-{next_id:03d}"
+                cur.execute("""
+                    INSERT INTO proposals (
+                        proposal_number, customer_nit, client_name, title, 
+                        scope_description, estimated_value, status, submission_date, notes, request_type, assigned_salesperson
+                    ) VALUES (%s, %s, %s, %s, %s, %s, 'EMITIDA', %s, %s, 'FORMAL_INBOUND', 'Fabián Andrés Alarcón Chávez')
+                    RETURNING id, proposal_number;
+                """, (prop_num, nit, client_name, pkg_code, scope_str, total_val, date.today(), notes_str))
             db.commit()
             created = cur.fetchone()
             return {
