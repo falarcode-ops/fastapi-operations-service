@@ -1,7 +1,9 @@
 {
-  "version": "1.5.3",
+  "version": "1.7.7",
   "name": "CORALIS-PS",
+  "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "CORALIS-PS (v1.5.3): Plataforma adaptada de servicios profesionales B2B para Consultoría de Procesos, Automatización (n8n/Python) y BI (Power BI/PostgreSQL). Cockpit de desempeño y telemetría comercial 100% integrados.",
-  "updated": "2026-10-03"
+  "description": "Corrección de sintaxis y exportación global en commercial-pre-quotes.js: reactivación del generador y visor interactivo de Oferta Comercial SOW con edición de setup, recurrencia mensual y SLA.",
+  "updated": "2026-11-07",
+  "last_updated": "2026-11-07"
 }

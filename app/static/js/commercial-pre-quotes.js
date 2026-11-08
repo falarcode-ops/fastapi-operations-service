@@ -1,3 +1,29 @@
+function toggleUnifiedModalFullscreen() {
+    const card = document.getElementById('unified-modal-card');
+    const modal = document.getElementById('unified-sgsst-modal');
+    const btn = document.getElementById('btn-unified-fullscreen');
+    if (!card || !modal) return;
+    const isFs = card.classList.toggle('modal-fullscreen-active');
+    if (isFs) {
+        modal.style.padding = '0';
+        card.style.maxWidth = '100vw';
+        card.style.width = '100vw';
+        card.style.height = '100vh';
+        card.style.maxHeight = '100vh';
+        card.style.borderRadius = '0';
+        if (btn) btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    } else {
+        modal.style.padding = '10px';
+        card.style.maxWidth = '1380px';
+        card.style.width = '95vw';
+        card.style.height = '92vh';
+        card.style.maxHeight = '92vh';
+        card.style.borderRadius = '12px';
+        if (btn) btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    }
+}
+window.toggleUnifiedModalFullscreen = toggleUnifiedModalFullscreen;
+
 async function openUnifiedSgsstCommercialModal(req = null, defaultType = 'PRE_OFFER') {
     const existing = document.getElementById('unified-sgsst-modal');
     if (existing) existing.remove();
@@ -8,10 +34,10 @@ async function openUnifiedSgsstCommercialModal(req = null, defaultType = 'PRE_OF
     const nitVal = req ? safeString(req.customer_nit) : '';
     const companyVal = req ? safeString(req.company_name) : '';
     const reqNum = req ? safeString(req.request_number) : '';
-    const planName = req ? safeString(req.plan || req.plan_recommended || 'SG-SST') : 'SG-SST';
+    const planName = req ? safeString(req.plan || req.plan_recommended || 'SUITE-PYME-OPS') : 'SUITE-PYME-OPS';
 
-    let defaultImpl = 1500000;
-    let defaultMonthly = 500000;
+    let defaultImpl = 2800000;
+    let defaultMonthly = 490000;
 
     if (req) {
         if (req.estimated_implementation && Number(req.estimated_implementation) > 0) {
@@ -24,183 +50,209 @@ async function openUnifiedSgsstCommercialModal(req = null, defaultType = 'PRE_OF
         const rawPlan = req.plan_recommended || req.plan || (typeof req.details === 'object' ? (req.details.plan || req.details.plan_recommended) : req.details);
         const planStr = safeString(rawPlan).toUpperCase();
 
-        if (planStr.includes('ADMINISTRA')) {
-            defaultImpl = 1800000;
-            defaultMonthly = 650000;
-        } else if (planStr.includes('AUDITORI') || planStr.includes('MANTENIMIENTO')) {
-            defaultImpl = 1200000;
-            defaultMonthly = 450000;
-        } else if (planStr.includes('DIAGNOSTICO') || planStr.includes('DISEÑO')) {
-            defaultImpl = 950000;
+        if (planStr.includes('SUITE') || planStr.includes('TRIANGULO') || planStr.includes('PYME')) {
+            defaultImpl = 2800000;
+            defaultMonthly = 490000;
+        } else if (planStr.includes('TIER 2') || planStr.includes('TIER2')) {
+            defaultImpl = 7500000;
+            defaultMonthly = 0;
+        } else if (planStr.includes('TIER 3') || planStr.includes('TIER3') || planStr.includes('RETAINER')) {
+            defaultImpl = 0;
+            defaultMonthly = 2500000;
+        } else if (planStr.includes('TIER 1') || planStr.includes('TIER1') || planStr.includes('QUICKWIN')) {
+            defaultImpl = 2200000;
             defaultMonthly = 0;
         }
     }
 
-    const defaultNotesOffer = req ? `Pre-Oferta Preliminar de Servicios SG-SST solicitados vía web (Solicitud ${reqNum}). Valores estimados según el plan ${planName}. Sujetos a confirmación técnica en visita presencial.` : 'Pre-Oferta Preliminar de Servicios SG-SST. Valores sujetos a confirmación técnica presencial.';
+    const defaultNotesOffer = req ? `* Propuesta de Servicios Profesionales CORALIS-PS para ${companyVal} (Solicitud ${reqNum}).\n\nCondiciones Comerciales & Modelo SaaS:\n- Modelo SaaS & Propiedad Intelectual: Servicio bajo suscripción SaaS. El software y código fuente son propiedad exclusiva del Ing. Fabián Andrés Alarcón Chávez; el cliente adquiere derecho de uso sin cesión de licencias propietarias ni código. Al finalizar el contrato cesa el uso del software y se entrega volcado íntegro de los datos de la entidad.\n- Alcance del Setup (Desarrollo): Remunera consultoría técnica, análisis de procesos, definición de rutas críticas (lectura, facturación, cartera), parametrización y recursos tecnológicos.\n- Régimen Tributario: Persona Natural No Responsable de IVA (Art. 437 Par. 3 y Art. 616-2 E.T. - Tarifa 0% IVA). Legalizado por el cliente vía Documento Soporte Electrónico (DSE) en Alegra.\n- Forma de pago Setup: 50% anticipo al acta de inicio y 50% contra entrega a satisfacción en producción.\n- Cobro recurrente: Cuenta de Cobro emitida los primeros 5 días de cada mes calendario vencido.\n- Soporte & SLA: Tiempo de respuesta garantizado < 24 horas hábiles.` : `* Propuesta de Servicios Profesionales de Ingeniería CORALIS-PS.\n\nCondiciones Comerciales & Modelo SaaS:\n- Modelo SaaS & Propiedad Intelectual: Modalidad SaaS. El software y código pertenecen al Ing. Fabián Andrés Alarcón Chávez; derecho de uso mientras el convenio esté vigente sin cesión de licencia propietaria ni código. Datos 100% de la entidad.\n- Alcance del Setup (Desarrollo): Consultoría técnica, definición de rutas críticas de procesos, parametrización a la medida y recursos tecnológicos.\n- Régimen Tributario: Persona Natural No Responsable de IVA (0% IVA). Legalizado vía DSE en Alegra.\n- Forma de pago Setup: 50% anticipo / 50% contra entrega en producción.\n- Cobro recurrente: Cuenta de Cobro primeros 5 días de cada mes.\n- Soporte y Garantía técnica: Tiempo de respuesta técnica < 24 horas hábiles.`;
 
     const html = `
-    <div class="modal-overlay active" id="unified-sgsst-modal" onclick="if(event.target===this)closeUnifiedSgsstModal()">
-        <div class="modal-card" style="max-width:680px; max-height:92vh; overflow-y:auto;" onclick="event.stopPropagation()">
-            <div class="modal-header">
-                <h3 id="unified-modal-title" style="display:flex; align-items:center; gap:8px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span>Generador Comercial</span>
+    <div class="modal-overlay active" id="unified-sgsst-modal" style="padding:10px; align-items:center; justify-content:center; z-index:9999;" onclick="if(event.target===this)closeUnifiedSgsstModal()">
+        <div class="modal-card" id="unified-modal-card" style="max-width:1380px; width:95vw; height:92vh; max-height:92vh; display:flex; flex-direction:column; padding:0; overflow:hidden; border-radius:12px; transition:all 0.25s ease;" onclick="event.stopPropagation()">
+            <div class="modal-header" style="padding:12px 20px; background:var(--card-bg); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                <h3 id="unified-modal-title" style="display:flex; align-items:center; gap:10px; margin:0; font-size:1.05rem;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>Generador Comercial & Propuestas SOW (CORALIS-PS)</span>
                 </h3>
-                <button class="modal-close" onclick="closeUnifiedSgsstModal()" aria-label="Cerrar" title="Cerrar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18"></line></svg>
-                </button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="action-icon-btn" id="btn-unified-fullscreen" onclick="toggleUnifiedModalFullscreen()" title="Alternar modo pantalla completa" aria-label="Pantalla completa" style="padding:6px; border-radius:6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                    </button>
+                    <button class="modal-close" onclick="closeUnifiedSgsstModal()" aria-label="Cerrar" title="Cerrar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18"></line></svg>
+                    </button>
+                </div>
             </div>
-            <div style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+            
+            <!-- BODY EN 2 COLUMNAS AMPLIAS (PANTALLA COMPLETA / ALTA VISIBILIDAD) -->
+            <div style="flex:1 1 auto; overflow-y:auto; padding:20px 24px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:24px; min-height:0;">
                 
-                <!-- MODALITY SELECTOR TABS (2 MODES ALIGNED WITH ALEGRA) -->
-                <div style="display:flex; background:rgba(0,0,0,0.04); padding:4px; border-radius:8px; border:1px solid var(--border-color); gap:4px;">
-                    <button type="button" id="un-tab-pre-offer" onclick="switchUnifiedDocType('PRE_OFFER')" style="flex:1; padding:8px 4px; border:none; border-radius:6px; font-weight:700; font-size:0.8rem; cursor:pointer; background:var(--accent-primary); color:white; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                        Pre-Oferta
-                    </button>
-                    <button type="button" id="un-tab-formal-offer" onclick="switchUnifiedDocType('FORMAL_OFFER')" style="flex:1; padding:8px 4px; border:none; border-radius:6px; font-weight:700; font-size:0.8rem; cursor:pointer; background:transparent; color:var(--text-muted); transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        Oferta Formal (Alegra)
-                    </button>
-                </div>
-
-                <div id="un-modality-info" style="padding:10px 14px; background:rgba(0,120,255,0.08); border-left:4px solid var(--accent-primary); border-radius:6px; font-size:0.82rem; color:var(--text-primary); line-height:1.4; display:flex; align-items:flex-start; gap:8px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                    <span><strong>Pre-Oferta Comercial:</strong> Estructura completa pre-cargada con parámetros Alegra. Emite propuesta preliminar sujeta a verificación en visita presencial.</span>
-                </div>
-
-                <!-- PRE-LOADED CUSTOMER INFO (SHARED ACROSS ALL MODES) -->
-                <div class="form-group" style="margin:0;">
-                    <label>NIT del Cliente *</label>
-                    <input type="text" id="of-nit" placeholder="900123456-1" value="${nitVal}" style="width:100%;" oninput="autoLookupUnifiedCustomer(this.value)">
-                    <div id="of-customer-info" style="margin-top:5px; font-size:0.83rem; font-weight:600; color:var(--accent-primary);">
-                        ${companyVal ? `<span style="display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Empresa: <strong>${companyVal}</strong></span>` : 'Buscando cliente en CRM...'}
+                <!-- COLUMNA IZQUIERDA: CONFIGURACIÓN DE PARÁMETROS -->
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    
+                    <!-- SELECTOR DE MODALIDAD -->
+                    <div style="display:flex; background:rgba(0,0,0,0.04); padding:4px; border-radius:8px; border:1px solid var(--border-color); gap:6px;">
+                        <button type="button" id="un-tab-pre-offer" onclick="switchUnifiedDocType('PRE_OFFER')" style="flex:1; padding:9px 12px; border:none; border-radius:6px; font-weight:700; font-size:0.85rem; cursor:pointer; background:var(--accent-primary); color:white; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            Pre-Oferta Comercial
+                        </button>
+                        <button type="button" id="un-tab-formal-offer" onclick="switchUnifiedDocType('FORMAL_OFFER')" style="flex:1; padding:9px 12px; border:none; border-radius:6px; font-weight:700; font-size:0.85rem; cursor:pointer; background:transparent; color:var(--text-muted); transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            Oferta Formal (CORALIS-PS)
+                        </button>
                     </div>
-                </div>
 
-                <!-- ITEM SELECTION CHECKBOXES -->
-                <div style="background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:8px; padding:10px 14px;">
-                    <div style="font-size:0.8rem; font-weight:700; color:var(--text-primary); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-                        <span>Ítems a Incluir en la Cotización:</span>
+                    <div id="un-modality-info" style="padding:10px 14px; background:rgba(0,120,255,0.08); border-left:4px solid var(--accent-primary); border-radius:6px; font-size:0.82rem; color:var(--text-primary); line-height:1.4; display:flex; align-items:flex-start; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <span><strong>Pre-Oferta Comercial:</strong> Estructura rápida para dimensionamiento inicial de la solución y propuesta preliminar.</span>
                     </div>
-                    <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:0.82rem; color:var(--text-secondary);">
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                            <input type="checkbox" id="chk-item-impl" checked onchange="toggleUnifiedItemSelection()">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-                            Implementación SG-SST
-                        </label>
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                            <input type="checkbox" id="chk-item-monthly" checked onchange="toggleUnifiedItemSelection()">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            Acompañamiento Mensual
-                        </label>
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                            <input type="checkbox" id="chk-item-visit" onchange="toggleUnifiedItemSelection()">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            Visita Técnica Diagnóstica
-                        </label>
-                    </div>
-                </div>
 
-                <!-- PLAN & PAYMENT FREQUENCY (ALEGRA PARAMS) -->
-                <div id="un-plan-payment-row" style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px;">
+                    <!-- CLIENTE / NIT -->
                     <div class="form-group" style="margin:0;">
-                        <label>Plan / Paquete de Servicio *</label>
-                        <select id="of-pkg-code" onchange="autofillPriceFromPlan()" style="width:100%;">
-                            <option value="">Cargando planes...</option>
-                        </select>
+                        <label style="font-weight:600; font-size:0.85rem;">NIT o Identificación del Cliente *</label>
+                        <input type="text" id="of-nit" placeholder="Ej: 900.876.543-1" value="${nitVal}" style="width:100%; font-size:0.9rem;" oninput="autoLookupUnifiedCustomer(this.value)">
+                        <div id="of-customer-info" style="margin-top:6px; font-size:0.85rem; font-weight:600; color:var(--accent-primary);">
+                            ${companyVal ? `<span style="display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Empresa: <strong>${companyVal}</strong></span>` : 'Buscando cliente en CRM...'}
+                        </div>
                     </div>
-                    <div class="form-group" style="margin:0;">
-                        <label>Modalidad de Pago</label>
-                        <select id="of-payment-mode" onchange="calcOfferAnnual()" style="width:100%;">
-                            <option value="MENSUAL">Mensual (0% desc.)</option>
-                            <option value="SEMESTRAL">Semestral (10% desc. mensualidades)</option>
-                            <option value="ANUAL">Anual (15% desc. · Mejor Precio)</option>
-                        </select>
+
+                    <!-- BLOQUES A INCLUIR EN LA COTIZACIÓN -->
+                    <div style="background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:8px; padding:12px 14px;">
+                        <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                            <span>Bloques de Servicio a Incluir:</span>
+                        </div>
+                        <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:0.82rem; color:var(--text-secondary);">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" id="chk-item-impl" checked onchange="toggleUnifiedItemSelection()">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                                Bloque 1: Desarrollos a la Medida (Setup)
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" id="chk-item-monthly" checked onchange="toggleUnifiedItemSelection()">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Bloques 2 & 3: Soporte Continuo & Cloud
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" id="chk-item-visit" onchange="toggleUnifiedItemSelection()">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                Diagnóstico Presencial en Campo
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PAQUETE Y MODALIDAD -->
+                    <div id="un-plan-payment-row" style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Plan o Paquete de Servicio *</label>
+                            <select id="of-pkg-code" onchange="autofillPriceFromPlan()" style="width:100%; font-size:0.88rem;">
+                                <option value="">Cargando planes...</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Modalidad de Pago</label>
+                            <select id="of-payment-mode" onchange="calcOfferAnnual()" style="width:100%; font-size:0.88rem;">
+                                <option value="MENSUAL">Mensual (Convenio 36M / Estándar)</option>
+                                <option value="SEMESTRAL">Semestral (10% desc. mensualidades)</option>
+                                <option value="ANUAL">Anual (15% desc. pago anticipado)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- PRECIOS -->
+                    <div id="un-pricing-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Valor Setup / Implantación (COP) *</label>
+                            <input type="text" id="of-impl-price" value="$ ${defaultImpl.toLocaleString('es-CO')}" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();" style="font-size:0.9rem; font-weight:600;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Canon Mensual Soporte & Cloud (COP) *</label>
+                            <input type="text" id="of-monthly-price" value="$ ${defaultMonthly.toLocaleString('es-CO')}" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();" style="font-size:0.9rem; font-weight:600;">
+                        </div>
+                    </div>
+
+                    <!-- DESCUENTO -->
+                    <div id="un-discount-row" style="display:grid; grid-template-columns:0.8fr 1.2fr; gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Descuento Especial (%)</label>
+                            <input type="number" id="of-discount-pct" value="0" min="0" max="100" oninput="calcOfferAnnual()" style="font-size:0.9rem;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Razón del descuento</label>
+                            <input type="text" id="of-discount-reason" placeholder="Convenio Comunitario 36M / Tarifa Preferencial" style="font-size:0.88rem;">
+                        </div>
+                    </div>
+
+                    <!-- ZONA DE VISITA (SI APLICA) -->
+                    <div id="un-visit-zone-row" style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Zona de Diagnóstico Presencial</label>
+                            <select id="pq-zone-select" onchange="updatePqVisitPrice()" style="width:100%; font-size:0.88rem;">
+                                <option value="">Cargando zonas...</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Costo Visita (COP)</label>
+                            <input type="text" id="pq-visit-price" value="$ 0" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();" style="font-size:0.9rem;">
+                        </div>
+                    </div>
+
+                    <!-- PARÁMETROS OFERTA FORMAL -->
+                    <div id="un-formal-params-row" style="display:none; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Vigencia Comercial (días)</label>
+                            <input type="number" id="of-validity" value="30" min="1" style="font-size:0.9rem;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label style="font-weight:600; font-size:0.85rem;">Anticipo Setup (%)</label>
+                            <input type="number" id="of-advance-pct" value="50" min="0" max="100" style="font-size:0.9rem;">
+                        </div>
                     </div>
                 </div>
 
-                <!-- IMPL & MONTHLY PRICING (ALEGRA PARAMS) -->
-                <div id="un-pricing-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                    <div class="form-group" style="margin:0;">
-                        <label>Valor Implementación (COP) *</label>
-                        <input type="text" id="of-impl-price" value="$ ${defaultImpl.toLocaleString('es-CO')}" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();">
+                <!-- COLUMNA DERECHA: RESUMEN ECONÓMICO, CONDICIONES & ACCIONES -->
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    
+                    <!-- TARJETA DESTACADA DE RESUMEN ECONÓMICO -->
+                    <div id="un-annual-box" style="background:linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,95,70,0.12)); border:1.5px solid rgba(16,185,129,0.4); border-radius:10px; padding:16px 18px; display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(16,185,129,0.25); padding-bottom:8px;">
+                            <span id="un-total-box-label" style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.92rem; color:var(--text-primary);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                Inversión Inicial (Setup + 1er Mes):
+                            </span>
+                            <span id="of-annual-total" style="color:#059669; font-weight:800; font-size:1.25rem;">$0 COP</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4;">
+                            <div>• <strong>Régimen:</strong> Persona Natural No Responsable de IVA (Tarifa 0% IVA).</div>
+                            <div>• <strong>Legalización:</strong> Documento Soporte Electrónico (DSE) en Alegra.</div>
+                            <div>• <strong>Garantía:</strong> Soporte técnico y acompañamiento continuo incluido.</div>
+                        </div>
                     </div>
-                    <div class="form-group" style="margin:0;">
-                        <label>Valor Mensual (COP) *</label>
-                        <input type="text" id="of-monthly-price" value="$ ${defaultMonthly.toLocaleString('es-CO')}" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();">
-                    </div>
-                </div>
 
-                <!-- DISCOUNTS & REASON (ALEGRA PARAMS) -->
-                <div id="un-discount-row" style="display:grid; grid-template-columns:0.8fr 1.2fr; gap:12px;">
-                    <div class="form-group" style="margin:0;">
-                        <label>Descuento (%)</label>
-                        <input type="number" id="of-discount-pct" value="0" min="0" max="100" oninput="calcOfferAnnual()">
+                    <!-- OBSERVACIONES & NOTA LEGAL ESPECÍFICA (AMPLIO Y CONFORTABLE) -->
+                    <div class="form-group" style="margin:0; flex:1 1 auto; display:flex; flex-direction:column;">
+                        <label id="un-notes-label" style="font-weight:600; font-size:0.85rem; margin-bottom:6px;">Términos, Cláusula de Permanencia y Observaciones Legales</label>
+                        <textarea id="of-notes" rows="9" placeholder="Observaciones contractuales..." style="width:100%; flex:1 1 auto; min-height:160px; resize:vertical; font-size:0.84rem; line-height:1.45; font-family:var(--font-sans); padding:10px 12px; border-radius:8px;">${defaultNotesOffer}</textarea>
                     </div>
-                    <div class="form-group" style="margin:0;">
-                        <label>Razón del descuento</label>
-                        <input type="text" id="of-discount-reason" placeholder="Cliente referido, paquete especial, etc.">
+
+                    <div id="un-generating-status" style="display:none; text-align:center; padding:10px; color:var(--accent-primary); font-weight:600;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin" style="vertical-align:text-bottom; margin-right:8px;"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                        Procesando documento oficial...
                     </div>
-                </div>
 
-                <!-- VISIT PRICING ZONE SELECTION -->
-                <div id="un-visit-zone-row" style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px;">
-                    <div class="form-group" style="margin:0;">
-                        <label>Zona de Visita Técnica *</label>
-                        <select id="pq-zone-select" onchange="updatePqVisitPrice()" style="width:100%;">
-                            <option value="">Cargando zonas...</option>
-                        </select>
+                    <!-- BARRA DE ACCIONES INFERIOR -->
+                    <div style="display:flex; justify-content:flex-end; gap:12px; padding-top:8px; border-top:1px solid var(--border-color);">
+                        <button type="button" class="btn-secondary" onclick="closeUnifiedSgsstModal()" style="padding:9px 16px; font-weight:600;">Cancelar</button>
+                        <button type="button" class="btn-secondary" onclick="previewUnifiedSgsstPdf()" style="border:1.5px solid var(--accent-primary); color:var(--accent-primary); font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:9px 18px;" title="Ver vista previa del documento PDF">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            Vista Previa PDF
+                        </button>
+                        <button type="button" class="btn-primary" id="un-submit-btn" onclick="submitUnifiedSgsstCommercialForm()" title="Generar propuesta oficial" style="display:inline-flex; align-items:center; gap:6px; padding:9px 20px; font-weight:700;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            Generar Oferta
+                        </button>
                     </div>
-                    <div class="form-group" style="margin:0;">
-                        <label>Costo Visita (COP) *</label>
-                        <input type="text" id="pq-visit-price" value="$ 0" inputmode="numeric" oninput="handleCurrencyInputEvent(event); calcOfferAnnual();">
-                    </div>
-                </div>
-
-                <!-- FORMAL OFFER SPECIFIC PARAMS (VALIDITY & ADVANCE) -->
-                <div id="un-formal-params-row" style="display:none; grid-template-columns:1fr 1fr; gap:12px;">
-                    <div class="form-group" style="margin:0;">
-                        <label>Vigencia (días)</label>
-                        <input type="number" id="of-validity" value="15" min="1">
-                    </div>
-                    <div class="form-group" style="margin:0;">
-                        <label>Anticipo (%)</label>
-                        <input type="number" id="of-advance-pct" value="50" min="0" max="100">
-                    </div>
-                </div>
-
-                <!-- ANNUAL / PROPOSAL TOTAL SUMMARY CALCULATION (POSITIONED AT THE END BEFORE NOTES) -->
-                <div id="un-annual-box" style="background:rgba(0,200,100,0.08); border:1px solid rgba(0,200,100,0.3); border-radius:8px; padding:12px 14px; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
-                    <span id="un-total-box-label" style="display:inline-flex; align-items:center; gap:6px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                        <strong>Total propuesta inicial (1er mes + impl.):</strong>
-                    </span>
-                    <span id="of-annual-total" style="color:#2e7d32; font-weight:700; font-size:1.05rem;">$0 COP</span>
-                </div>
-
-                <!-- NOTES / DISCLAIMER LEGAL -->
-                <div class="form-group" style="margin:0;">
-                    <label id="un-notes-label">Observaciones / Nota Legal Específica</label>
-                    <textarea id="of-notes" rows="3" placeholder="Observaciones preliminares..." style="width:100%; resize:vertical; font-size:0.82rem;">${defaultNotesOffer}</textarea>
-                </div>
-
-                <div id="un-generating-status" style="display:none; text-align:center; padding:12px; color:var(--accent-primary); font-weight:600;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin" style="vertical-align:text-bottom; margin-right:6px;"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
-                    Procesando documento...
-                </div>
-
-                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
-                    <button class="btn-secondary btn-compact" onclick="closeUnifiedSgsstModal()">Cancelar</button>
-                    <button class="btn-secondary btn-compact" onclick="previewUnifiedSgsstPdf()" style="border:1px solid var(--accent-primary); color:var(--accent-primary); font-weight:600; display:inline-flex; align-items:center; gap:5px;" title="Ver vista previa del documento PDF">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        Vista Previa
-                    </button>
-                    <button class="btn-primary btn-compact" id="un-submit-btn" onclick="submitUnifiedSgsstCommercialForm()" title="Generar y emitir Pre-Oferta preliminar" style="display:inline-flex; align-items:center; gap:5px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                        Generar
-                    </button>
                 </div>
             </div>
         </div>
@@ -286,7 +338,7 @@ function switchUnifiedDocType(type) {
 
     const req = window.currentUnifiedReq;
     const reqNum = req ? safeString(req.request_number) : '';
-    const planName = req ? safeString(req.plan || req.plan_recommended || 'SG-SST') : 'SG-SST';
+    const planName = req ? safeString(req.plan || req.plan_recommended || 'SUITE-PYME-OPS') : 'SUITE-PYME-OPS';
 
     // Reset tab active styles
     [tabPreOffer, tabFormalOffer].forEach(b => {
@@ -295,7 +347,7 @@ function switchUnifiedDocType(type) {
 
     if (type === 'PRE_OFFER') {
         if (tabPreOffer) { tabPreOffer.style.background = 'var(--accent-primary)'; tabPreOffer.style.color = 'white'; }
-        infoEl.innerHTML = '<span style="display:flex; align-items:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg><span><strong>Pre-Oferta Comercial:</strong> Seleccione los ítems a incluir (Implementación SG-SST, Acompañamiento Mensual y/o Visita Técnica) según su necesidad.</span></span>';
+        infoEl.innerHTML = '<span style="display:flex; align-items:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg><span><strong>Pre-Oferta Comercial:</strong> Seleccione los bloques a incluir (Bloque 1: Desarrollos a la Medida, Bloques 2 & 3: Soporte Continuo & Cloud, Diagnóstico en Campo) según la necesidad del cliente.</span></span>';
         planPaymentRow.style.display = 'grid';
         pricingRow.style.display = 'grid';
         annualBox.style.display = 'flex';
@@ -308,17 +360,23 @@ function switchUnifiedDocType(type) {
         submitBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>Generar Pre-Oferta';
         if (notesTxt && (!notesTxt.value || notesTxt.value.includes('* Pre-Oferta Preliminar') || notesTxt.value.includes('Pre-Oferta Preliminar'))) {
             const reqText = reqNum ? ` (Solicitud ${reqNum})` : '';
-            notesTxt.value = `* Pre-Oferta Preliminar de Servicios SG-SST solicitados vía web${reqText}. Valores estimados según el plan ${planName}. Sujetos a confirmación técnica en visita presencial.\n\nCondiciones de pago: Contado (Consignación nacional y/o transferencia electrónica banco Davivienda, Cta. Ahorros # 455400047243 -Bancolombia Cta. Ahorros #634-000030-24 a nombre de ALACOR SAS). /Entrega: Instalaciones del cliente en pedidos superiores a 1'000.000 para ciudades principales, para pedidos menores a este el cliente debe asumir el flete - Los tiempos de Envió por transportadora están sujetos a los tiempos logísticos de estas (Tiempo de entrega: 3 días hábiles-sujeto a disponibilidad /Validez de la oferta: 20 días /Nota: Si algunas de las referencias cotizadas no están disponibles en el momento de recibir la orden de compra, estas pueden ser homologadas por una de otra marca que cumpla con estas características técnicas previo acuerdo con el Cliente.`;
+            notesTxt.value = `* Pre-Oferta Comercial de Servicios Profesionales CORALIS-PS${reqText}. Valores estimados según el paquete ${planName}.
+
+Condiciones Comerciales:
+- Régimen Tributario: Persona Natural No Responsable de IVA (Art. 437 Par. 3 y Art. 616-2 E.T. - Tarifa 0% IVA). Legalizado por el cliente vía Documento Soporte Electrónico (DSE) en Alegra.
+- Forma de pago Setup: 50% anticipo al acta de inicio y 50% contra entrega a satisfacción en producción.
+- Cobro recurrente: Cuenta de Cobro emitida los primeros 5 días de cada mes calendario vencido.
+- Soporte & SLA: Tiempo de respuesta técnica garantizado < 24 horas hábiles.`;
         }
     } else if (type === 'FORMAL_OFFER') {
         if (tabFormalOffer) { tabFormalOffer.style.background = 'var(--accent-primary)'; tabFormalOffer.style.color = 'white'; }
-        infoEl.innerHTML = '<span style="display:flex; align-items:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span><strong>Oferta Comercial Formal (Alegra):</strong> Estructura completa de estimación oficial. Crea cliente/ítems en la API de Alegra y genera la estimación oficial.</span></span>';
+        infoEl.innerHTML = '<span style="display:flex; align-items:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span><strong>Oferta Comercial Formal:</strong> Estructura completa de propuesta oficial generada directamente en CORALIS-PS con descarga inmediata en PDF.</span></span>';
         planPaymentRow.style.display = 'grid';
         pricingRow.style.display = 'grid';
         annualBox.style.display = 'flex';
         discountRow.style.display = 'grid';
         formalParamsRow.style.display = 'grid';
-        submitBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Generar Oferta Formal (Sincronizar Alegra)';
+        submitBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Generar Oferta Formal (CORALIS-PS)';
         if (notesTxt && notesTxt.value.includes('Pre-Oferta Preliminar')) {
             notesTxt.value = req ? `Generado automáticamente desde solicitud ${reqNum}.` : '';
         }
@@ -332,7 +390,7 @@ async function autofillPriceFromPlan() {
     if (!pkgCode) return;
     try {
         const res = await apiRequest(`${CMR_API}/pricing/quote?package_code=${encodeURIComponent(pkgCode)}&employees=5&risk_level=1`);
-        if (res && res.found) {
+        if (res && (res.found || res.implementation_price !== undefined)) {
             if (document.getElementById('of-impl-price')) document.getElementById('of-impl-price').value = '$ ' + parseCurrency(res.implementation_price || 0).toLocaleString('es-CO');
             if (document.getElementById('of-monthly-price')) document.getElementById('of-monthly-price').value = '$ ' + parseCurrency(res.monthly_price || 0).toLocaleString('es-CO');
             calcOfferAnnual();
@@ -673,5 +731,25 @@ async function loadPreQuotes(filter) {
     }
 }
 
-
-
+// Global Window Exports
+window.openOfferGeneratorModal = openOfferGeneratorModal;
+window.openPreQuoteGeneratorModal = openPreQuoteGeneratorModal;
+window.openUnifiedSgsstCommercialModal = openUnifiedSgsstCommercialModal;
+window.closeUnifiedSgsstModal = closeUnifiedSgsstModal;
+window.closeOfferModal = closeOfferModal;
+window.closePreQuoteModal = closePreQuoteModal;
+window.switchUnifiedDocType = switchUnifiedDocType;
+window.autofillPriceFromPlan = autofillPriceFromPlan;
+window.generateOffer = generateOffer;
+window.submitUnifiedSgsstCommercialForm = submitUnifiedSgsstCommercialForm;
+window.autoLookupUnifiedCustomer = autoLookupUnifiedCustomer;
+window.autoLookupPqCustomer = autoLookupPqCustomer;
+window.updatePqVisitPrice = updatePqVisitPrice;
+window.validatePqCustomer = validatePqCustomer;
+window.generatePreQuote = generatePreQuote;
+window.downloadPreQuotePdf = downloadPreQuotePdf;
+window.setPreQuotesPage = setPreQuotesPage;
+window.setPreQuotesPageSize = setPreQuotesPageSize;
+window.renderPreQuotesFromCache = renderPreQuotesFromCache;
+window.loadPreQuotes = loadPreQuotes;
+window.toggleUnifiedModalFullscreen = toggleUnifiedModalFullscreen;
