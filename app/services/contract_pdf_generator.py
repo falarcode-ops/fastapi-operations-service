@@ -89,7 +89,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: {c_name.upper()}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {doc_display}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" VALOR SETUP (Desarrollo): ${impl_val:,.0f} COP"), border="L")
+    pdf.cell(89, 4.5, clean_latin1(f" VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% entrega)"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" PLAZO DE PERMANENCIA: 36 meses obligatorios"), border="LB")
     pdf.cell(89, 4.5, clean_latin1(f" RÉGIMEN FISCAL: No Responsable de IVA (0%)"), border="RB", new_x="LMARGIN", new_y="NEXT")
@@ -162,7 +162,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
 
         ("CLÁUSULA DÉCIMA — PRUEBAS, IMPLANTACIÓN Y ACEPTACIÓN TÁCITA (UAT)",
          "Concluida la parametrización inicial del Setup, se abrirá un periodo de pruebas de 15 días hábiles. Si transcurrido dicho término EL CONTRATANTE no formula "
-         "observaciones técnicas fundadas por escrito, operará de pleno derecho la Aceptación Tácita a satisfacción y se liquidará el saldo pendiente de Setup."),
+         "observaciones técnicas fundadas por escrito, operará de pleno derecho la Aceptación Tácita a satisfacción y se liquidará el saldo del 50% pendiente de Setup."),
 
         ("CLÁUSULA DÉCIMA PRIMERA — DISPONIBILIDAD (SLA) Y EXCLUSIÓN DE FALLAS EXTERNAS",
          "Se garantiza soporte técnico continuo con atención < 24h hábiles. Se exonera de responsabilidad al contratista por indisponibilidad derivada de: "

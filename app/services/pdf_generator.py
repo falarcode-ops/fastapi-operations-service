@@ -189,16 +189,70 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.cell(142, 6.5, clean_latin1(" INVERSIÓN PRIMER MES (Setup + 1er Mes):"), border=1, fill=True, align="R")
     pdf.cell(44, 6.5, f"${subtotal_initial:,.0f} COP", border=1, fill=True, align="R", new_x="LMARGIN", new_y="NEXT")
 
-    # 5. Condiciones Comerciales & Cláusula de Permanencia
-    pdf.ln(3)
-    pdf.set_font("Helvetica", "B", 9)
+    # 5. FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS (DESTACADO SUPERIOR)
+    pdf.ln(2.2)
+    pdf.set_fill_color(236, 244, 252)
+    pdf.set_draw_color(175, 200, 225)
+    pdf.set_font("Helvetica", "B", 8.0)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 5.5, clean_latin1("CONDICIONES COMERCIALES, MODELO SAAS & RÉGIMEN FISCAL"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 5.0, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+
+    b_name = clean_latin1(cfg.get("bank_name") or "Bancolombia")
+    b_type = clean_latin1(cfg.get("bank_account_type") or "Ahorros")
+    b_num = clean_latin1(cfg.get("bank_account_number") or "Consultar con el consultor")
+    b_holder = clean_latin1(cfg.get("bank_account_holder") or c_name)
+    b_doc_val = clean_latin1(cfg.get("bank_account_holder_nit") or "")
+    if not b_doc_val or b_doc_val.strip() == "1.018.423.637":
+        b_doc_val = doc_display
+    else:
+        b_doc_val = f"C.C. {b_doc_val}" if not b_doc_val.upper().startswith("C.C.") else b_doc_val
+
+    bre_key = clean_latin1(cfg.get("bre_b_key") or "")
+    bre_type = clean_latin1(cfg.get("bre_b_key_type") or "Celular")
+    c_mail = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")
+
+    setup_half = impl_val * 0.5
+    y_box = pdf.get_y()
+
+    pdf.set_font("Helvetica", "", 6.7)
+    pdf.set_text_color(35, 40, 50)
+
+    # Fila 1
+    pdf.set_xy(12, y_box)
+    p1 = f"• Setup (${impl_val:,.0f}): 50% anticipo (${setup_half:,.0f} COP) y 50% contra entrega (${setup_half:,.0f} COP)."
+    pdf.cell(96, 4.0, clean_latin1(p1), border="L")
+    pdf.set_xy(108, y_box)
+    b1 = f"• Entidad: {b_name} · Cuenta de {b_type} N° {b_num}"
+    pdf.cell(90, 4.0, clean_latin1(b1), border="R", new_x="LMARGIN", new_y="NEXT")
+
+    # Fila 2
+    pdf.set_xy(12, y_box + 4.0)
+    p2 = f"• Mensualidad (${month_val:,.0f}/mes): Cobro anticipado primeros 5 dias de cada mes."
+    pdf.cell(96, 4.0, clean_latin1(p2), border="L")
+    pdf.set_xy(108, y_box + 4.0)
+    b2 = f"• Titular: {b_holder} · {b_doc_val}"
+    pdf.cell(90, 4.0, clean_latin1(b2), border="R", new_x="LMARGIN", new_y="NEXT")
+
+    # Fila 3
+    pdf.set_xy(12, y_box + 8.0)
+    p3 = "• Regimen: No Responsable IVA (0%). Legalizado via DSE en Alegra + RUT y PILA."
+    pdf.cell(96, 4.0, clean_latin1(p3), border="LB")
+    pdf.set_xy(108, y_box + 8.0)
+    bre_txt = f"• Llave Bre-B: {bre_key} ({bre_type}) · Soporte a: {c_mail}" if bre_key else f"• Envio de soportes: {c_mail}"
+    pdf.cell(90, 4.0, clean_latin1(bre_txt), border="RB", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_y(y_box + 12.0)
+    pdf.ln(2.0)
+
+    # 6. CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL (LETRA PEQUEÑA)
+    pdf.set_font("Helvetica", "B", 8.0)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(186, 4.5, clean_latin1("CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL"), new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_fill_color(250, 252, 255)
     pdf.set_draw_color(200, 215, 230)
-    pdf.set_font("Helvetica", "", 5.8)
-    pdf.set_text_color(40, 45, 55)
+    pdf.set_font("Helvetica", "", 5.3)
+    pdf.set_text_color(45, 50, 60)
 
     conditions_list = [
         "- Modelo SaaS & Propiedad Intelectual: El software, codigo fuente y arquitectura son propiedad exclusiva del Ing. Fabian Andres Alarcon Chavez. El cliente adquiere derecho de uso no exclusivo ni transferible durante la vigencia del convenio. Los datos de la operacion son 100% de la entidad.",
@@ -211,15 +265,14 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         "- Plantillas Genericas & Exencion Legal: Formatos de contratos, recibos, actas y notificaciones son modelos referenciales. Es responsabilidad exclusiva del cliente adaptarlos y avalarlos juridicamente segun la normatividad aplicable (SSPD, CRA, DIAN).",
         "- Facturacion, Mora & Suspension: Mensualidades cobradas mediante Cuenta de Cobro los primeros 5 dias de cada mes. Mora superior a 8 dias calendario faculta la suspension tecnica del servicio. La exportacion de copias de seguridad al cierre exige paz y salvo.",
         "- Proteccion de Datos (Ley 1581/2012): El cliente ostenta la condicion legal de Responsable del Tratamiento de los datos de sus suscriptores; el consultor actua exclusivamente como Encargado del Tratamiento para fines tecnicos y operativos.",
-        "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup.",
+        "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup (50% restante).",
         "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Meta/WhatsApp, proveedores de nube).",
         "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.",
-        "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada exige reliquidacion del Setup a tarifa comercial no subsidiada ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.).",
-        "- Regimen Tributario & Pago: Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - 0% IVA), legalizado via Documento Soporte Electronico (DSE) en Alegra. Setup: 50% anticipo y 50% contra entrega (o diferido a 3 cuotas mensuales).",
+        "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada exige reliquidacion del Setup a tarifa comercial no subsidiada ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.)."
     ]
     cond_text = "\n".join(conditions_list)
-    pdf.multi_cell(186, 2.55, clean_latin1(cond_text), border=1, fill=True)
-    pdf.ln(3)
+    pdf.multi_cell(186, 2.35, clean_latin1(cond_text), border=1, fill=True)
+    pdf.ln(2.0)
     # 6. Firmas
     pdf.set_y(pdf.get_y() + 3)
     pdf.set_font("Helvetica", "B", 8.5)
