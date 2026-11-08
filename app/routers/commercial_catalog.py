@@ -1,5 +1,6 @@
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter
+from fastapi import APIRouter, UploadFile, File
+from app.services.signature_stamp import process_and_store_signature, clear_stored_signature
 from app.database import get_db
 
 router = APIRouter(tags=["Catálogo Comercial & Productos B2B / Comunitarios"])
@@ -176,7 +177,8 @@ def get_commercial_company_config():
                 "bre_b_key_type": cfg.get("bre_b_key_type", "Celular"),
 
                 # Firma y Declaración
-                "signature_text": cfg.get("signature_text", "Fabián Andrés Alarcón Chávez · Consultor Líder")
+                "signature_text": cfg.get("signature_text", "Fabián Andrés Alarcón Chávez · Consultor Líder"),
+                "signature_image_b64": cfg.get("signature_image_b64", "")
             }
 
 @router.post("/v1/sgsst/commercial/config")
@@ -236,3 +238,17 @@ def get_services_catalog():
         {"id": 4, "code": "TIER2_CORE", "name": "Tier 2: Transformación Operativa & Power BI", "price": 2200.0, "currency": "USD", "category": "Automatización"},
         {"id": 5, "code": "TIER3_RETAINER", "name": "Tier 3: Retainer Fraccional de Procesos", "price": 750.0, "currency": "USD", "category": "Retainer"}
     ]
+
+
+@router.post("/v1/sgsst/commercial/config/signature")
+@router.post("/sgsst/commercial/config/signature")
+async def upload_commercial_signature(file: UploadFile = File(...)):
+    raw = await file.read()
+    b64_uri = process_and_store_signature(raw)
+    return {"status": "ok", "signature_image_b64": b64_uri}
+
+@router.delete("/v1/sgsst/commercial/config/signature")
+@router.delete("/sgsst/commercial/config/signature")
+def delete_commercial_signature():
+    clear_stored_signature()
+    return {"status": "ok", "message": "Estampa de firma eliminada."}

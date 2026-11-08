@@ -64,6 +64,14 @@ async function loadCompanyHeaderConfig() {
 
             // Firma
             setVal('cfg-signature-text', data.signature_text);
+            const sigPrev = document.getElementById('cfg-signature-preview');
+            if (sigPrev) {
+                if (data.signature_image_b64) {
+                    sigPrev.innerHTML = `<img src="${data.signature_image_b64}" style="max-height:42px; max-width:180px; object-fit:contain;" alt="Firma">`;
+                } else {
+                    sigPrev.innerHTML = '<span style="font-size:0.75rem; color:#64748b;">Sin firma cargada</span>';
+                }
+            }
         }
     } catch(e) {}
 }
@@ -188,3 +196,43 @@ window.loadCompanyHeaderConfig = loadCompanyHeaderConfig;
 window.saveCompanyHeaderConfig = saveCompanyHeaderConfig;
 window.loadAllConditions = loadAllConditions;
 window.saveAllConditions = saveAllConditions;
+
+
+async function uploadCorporateSignatureStamp() {
+    const fileInput = document.getElementById('cfg-signature-file');
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        return showToast('Selecciona primero la imagen de tu firma (.png o .jpg).', 'error');
+    }
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    try {
+        const token = localStorage.getItem('crm_token') || localStorage.getItem('token');
+        const res = await fetch(`${CMR_API}/config/signature`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al subir la firma.');
+        showToast('Estampa de firma guardada. Ahora aparecerá en tus Ofertas, Contratos y Cuentas de Cobro.', 'success');
+        await loadCompanyHeaderConfig();
+    } catch (e) {
+        showToast(e.message, 'error');
+    }
+}
+
+async function clearCorporateSignatureStamp() {
+    try {
+        const token = localStorage.getItem('crm_token') || localStorage.getItem('token');
+        const res = await fetch(`${CMR_API}/config/signature`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+            showToast('Estampa de firma eliminada.', 'info');
+            await loadCompanyHeaderConfig();
+        }
+    } catch (e) {
+        showToast(e.message, 'error');
+    }
+}

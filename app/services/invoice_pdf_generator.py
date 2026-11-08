@@ -1,6 +1,7 @@
 import os
 from typing import Dict, Any, Optional
 from fpdf import FPDF
+from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
 
 def number_to_words_es(amount: float) -> str:
@@ -223,6 +224,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
 
     # BLOQUE DE FIRMA DEL CONSULTOR
     y_sig = pdf.get_y()
+    stamp_consultant_signature(pdf, config, x_center=105.0, y_line=y_sig + 15.0)
     pdf.line(64, y_sig + 15, 146, y_sig + 15)
     pdf.set_xy(64, y_sig + 16.5)
     pdf.set_font("Helvetica", "B", 8.5)

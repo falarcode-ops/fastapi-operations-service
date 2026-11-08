@@ -1,6 +1,7 @@
 ﻿import os
 from typing import Dict, Any, Optional
 from fpdf import FPDF
+from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
 
 class CoralisContractPdf(FPDF):
@@ -213,6 +214,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     y_sig = pdf.get_y()
     pdf.set_draw_color(18, 38, 58)
     pdf.line(18, y_sig + 16, 92, y_sig + 16)
+    stamp_consultant_signature(pdf, cfg, x_center=141.0, y_line=y_sig + 16.0)
     pdf.line(104, y_sig + 16, 178, y_sig + 16)
 
     pdf.set_xy(18, y_sig + 18)

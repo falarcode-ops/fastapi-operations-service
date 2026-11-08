@@ -2,6 +2,7 @@
 from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.offer_annex_pdf import render_offer_market_annex
+from app.services.signature_stamp import stamp_consultant_signature
 
 def clean_latin1(text: str) -> str:
     if not text:
@@ -344,6 +345,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_text_color(18, 38, 58)
 
     y_sig = pdf.get_y()
+    stamp_consultant_signature(pdf, cfg, x_center=53.0, y_line=y_sig + 14.0)
     pdf.line(16, y_sig + 14, 90, y_sig + 14)
     pdf.line(116, y_sig + 14, 190, y_sig + 14)
 

@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File
+from app.services.signature_stamp import process_and_store_signature
 from app.database import get_db
 
 router = APIRouter(tags=["Compatibilidad & Adaptadores Modulares"])
@@ -42,8 +43,10 @@ def update_employee(username: str, data: Dict[str, Any] = None):
 
 @router.post("/employees/{username}/upload-signature")
 @router.post("/v1/employees/{username}/upload-signature")
-def upload_signature(username: str):
-    return {"status": "ok", "signature_url": "/assets/coralis_logo.png"}
+async def upload_signature(username: str, file: UploadFile = File(...)):
+    raw = await file.read()
+    b64_uri = process_and_store_signature(raw)
+    return {"status": "ok", "url": b64_uri, "signature_url": b64_uri}
 
 @router.post("/employees/{username}/send-credentials")
 def send_credentials(username: str):

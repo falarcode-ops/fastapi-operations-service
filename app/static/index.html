@@ -1431,6 +1431,17 @@
                                 <label>Leyenda de Firma / Certificación *</label>
                                 <input type="text" id="cfg-signature-text" placeholder="Fabián Andrés Alarcón Chávez · Consultor Líder">
                             </div>
+                            <div class="config-form-group" style="grid-column: 1 / -1; background:rgba(59,130,246,0.06); padding:10px 14px; border-radius:8px; border:1px dashed rgba(59,130,246,0.35);">
+                                <label style="color:#60a5fa; font-weight:700;">Estampa de Firma / Sello Manuscrito para PDF (.png / .jpg)</label>
+                                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+                                    <input type="file" id="cfg-signature-file" accept="image/png, image/jpeg, image/jpg, image/webp" style="font-size:0.8rem; flex:1; min-width:200px;">
+                                    <button type="button" class="btn-primary" onclick="uploadCorporateSignatureStamp()" style="font-size:0.78rem; padding:6px 12px;">Subir Estampa de Firma</button>
+                                    <button type="button" class="btn-secondary" onclick="clearCorporateSignatureStamp()" style="font-size:0.78rem; padding:6px 10px;">Quitar Firma</button>
+                                    <div id="cfg-signature-preview" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:4px 12px; min-height:44px; min-width:160px; display:flex; align-items:center; justify-content:center;">
+                                        <span style="font-size:0.75rem; color:#64748b;">Sin firma cargada</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <button class="btn-primary" onclick="saveCompanyHeaderConfig()" style="margin-top: 15px; display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Configuración Corporativa & Parámetros de Recaudo Bre-B</button>
                     </div>
