@@ -4,12 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat
+from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat, commercial_catalog, commercial_performance, commercial_offers
 
 app = FastAPI(
     title="CORALIS-PS - Professional Services",
     description="CRM y Gestor de Contenidos desacoplado para Consultoría y Servicios Profesionales",
-    version="1.5.3"
+    version="1.6.0"
 )
 
 # Control de caché para actualización instantánea de SPA
@@ -45,6 +45,14 @@ app.include_router(router_cl, prefix="/api")
 app.include_router(social_publisher.router, prefix="/api")
 app.include_router(social_publisher.router, prefix="/api/v1")
 app.include_router(compat.router, prefix="/api")
+
+# Catálogo Comercial, Paquetes PYME/Comunitarios y Desempeño
+app.include_router(commercial_catalog.router, prefix="/api")
+app.include_router(commercial_catalog.router, prefix="/api/v1")
+app.include_router(commercial_performance.router, prefix="/api")
+app.include_router(commercial_performance.router, prefix="/api/v1")
+app.include_router(commercial_offers.router, prefix="/api")
+app.include_router(commercial_offers.router, prefix="/api/v1")
 
 # Ingesta de Leads (disponible en /api/v1 y /api para N8N)
 app.include_router(leads.router, prefix="/api/v1")

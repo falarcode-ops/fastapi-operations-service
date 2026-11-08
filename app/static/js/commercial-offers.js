@@ -166,7 +166,7 @@ function renderContractsFromCache() {
         return `<tr>
             <td><strong style="font-family:var(--font-heading); color:var(--accent-primary);">${c.contract_number || '—'}</strong></td>
             <td style="font-size:0.8rem;">${c.customer_nit || '—'}</td>
-            <td><span style="font-size:0.78rem; color:var(--accent-primary);">${c.package_code || 'SG-SST'}</span></td>
+            <td><span style="font-size:0.78rem; color:var(--accent-primary);">${c.package_code || 'SUITE-PYME-OPS'}</span></td>
             <td style="font-size:0.8rem;">${c.payment_mode || 'MENSUAL'}</td>
             <td style="font-weight:600; color:#4caf50;">${fmtCOP(c.total_contract_value || c.total_value)}</td>
             <td style="font-size:0.78rem;">${startDate}</td>

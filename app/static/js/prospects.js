@@ -40,7 +40,7 @@ function openNewProspectModal(prefill = null) {
                         <label>Unidad de Negocio *</label>
                         <select id="np-vertical" style="width:100%;">
                             <option value="PRODUCTOS" ${vertical === 'PRODUCTOS' ? 'selected' : ''}>Productos / Dotación</option>
-                            <option value="SG-SST" ${vertical === 'SG-SST' ? 'selected' : ''}>SG-SST (Servicios)</option>
+                            <option value="Consultoría" ${vertical === 'Consultoría' ? 'selected' : ''}>Consultoría & Procesos</option>
                         </select>
                     </div>
                     <div class="form-group">

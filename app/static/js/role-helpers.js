@@ -29,22 +29,21 @@ function isAdvisor() {
     return !isSuperUser() && !isDirectorOrSuperUser() && !isAdminTecnico();
 }
 
-
 async function loadCompanyHeaderConfig() {
     try {
         const res = await fetch(`${CMR_API}/config`);
         if (res.ok) {
             const data = await res.json();
-            const setIf = (id, val, def) => {
+            const setVal = (id, val) => {
                 const el = document.getElementById(id);
-                if (el) el.value = val !== undefined && val !== null ? val : def;
+                if (el && val !== undefined && val !== null) el.value = val;
             };
-            setIf('cfg-company-name', data.company_name, 'ÁLACOR S.A.S.');
-            setIf('cfg-company-nit', data.company_nit, '901198755-0');
-            setIf('cfg-company-phone', data.company_phone, '+573502608925');
-            setIf('cfg-company-website', data.company_website, 'www.alacor.com.co');
-            setIf('cfg-company-email', data.company_email, 'facturacion@alacor.com.co');
-            setIf('cfg-company-address', data.company_address, 'www.alacor.com.co - Bogotá, D.C.');
+            setVal('cfg-company-name', data.company_name);
+            setVal('cfg-company-nit', data.company_nit);
+            setVal('cfg-company-phone', data.company_phone);
+            setVal('cfg-company-website', data.company_website);
+            setVal('cfg-company-email', data.company_email);
+            setVal('cfg-company-address', data.company_address);
         }
     } catch(e) {}
 }
@@ -55,12 +54,12 @@ async function saveCompanyHeaderConfig() {
     const getVal = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     
     const payload = {
-        company_name: getVal('cfg-company-name') || 'ÁLACOR S.A.S.',
-        company_nit: getVal('cfg-company-nit') || '901198755-0',
-        company_phone: getVal('cfg-company-phone') || '+573502608925',
-        company_website: getVal('cfg-company-website') || 'www.alacor.com.co',
-        company_email: getVal('cfg-company-email') || 'facturacion@alacor.com.co',
-        company_address: getVal('cfg-company-address') || 'www.alacor.com.co - Bogotá, D.C.'
+        company_name: getVal('cfg-company-name'),
+        company_nit: getVal('cfg-company-nit'),
+        company_phone: getVal('cfg-company-phone'),
+        company_website: getVal('cfg-company-website'),
+        company_email: getVal('cfg-company-email'),
+        company_address: getVal('cfg-company-address')
     };
 
     try {
@@ -74,16 +73,16 @@ async function saveCompanyHeaderConfig() {
             body: JSON.stringify(payload)
         });
         if (res.ok) {
-            showToast('Datos corporativos de la empresa guardados correctamente.', 'success');
+            showToast('Datos de encabezado corporativo guardados exitosamente.', 'success');
+            await loadCompanyHeaderConfig();
         } else {
             const err = await res.json();
-            showToast(err.detail || 'Error al guardar datos corporativos.', 'error');
+            showToast(err.detail || err.message || 'Error al guardar datos corporativos.', 'error');
         }
     } catch(e) {
         showToast(e.message, 'error');
     }
 }
-
 
 async function loadAllConditions() {
     const grid = document.getElementById('conditions-grid');
@@ -143,4 +142,13 @@ async function saveAllConditions() {
     showToast(`Condiciones comerciales actualizadas correctamente (${successCount}/${inputs.length}).`, 'success');
 }
 
-
+// Window global exports
+window.isSuperUser = isSuperUser;
+window.isDirectorOrSuperUser = isDirectorOrSuperUser;
+window.isAdminTecnico = isAdminTecnico;
+window.isAdminOrSuperUser = isAdminOrSuperUser;
+window.isAdvisor = isAdvisor;
+window.loadCompanyHeaderConfig = loadCompanyHeaderConfig;
+window.saveCompanyHeaderConfig = saveCompanyHeaderConfig;
+window.loadAllConditions = loadAllConditions;
+window.saveAllConditions = saveAllConditions;

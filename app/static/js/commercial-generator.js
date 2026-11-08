@@ -105,7 +105,7 @@ async function previewUnifiedSgsstPdf() {
                 <div class="modal-header" style="padding:8px 16px; background:var(--card-bg); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; flex-shrink:0;">
                     <h3 style="margin:0; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        <span>Vista Previa de Documento PDF (Estándar Alegra)</span>
+                        <span>Vista Previa de Documento PDF (Estándar CORALIS-PS)</span>
                     </h3>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <a href="${blobUrl}" target="_blank" class="action-icon-btn" title="Abrir PDF en pestaña nueva" aria-label="Abrir PDF en pestaña nueva">

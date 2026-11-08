@@ -46,7 +46,7 @@ async function loadPackages() {
             </div>`;
         }).join('');
     } catch(e) {
-        console.error("Error al cargar paquetes SG-SST:", e);
+        console.error("Error al cargar paquetes de consultoría:", e);
         grid.innerHTML = `
             <div style="grid-column:1/-1; text-align:center; padding:40px; color:#f44336;">
                 <div style="display:flex; justify-content:center; margin-bottom:8px;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
@@ -77,7 +77,7 @@ function openPackageModal(pkg) {
                 </div>
                 <div class="form-group" style="margin:0;">
                     <label>Nombre del paquete</label>
-                    <input type="text" id="pkg-name" value="${pkg?.name||''}" placeholder="Plan Emprende SG-SST">
+                    <input type="text" id="pkg-name" value="${pkg?.name||''}" placeholder="Suite Operativa PYME / Tier">
                 </div>
                 <div class="form-group" style="margin:0;">
                     <label>Descripción breve</label>

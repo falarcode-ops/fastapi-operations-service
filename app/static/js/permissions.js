@@ -154,7 +154,7 @@ async function loadUserPermissionOverrides() {
         const overrides = res.ok ? await res.json() : [];
         
         const commonPerms = [
-            { key: 'commercial_config.view', label: 'Ver Tarifario Interno y Paquetes SG-SST' },
+            { key: 'commercial_config.view', label: 'Ver Tarifario Interno y Paquetes de Consultoría' },
             { key: 'commercial_config.edit', label: 'Editar Tarifario y Zonas de Visita' },
             { key: 'customers.delete', label: 'Eliminar Clientes' },
             { key: 'overview.view', label: 'Ver Panel Comercial de Metricas' },

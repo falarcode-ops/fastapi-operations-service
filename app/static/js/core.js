@@ -7,7 +7,7 @@ const PERM_API = _coralisTenantCfg.permApi || `${API_BASE}/v1/permissions`;
 const PROD_API = _coralisTenantCfg.prodApi || `${API_BASE}/v1/commercial/products`;
 
 // ─── GLOBAL SHARED APPLICATION STATE ──────────────────────────────────────────
-let _currentReqVertical = 'SG-SST';
+let _currentReqVertical = 'Procesos';
 let _reqSearchDebounceTimer = null;
 let _unifiedDocType = 'PRE_OFFER';
 let _pqZonesCache = [];
@@ -112,7 +112,7 @@ function formatDiagnosticDetails(details) {
         'risk_level': 'Nivel de Riesgo',
         'economic_activity': 'Actividad Económica',
         'preferred_payment_mode': 'Modalidad de Pago',
-        'contact_name': 'Contacto SG-SST',
+        'contact_name': 'Contacto Comercial',
         'city': 'Ciudad',
         'department': 'Departamento',
         'address': 'Dirección'
