@@ -1,4 +1,4 @@
-import os
+﻿import os
 from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.pdf_generator import clean_latin1
@@ -113,7 +113,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
          "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar los servicios profesionales de diseño, desarrollo, parametrización, despliegue cloud, "
          "soporte técnico y suministro bajo modalidad SaaS de la suite CORALIS-PS estructurada bajo 5 macroprocesos: (1) Dirección Estratégica: tableros "
          "de telemetría, reportería gerencial y KPIs; (2) Comercial y Marketing: portal web institucional, catastro de suscriptores, PQRS y notificaciones "
-         "automatizadas vía WhatsApp/n8n; (3) Administrativo, Abastecimiento y Talento Humano: control de compras, almacén/repuestos y gestión de cuadrillas; "
+         "automatizadas vía Telegram/n8n; (3) Administrativo, Abastecimiento y Talento Humano: control de compras, almacén/repuestos y gestión de cuadrillas; "
          "(4) Financiero y Contable: facturación masiva periódica, recargos, cartera e integración bidireccional API con software contable ALEGRA; "
          "y (5) Operativo Misional: PWA Móvil 100% Offline-First para toma de lecturas en campo con foto-evidencia de medidor y órdenes de corte/reconexión."),
         
