@@ -4,9 +4,10 @@ from fpdf import FPDF
 from app.services.pdf_generator import clean_latin1
 
 class CoralisContractPdf(FPDF):
-    def __init__(self, contract_num: str = "CTR-PROP-2026-001"):
+    def __init__(self, contract_num: str = "CTR-PROP-2026-001", consultant_footer: str = ""):
         super().__init__(orientation="P", unit="mm", format="A4")
         self.contract_num = clean_latin1(contract_num)
+        self.consultant_footer = clean_latin1(consultant_footer)
 
     def header(self):
         self.set_fill_color(18, 38, 58) # Azul marino institucional
@@ -26,7 +27,8 @@ class CoralisContractPdf(FPDF):
         self.line(14, self.get_y(), 196, self.get_y())
         self.set_font("Helvetica", "I", 7.5)
         self.set_text_color(120, 125, 135)
-        self.cell(130, 7, clean_latin1("Ing. Fabián Andrés Alarcón Chávez · Consultor Líder · NIT/C.C. 1.018.423.637"), align="L")
+        foot = self.consultant_footer or "Ing. Fabián Andrés Alarcón Chávez · Consultor Líder · No Responsable de IVA (0%)"
+        self.cell(130, 7, clean_latin1(foot), align="L")
         self.cell(52, 7, f"Página {self.page_no()}/{{nb}}", align="R")
 
 
@@ -36,9 +38,12 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     
     cfg = config or {}
     c_name = clean_latin1(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez")
-    c_doc = clean_latin1(cfg.get("consultant_document") or "1.018.423.637 de Bogotá D.C.")
+    c_doc = clean_latin1(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C.")
     c_prof = clean_latin1(cfg.get("consultant_profession") or "Ingeniero Consultor Líder — CORALIS-PS")
     c_city = clean_latin1(cfg.get("consultant_city") or "Bogotá D.C., Colombia")
+
+    doc_display = f"C.C. {c_doc}" if not c_doc.upper().startswith("C.C.") else c_doc
+    consultant_footer = f"Ing. {c_name} · {doc_display} · No Responsable de IVA (0%)"
 
     cust = customer or {}
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or proposal.get("client_name") or "ENTIDAD CONTRATANTE")
@@ -54,7 +59,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     impl_val = 2800000.0 if "SUITE" in (proposal.get("title") or "").upper() else float(proposal.get("estimated_value") or 2800000.0)
     monthly_val = 490000.0 if "SUITE" in (proposal.get("title") or "").upper() else 0.0
 
-    pdf = CoralisContractPdf(contract_num=contract_num)
+    pdf = CoralisContractPdf(contract_num=contract_num, consultant_footer=consultant_footer)
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.set_margins(16, 18, 16)
@@ -83,7 +88,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {disp_c}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: {c_name.upper()}"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {c_doc}"), border="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {doc_display}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" VALOR SETUP (Desarrollo): ${impl_val:,.0f} COP"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" PLAZO DE PERMANENCIA: 36 meses obligatorios"), border="LB")
@@ -95,7 +100,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.set_text_color(60, 65, 75)
     intro_p = (
         f"Entre los suscritos a saber: por una parte, {company_name}, identificada con el NIT {customer_nit}, representada legalmente por "
-        f"{contact_name}, quien en adelante se denominará EL CONTRATANTE; y por la otra, FABIÁN ANDRÉS ALARCÓN CHÁVEZ, identificado con C.C. 1.018.423.637, "
+        f"{contact_name}, quien en adelante se denominará EL CONTRATANTE; y por la otra, {c_name.upper()}, identificado con {doc_display}, "
         f"Ingeniero Consultor Líder quien en adelante se denominará EL CONTRATISTA, hemos acordado celebrar el presente Contrato de Prestación de Servicios Profesionales "
         f"de Ingeniería y Suministro de Software as a Service (SaaS), previas consideraciones de necesidad operativa y capacidad técnica, regulado por las siguientes:"
     )
@@ -123,15 +128,18 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
          "mantenimiento físico o lógico de computadores, portátiles, impresoras, servidores locales, redes LAN/WiFi o periféricos del CONTRATANTE; (b) El licenciamiento "
          "o configuración de sistemas operativos, antivirus, suites ofimáticas o software de terceros ajeno a la suite suministrada."),
 
-        ("CLÁUSULA CUARTA — EXCLUSIÓN DE COSTOS DE TERCEROS Y LICENCIAS ESPECIALIZADAS",
-         "La remuneración pactada cubre únicamente los honorarios y la operación de CORALIS-PS. No incluye ni obliga al CONTRATISTA a asumir: compra o renovación "
-         "de dominios web, almacenamiento adicional en nube, software biométrico o de control de personal, software especializado de ingeniería/diseño (CAD/GIS) "
-         "ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros)."),
+        ("CLÁUSULA CUARTA — DOMINIO WEB, EXCLUSIÓN DE COSTOS DE TERCEROS Y LICENCIAS ESPECIALIZADAS",
+         "La remuneración pactada cubre únicamente los honorarios y la operación técnica de CORALIS-PS. Se incluye la adquisición y sostenimiento del dominio web institucional "
+         "principal exclusivamente durante la vigencia contractual (36 meses); expirado o rescindido el convenio, su costo y titularidad serán asumidos por EL CONTRATANTE si decide conservarlo. "
+         "Quedan expresamente excluidos de la remuneración y no obligan al CONTRATISTA: almacenamiento adicional en nube, software biométrico o de control de personal, software especializado "
+         "de ingeniería/diseño (CAD/GIS) ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros)."),
 
-        ("CLÁUSULA QUINTA — INFRAESTRUCTURA, ALMACENAMIENTO Y EXCLUSIÓN DE SISTEMAS REDUNDANTES",
+        ("CLÁUSULA QUINTA — INFRAESTRUCTURA, ALMACENAMIENTO Y ESCALAMIENTO POR SOBRECUPOS",
          "La infraestructura provista bajo el canon mensual comprende alojamiento gestionado en VPS hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios concurrentes "
          "web y 3 móviles). No incluye arquitecturas de alta disponibilidad (HA), almacenamiento redundante multi-zona, replicación en caliente ni centros de datos "
-         "alternos de recuperación ante desastres (DRP). Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí."),
+         "alternos de recuperación ante desastres (DRP). Si la demanda operativa o padrón del CONTRATANTE superare dichos parámetros de capacidad, el escalamiento de recursos "
+         "(servidor VPS, almacenamiento SSD o consumo extraordinario de APIs/LLMs) se trasladará a precio de costo de proveedor sin que EL CONTRATISTA deba asumirlo a costo propio. "
+         "Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí."),
 
         ("CLÁUSULA SEXTA — PASARELAS DE PAGO Y COMERCIO ELECTRÓNICO",
          "Cuando el servicio incorpore botones de pago digital (PSE, corresponsales, tarjetas), EL CONTRATISTA se limita estrictamente a la integración técnica del flujo "
@@ -174,9 +182,18 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
          "(a) Reliquidación del Setup a tarifa comercial no subsidiada ($5.700.000 COP) deduciendo lo abonado; y (b) El 50% de las mensualidades restantes del periodo "
          "contractual. Este contrato presta mérito ejecutivo pleno para su cobro judicial."),
 
-        ("CLÁUSULA DÉCIMA QUINTA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
+        ("CLÁUSULA DÉCIMA SEXTA — INGESTA EN MODELOS DE INTELIGENCIA ARTIFICIAL (LLMs) Y EXENCIÓN POR TERCEROS",
+         "Como requerimiento técnico y metodológico indispensable para las fases de desarrollo ágil de software, automatización de procesos con herramientas de orquestación (n8n/Python) y telemetría, "
+         "la información operativa y empresarial suministrada por EL CONTRATANTE podrá ser ingestada y procesada en como mínimo un Modelo de Lenguaje de Gran Escala (LLM). "
+         "Mediante la suscripción del presente contrato, EL CONTRATANTE otorga su aprobación expresa, libre e informada para dicho tratamiento de la información, reconociendo que sin dicha "
+         "autorización no es viable técnicamente la ejecución del proyecto. EL CONTRATISTA se compromete a actuar con debida diligencia técnica y buenas prácticas en la manipulación de los datos suministrados; "
+         "no obstante, las partes reconocen y aceptan que el tratamiento posterior, almacenamiento o gobernanza de datos aplicados por las empresas y marcas desarrolladoras de dichos modelos de inteligencia artificial "
+         "escapan por completo del control y custodia del CONTRATISTA, por lo cual este último no puede garantizar la absoluta seguridad de los datos en dichas infraestructuras externas "
+         "ni asume responsabilidad jurídica, civil o comercial por las actuaciones, fallas o políticas de tales terceros proveedores de IA."),
+
+        ("CLÁUSULA DÉCIMA SÉPTIMA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
          f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
-         "Notificaciones Contratista: Bogotá D.C. · comercial@coralis.co · (+57) 310 818 2085. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.")
+         f"Notificaciones Contratista: {c_city} · comercial@coralis.co · (+57) 310 818 2085. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.")
     ]
 
     for title, text in clauses:
@@ -219,6 +236,6 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.set_font("Helvetica", "", 7.5)
     pdf.cell(74, 4, clean_latin1(f"{c_name.upper()}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(104, y_sig + 26.5)
-    pdf.cell(74, 3.5, clean_latin1(f"{c_doc} · {c_prof}"), align="C")
+    pdf.cell(74, 3.5, clean_latin1(f"{doc_display} · {c_prof}"), align="C")
 
     return bytes(pdf.output())

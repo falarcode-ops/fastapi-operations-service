@@ -1,9 +1,9 @@
 {
-  "version": "1.7.16",
+  "version": "1.7.17",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Incorporación del campo Cargo / Rol del Contacto (contact_role) en el modal de cliente, base de datos y PDFs de ofertas, contratos y cuentas de cobro. Corrección definitiva en la persistencia del campo Usuario Asignado (CRM) (assigned_user y department) en portfolio.customers y sincronización en propuestas.",
+  "description": "Inclusión de cláusula contractual y comercial obligatoria sobre Ingesta de Información en Modelos LLM/IA y Exención de Responsabilidad por Terceros Creadores (Directriz Paso 1982), actualización de condiciones sobre dominio web institucional y topes de infraestructura cloud (15GB/300 subs/concurrencia), y vinculación dinámica del documento real del consultor (C.C. 79.922.097 de Bogotá D.C.) en pies de página y firmas de ofertas y contratos.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }

@@ -132,8 +132,10 @@ def preview_offer_pdf(data: Dict[str, Any]):
     with get_db() as db:
         with db.cursor() as cur:
             cust = _lookup_customer(cur, nit) if nit else {}
+            cur.execute("SELECT key, value FROM system_config;")
+            cfg = {r["key"]: r["value"] for r in cur.fetchall()}
     
-    pdf_bytes = generate_offer_pdf(data, cust)
+    pdf_bytes = generate_offer_pdf(data, cust, cfg)
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -153,6 +155,8 @@ def download_offer_pdf(offer_id: int):
                 raise HTTPException(status_code=404, detail="Oferta no encontrada.")
             
             cust = _lookup_customer(cur, prop["customer_nit"])
+            cur.execute("SELECT key, value FROM system_config;")
+            cfg = {r["key"]: r["value"] for r in cur.fetchall()}
             
             # Reconstruir datos de la oferta
             impl_val = float(prop["estimated_value"] or 0.0)
@@ -161,6 +165,7 @@ def download_offer_pdf(offer_id: int):
                 impl_val = 2800000.0
                 month_val = 490000.0
 
+            c_name = cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez"
             offer_data = {
                 "doc_type": "OFERTA COMERCIAL FORMAL",
                 "offer_number": prop["proposal_number"],
@@ -172,9 +177,9 @@ def download_offer_pdf(offer_id: int):
                 "monthly_price": month_val,
                 "created_at": prop["created_at"].isoformat() if prop["created_at"] else "2026-11-06",
                 "validity_days": 30,
-                "salesperson": "Ing. Fabián Andrés Alarcón Chávez"
+                "salesperson": f"Ing. {c_name}"
             }
-            pdf_bytes = generate_offer_pdf(offer_data, cust)
+            pdf_bytes = generate_offer_pdf(offer_data, cust, cfg)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",

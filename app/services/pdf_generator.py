@@ -20,10 +20,11 @@ def clean_latin1(text: str) -> str:
     return text.encode("latin-1", errors="replace").decode("latin-1")
 
 class CoralisProposalPdf(FPDF):
-    def __init__(self, doc_type: str = "OFERTA COMERCIAL FORMAL", doc_num: str = "PROP-2026-001"):
+    def __init__(self, doc_type: str = "OFERTA COMERCIAL FORMAL", doc_num: str = "PROP-2026-001", consultant_footer: str = ""):
         super().__init__(orientation="P", unit="mm", format="A4")
         self.doc_type = clean_latin1(doc_type)
         self.doc_num = clean_latin1(doc_num)
+        self.consultant_footer = clean_latin1(consultant_footer)
 
     def header(self):
         # Franja superior institucional
@@ -45,16 +46,25 @@ class CoralisProposalPdf(FPDF):
         self.set_y(-14)
         self.set_draw_color(210, 215, 220)
         self.line(12, self.get_y(), 198, self.get_y())
-        self.set_font("Helvetica", "I", 8)
+        self.set_font("Helvetica", "I", 7.8)
         self.set_text_color(110, 115, 125)
-        self.cell(120, 8, clean_latin1("Ing. Fabián Andrés Alarcón Chávez · C.C. 1.018.423.637 · No Responsable de IVA (0%)"), align="L")
-        self.cell(66, 8, f"Página {self.page_no()}/{{nb}}", align="R")
+        foot = self.consultant_footer or "Ing. Fabián Andrés Alarcón Chávez · No Responsable de IVA (0%)"
+        self.cell(126, 8, clean_latin1(foot), align="L")
+        self.cell(60, 8, f"Página {self.page_no()}/{{nb}}", align="R")
 
 
-def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]] = None) -> bytes:
+def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]] = None, config: Optional[Dict[str, Any]] = None) -> bytes:
     doc_type = clean_latin1(offer.get("doc_type", "OFERTA COMERCIAL FORMAL"))
     doc_num = clean_latin1(offer.get("offer_number") or offer.get("proposal_number") or offer.get("pre_quote_number") or "PROP-2026-001")
     
+    cfg = config or {}
+    c_name = clean_latin1(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez")
+    c_doc = clean_latin1(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C.")
+    c_prof = clean_latin1(cfg.get("consultant_profession") or "Consultor Líder")
+    
+    doc_display = f"C.C. {c_doc}" if not c_doc.upper().startswith("C.C.") else c_doc
+    consultant_footer = f"Ing. {c_name} · {doc_display} · No Responsable de IVA (0%)"
+
     cust = customer or {}
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or offer.get("client_name") or "CLIENTE INSTITUCIONAL")
     commercial_name = clean_latin1(cust.get("commercial_name") or "")
@@ -65,7 +75,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     email = clean_latin1(cust.get("email") or "—")
     phone = clean_latin1(cust.get("phone") or "—")
 
-    pdf = CoralisProposalPdf(doc_type=doc_type, doc_num=doc_num)
+    pdf = CoralisProposalPdf(doc_type=doc_type, doc_num=doc_num, consultant_footer=consultant_footer)
     pdf.alias_nb_pages()
     pdf.add_page()
     pdf.set_auto_page_break(auto=True, margin=18)
@@ -79,7 +89,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_text_color(70, 75, 85)
     created_at = clean_latin1(str(offer.get("created_at") or "2026-11-06")[:10])
     validity = offer.get("validity_days") or 30
-    salesperson = clean_latin1(offer.get("salesperson") or "Ing. Fabián Andrés Alarcón Chávez")
+    salesperson = clean_latin1(offer.get("salesperson") or f"Ing. {c_name}")
     pdf.cell(93, 5, clean_latin1(f"Fecha de Emisión: {created_at}"), new_x="RIGHT")
     pdf.cell(93, 5, clean_latin1(f"Validez Comercial: {validity} días calendario"), new_x="LMARGIN", new_y="NEXT")
     pdf.cell(93, 5, clean_latin1(f"Consultor Líder: {salesperson}"), new_x="RIGHT")
@@ -187,41 +197,29 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     pdf.set_fill_color(250, 252, 255)
     pdf.set_draw_color(200, 215, 230)
-    pdf.set_font("Helvetica", "", 6.2)
+    pdf.set_font("Helvetica", "", 5.8)
     pdf.set_text_color(40, 45, 55)
 
-    cond_text = (
-        "- Modelo SaaS & Propiedad Intelectual: El software, codigo fuente y arquitectura son propiedad exclusiva del Ing. Fabian Andres Alarcon Chavez. "
-        "El cliente adquiere derecho de uso no exclusivo ni transferible durante la vigencia del convenio. Los datos de la operacion son 100% de la entidad.\n"
-        "- Alcance 5 Macroprocesos & Control de Cambios: El servicio se circunscribe a los 5 macroprocesos aprobados (incluye bolsa de 4h/mes soporte menor). "
-        "Cualquier requerimiento adicional se cotizara mediante solicitud escrita y anexo complementario (Otro Si).\n"
-        "- Exclusion de Servicios TIC Propios: No constituye outsourcing de TIC de la entidad. No incluye soporte a hardware, cableado, redes LAN/WiFi, "
-        "impresoras, sistemas operativos ni administracion de software de terceros ajeno a la suite suministrada.\n"
-        "- Exclusion de Costos de Terceros & Licencias: No incluye registro/renovacion de dominios web, almacenamiento adicional, software biometrico, "
-        "herramientas de diseno o ingenieria, ni sistemas de ciberseguridad corporativa. Todo costo de terceros sera asumido por el cliente.\n"
-        "- Almacenamiento & Respaldos Estandar: Capacidad en VPS de hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios web, 3 moviles). "
-        "No incluye esquemas de redundancia geografica multizona ni planes de contingencia empresarial avanzados (DRP).\n"
-        "- Pasarelas de Pago & Comercio Digital: La integracion tecnica no asume costos de vinculacion comercial, comisiones por transaccion "
-        "(PSE/tarjetas), tarifas de dispersion bancaria ni cobros propios de plataformas de tiendas virtuales.\n"
-        "- Plantillas Genericas & Exencion Legal: Formatos de contratos, recibos, actas y notificaciones son modelos referenciales. "
-        "Es responsabilidad exclusiva del cliente adaptarlos y avalarlos juridicamente segun la normatividad aplicable (SSPD, CRA, DIAN).\n"
-        "- Facturacion, Mora & Suspension: Mensualidades cobradas mediante Cuenta de Cobro los primeros 5 dias de cada mes. "
-        "Mora superior a 8 dias calendario faculta la suspension tecnica del servicio. La exportacion de copias de seguridad al cierre exige paz y salvo.\n"
-        "- Proteccion de Datos (Ley 1581/2012): El cliente ostenta la condicion legal de Responsable del Tratamiento de los datos de sus suscriptores; "
-        "el consultor actua exclusivamente como Encargado del Tratamiento para fines tecnicos y operativos.\n"
-        "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas "
-        "fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup.\n"
-        "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles "
-        "rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Meta/WhatsApp, proveedores de nube).\n"
-        "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.\n"
-        "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada "
-        "exige reliquidacion del Setup a tarifa plena ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.).\n"
-        "- Regimen Tributario & Pago: Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - 0% IVA), legalizado via DSE en Alegra. "
-        "Setup: 50% anticipo y 50% contra entrega (o diferido a 3 cuotas mensuales)."
-    )
-    pdf.multi_cell(186, 2.8, clean_latin1(cond_text), border=1, fill=True)
+    conditions_list = [
+        "- Modelo SaaS & Propiedad Intelectual: El software, codigo fuente y arquitectura son propiedad exclusiva del Ing. Fabian Andres Alarcon Chavez. El cliente adquiere derecho de uso no exclusivo ni transferible durante la vigencia del convenio. Los datos de la operacion son 100% de la entidad.",
+        "- Ingesta en Modelos LLM / IA & Exencion por Terceros: Como parte indispensable del desarrollo agil, automatizaciones (n8n/Python) y soporte, la informacion suministrada podra ser ingestada en al menos un modelo LLM. La aceptacion de la oferta constituye aprobacion expresa de este tratamiento; de lo contrario no es viable ejecutar el proyecto. El consultor adoptara debida diligencia tecnica sin garantizar seguridad absoluta ni asumir responsabilidad por el manejo que den las marcas creadoras de dichos modelos a la informacion suministrada.",
+        "- Alcance 5 Macroprocesos & Control de Cambios: El servicio se circunscribe a los 5 macroprocesos aprobados (incluye bolsa de 4h/mes soporte menor). Cualquier requerimiento adicional se cotizara mediante solicitud escrita y anexo complementario (Otro Si).",
+        "- Exclusion de Servicios TIC Propios: No constituye outsourcing de TIC de la entidad. No incluye soporte a hardware, cableado, redes LAN/WiFi, impresoras, sistemas operativos ni administracion de software de terceros ajeno a la suite suministrada.",
+        "- Dominio Web & Costos de Terceros: Incluye adquisicion y sostenimiento del dominio web institucional durante la vigencia del contrato (36 meses); culminado el convenio, su costo y renovacion seran asumidos por el cliente si decide conservarlo. No incluye herramientas de diseno, software biometrico ni licencias ajenas a la suite.",
+        "- Almacenamiento & Respaldos Estandar: Capacidad en VPS de hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios web, 3 moviles). No incluye esquemas de redundancia multizona ni DRP. Escalamientos extraordinarios de VPS o cuotas API/LLM seran trasladados a precio de costo del proveedor sin sobrecosto para el consultor.",
+        "- Pasarelas de Pago & Comercio Digital: La integracion tecnica no asume costos de vinculacion comercial, comisiones por transaccion (PSE/tarjetas), tarifas de dispersion bancaria ni cobros propios de plataformas de tiendas virtuales.",
+        "- Plantillas Genericas & Exencion Legal: Formatos de contratos, recibos, actas y notificaciones son modelos referenciales. Es responsabilidad exclusiva del cliente adaptarlos y avalarlos juridicamente segun la normatividad aplicable (SSPD, CRA, DIAN).",
+        "- Facturacion, Mora & Suspension: Mensualidades cobradas mediante Cuenta de Cobro los primeros 5 dias de cada mes. Mora superior a 8 dias calendario faculta la suspension tecnica del servicio. La exportacion de copias de seguridad al cierre exige paz y salvo.",
+        "- Proteccion de Datos (Ley 1581/2012): El cliente ostenta la condicion legal de Responsable del Tratamiento de los datos de sus suscriptores; el consultor actua exclusivamente como Encargado del Tratamiento para fines tecnicos y operativos.",
+        "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup.",
+        "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Meta/WhatsApp, proveedores de nube).",
+        "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.",
+        "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada exige reliquidacion del Setup a tarifa comercial no subsidiada ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.).",
+        "- Regimen Tributario & Pago: Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - 0% IVA), legalizado via Documento Soporte Electronico (DSE) en Alegra. Setup: 50% anticipo y 50% contra entrega (o diferido a 3 cuotas mensuales).",
+    ]
+    cond_text = "\n".join(conditions_list)
+    pdf.multi_cell(186, 2.55, clean_latin1(cond_text), border=1, fill=True)
     pdf.ln(3)
-
     # 6. Firmas
     pdf.set_y(pdf.get_y() + 3)
     pdf.set_font("Helvetica", "B", 8.5)
@@ -232,10 +230,15 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.line(116, y_sig + 14, 190, y_sig + 14)
 
     pdf.set_xy(16, y_sig + 15)
-    pdf.cell(74, 4.5, "ING. FABIAN ANDRES ALARCON CHAVEZ", align="C", new_x="LMARGIN", new_y="NEXT")
+    signer_consultant = f"ING. {c_name.upper()}" if not c_name.upper().startswith("ING.") else c_name.upper()
+    pdf.cell(74, 4.5, clean_latin1(signer_consultant), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(16, y_sig + 19.5)
-    pdf.set_font("Helvetica", "", 8)
-    pdf.cell(74, 4, clean_latin1("C.C. 1.018.423.637 · Consultor Líder"), align="C")
+    pdf.set_font("Helvetica", "", 7.5)
+    sig_sub = f"{doc_display} · {c_prof}"
+    if pdf.get_string_width(clean_latin1(sig_sub)) > 72:
+        pdf.multi_cell(74, 3.2, clean_latin1(sig_sub), align="C")
+    else:
+        pdf.cell(74, 4, clean_latin1(sig_sub), align="C")
 
     pdf.set_xy(116, y_sig + 15)
     pdf.set_font("Helvetica", "B", 8.5)
