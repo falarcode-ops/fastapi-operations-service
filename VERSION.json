@@ -1,9 +1,9 @@
 {
-  "version": "1.7.8",
+  "version": "1.7.9",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Optimización del diseño de ficha cliente en PDF comercial (ancho completo sin colisiones de texto) e integración de acceso directo a Ficha de Cliente desde el modal de solicitudes.",
+  "description": "Unificación definitiva de Oferta Comercial: eliminación de selector de pre-oferta en generador, remoción de botón redundante de PDF y activación de apertura directa de PDF en el navegador (inline disposition).",
   "updated": "2026-11-07",
   "last_updated": "2026-11-07"
 }

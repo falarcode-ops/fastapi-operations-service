@@ -91,21 +91,15 @@ async function openUnifiedSgsstCommercialModal(req = null, defaultType = 'PRE_OF
                 <!-- COLUMNA IZQUIERDA: CONFIGURACIÓN DE PARÁMETROS -->
                 <div style="display:flex; flex-direction:column; gap:14px;">
                     
-                    <!-- SELECTOR DE MODALIDAD -->
-                    <div style="display:flex; background:rgba(0,0,0,0.04); padding:4px; border-radius:8px; border:1px solid var(--border-color); gap:6px;">
-                        <button type="button" id="un-tab-pre-offer" onclick="switchUnifiedDocType('PRE_OFFER')" style="flex:1; padding:9px 12px; border:none; border-radius:6px; font-weight:700; font-size:0.85rem; cursor:pointer; background:var(--accent-primary); color:white; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                            Pre-Oferta Comercial
-                        </button>
-                        <button type="button" id="un-tab-formal-offer" onclick="switchUnifiedDocType('FORMAL_OFFER')" style="flex:1; padding:9px 12px; border:none; border-radius:6px; font-weight:700; font-size:0.85rem; cursor:pointer; background:transparent; color:var(--text-muted); transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                            Oferta Formal (CORALIS-PS)
-                        </button>
-                    </div>
-
-                    <div id="un-modality-info" style="padding:10px 14px; background:rgba(0,120,255,0.08); border-left:4px solid var(--accent-primary); border-radius:6px; font-size:0.82rem; color:var(--text-primary); line-height:1.4; display:flex; align-items:flex-start; gap:8px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                        <span><strong>Pre-Oferta Comercial:</strong> Estructura rápida para dimensionamiento inicial de la solución y propuesta preliminar.</span>
+                    <!-- CABECERA OFICIAL UNIFICADA -->
+                    <div style="display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg, rgba(6,182,212,0.1), rgba(16,185,129,0.1)); padding:10px 16px; border-radius:8px; border:1px solid rgba(6,182,212,0.25);">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="background:var(--accent-primary); color:white; font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">Propuesta Formal</span>
+                            <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Configuración de Oferta Comercial (SOW)</span>
+                        </div>
+                        <span style="font-size:0.75rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Emisión oficial directa en PDF
+                        </span>
                     </div>
 
                     <!-- CLIENTE / NIT -->
@@ -324,7 +318,7 @@ function closePreQuoteModal() {
 }
 
 function switchUnifiedDocType(type) {
-    _unifiedDocType = type;
+    _unifiedDocType = 'FORMAL_OFFER';
     const tabPreOffer = document.getElementById('un-tab-pre-offer');
     const tabFormalOffer = document.getElementById('un-tab-formal-offer');
     const infoEl = document.getElementById('un-modality-info');
