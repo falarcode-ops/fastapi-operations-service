@@ -1,9 +1,9 @@
 {
-  "version": "1.7.12",
+  "version": "1.7.13",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Integración del marco contractual y comercial integral de 5 macroprocesos, 5 exclusiones operativas y 6 cláusulas de blindaje jurídico (mora, Habeas Data Ley 1581/2012, aceptación tácita UAT, SLA rural, Otro Sí y datos migrados) en pdf_generator.py y commercial-pre-quotes.js.",
+  "description": "Implementación del generador de contratos multipágina en PDF (generate_contract_pdf) en app/services/contract_pdf_generator.py vinculado a GET /api/v1/sgsst/commercial/contracts/{contract_id}/pdf con 15 cláusulas legales completas, considerandos y firmas de las partes.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }

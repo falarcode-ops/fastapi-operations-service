@@ -4,6 +4,7 @@ from typing import Optional, Dict, Any
 from fastapi import APIRouter, HTTPException, Response
 from app.database import get_db
 from app.services.pdf_generator import generate_offer_pdf
+from app.services.contract_pdf_generator import generate_contract_pdf
 
 router = APIRouter(tags=["Gestión de Ofertas & Propuestas CORALIS-PS"])
 
@@ -214,21 +215,7 @@ def download_contract_pdf(contract_id: int):
             if not prop:
                 raise HTTPException(status_code=404, detail="Contrato no encontrado.")
             cust = _lookup_customer(cur, prop["customer_nit"])
-            
-            offer_data = {
-                "doc_type": "CONVENIO DE SERVICIOS PROFESIONALES",
-                "offer_number": f"CTR-{prop['proposal_number']}",
-                "customer_nit": prop["customer_nit"],
-                "client_name": prop["client_name"],
-                "package_code": prop["title"],
-                "scope_description": prop["scope_description"],
-                "implementation_price": 2800000.0 if "SUITE" in (prop["title"] or "") else float(prop["estimated_value"] or 0),
-                "monthly_price": 490000.0 if "SUITE" in (prop["title"] or "") else 0.0,
-                "created_at": prop["created_at"].isoformat() if prop["created_at"] else "2026-11-06",
-                "validity_days": 36 * 30,
-                "salesperson": "Ing. Fabián Andrés Alarcón Chávez"
-            }
-            pdf_bytes = generate_offer_pdf(offer_data, cust)
+            pdf_bytes = generate_contract_pdf(dict(prop), cust)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",
