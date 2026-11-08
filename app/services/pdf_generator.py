@@ -110,10 +110,12 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_text_color(50, 55, 65)
     if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper():
         scope_text = (
-            "Implantación de Suite Operativa Integral para Acueducto / PYME: (1) PWA Móvil de Lecturas en Campo con "
-            "operación 100% Offline-First y captura fotográfica de evidencia; (2) Dashboard Central Web para gestión de suscriptores, "
-            "monitoreo de cartera y órdenes de corte/reconexión; (3) Integración bidireccional API con software contable ALEGRA para "
-            "facturación desatendida y conciliación; (4) Automatización de notificaciones WhatsApp y reportes n8n."
+            "Implantacion de Suite Operativa Integral para Acueducto / PYME bajo 5 Macroprocesos: "
+            "(1) Direccion Estrategica: Dashboards gerenciales de telemetria, indicadores clave (KPIs) y reporteria normativa; "
+            "(2) Comercial y Marketing: Portal institucional, catastro de suscriptores, modulo de PQRS y notificaciones WhatsApp/n8n; "
+            "(3) Administrativo, Abastecimiento y Talento Humano: Control de compras, almacen de insumos/repuestos y gestion de cuadrillas; "
+            "(4) Financiero y Contable: Facturacion periodica masiva, cartera, edades de mora e integracion API bidireccional con ALEGRA; "
+            "(5) Operativo Misional: PWA Movil 100% Offline-First para toma de lecturas con foto-evidencia, gestion de rutas y ordenes de corte/reconexion."
         )
     elif "TIER 1" in pkg_code.upper() or "TIER1" in pkg_code.upper():
         scope_text = (
@@ -171,32 +173,40 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     pdf.set_fill_color(250, 252, 255)
     pdf.set_draw_color(200, 215, 230)
-    pdf.set_font("Helvetica", "", 6.6)
+    pdf.set_font("Helvetica", "", 6.2)
     pdf.set_text_color(40, 45, 55)
 
     cond_text = (
-        "- Modelo SaaS & Propiedad Intelectual: El servicio se suministra bajo modalidad Software as a Service (SaaS). El software, "
-        "su código fuente, arquitectura e infraestructura son propiedad exclusiva del Ing. Fabián Andrés Alarcón Chávez. "
-        "El cliente adquiere derecho de uso mientras el convenio esté vigente, sin cesión de licencias propietarias ni código. "
-        "En caso de terminación, cesa el uso de los aplicativos y se entrega volcado íntegro de la información del cliente.\n"
-        "- Alcance del Setup & Módulos: Remunera consultoría técnica, análisis de rutas críticas (lectura, facturación, cartera), "
-        "parametrización y recursos tecnológicos. Alcance cerrado a 4 módulos base (bolsa de 4h/mes para soporte menor); extras vía Otro Sí.\n"
-        "- Dominio Web & Fair Use Cloud: Dominio incluido en contrato (transferible al final). Cubre hasta 300 suscriptores, 5 usuarios "
-        "concurrentes web, 3 móviles, 15 GB SSD, 500 llamadas IA/mes y 600 WhatsApp/mes. Escalamiento por sobredemanda a costo cloud.\n"
-        "- Ingesta en Modelos LLM & Exoneración Terceros: Como requisito esencial de desarrollo y soporte, el cliente autoriza la "
-        "ingesta de datos en modelos LLM. El tratamiento que den los creadores de tales modelos escapa al control del desarrollador, "
-        "quien aplicará debida diligencia mas no garantiza seguridad absoluta en infraestructuras externas.\n"
-        "- Permanencia & Cláusula Penal (Cambio de Junta): Permanencia de 36 meses vinculante a la entidad y directivas sucesoras. "
-        "Ante rescisión anticipada unilateral, aplica: (1) Reliquidación del Setup a tarifa comercial ($5.700.000 COP); y (2) Multa "
-        "penal del 50% de las mensualidades restantes del periodo (Art. 1592 C.C.), prestando mérito ejecutivo pleno.\n"
-        "- Forma de Pago Setup: 50% anticipo a la firma y 50% contra entrega a satisfacción en producción (o diferido en 3 cuotas mensuales).\n"
-        "- Cobro Recurrente: Mensualidades cobradas mediante Cuenta de Cobro emitida los primeros 5 días calendario de cada mes.\n"
-        "- Régimen Tributario: Persona Natural No Responsable de IVA (Art. 437 Par. 3 y Art. 616-2 E.T. - 0% IVA). Legalizado por el "
-        "cliente vía Documento Soporte Electrónico (DSE) en Alegra.\n"
-        "- Garantía & SLA: Soporte técnico continuo incluido durante la vigencia del convenio con tiempo de atención < 24h hábiles."
+        "- Modelo SaaS & Propiedad Intelectual: El software, codigo fuente y arquitectura son propiedad exclusiva del Ing. Fabian Andres Alarcon Chavez. "
+        "El cliente adquiere derecho de uso no exclusivo ni transferible durante la vigencia del convenio. Los datos de la operacion son 100% de la entidad.\n"
+        "- Alcance 5 Macroprocesos & Control de Cambios: El servicio se circunscribe a los 5 macroprocesos aprobados (incluye bolsa de 4h/mes soporte menor). "
+        "Cualquier requerimiento adicional se cotizara mediante solicitud escrita y anexo complementario (Otro Si).\n"
+        "- Exclusion de Servicios TIC Propios: No constituye outsourcing de TIC de la entidad. No incluye soporte a hardware, cableado, redes LAN/WiFi, "
+        "impresoras, sistemas operativos ni administracion de software de terceros ajeno a la suite suministrada.\n"
+        "- Exclusion de Costos de Terceros & Licencias: No incluye registro/renovacion de dominios web, almacenamiento adicional, software biometrico, "
+        "herramientas de diseno o ingenieria, ni sistemas de ciberseguridad corporativa. Todo costo de terceros sera asumido por el cliente.\n"
+        "- Almacenamiento & Respaldos Estandar: Capacidad en VPS de hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios web, 3 moviles). "
+        "No incluye esquemas de redundancia geografica multizona ni planes de contingencia empresarial avanzados (DRP).\n"
+        "- Pasarelas de Pago & Comercio Digital: La integracion tecnica no asume costos de vinculacion comercial, comisiones por transaccion "
+        "(PSE/tarjetas), tarifas de dispersion bancaria ni cobros propios de plataformas de tiendas virtuales.\n"
+        "- Plantillas Genericas & Exencion Legal: Formatos de contratos, recibos, actas y notificaciones son modelos referenciales. "
+        "Es responsabilidad exclusiva del cliente adaptarlos y avalarlos juridicamente segun la normatividad aplicable (SSPD, CRA, DIAN).\n"
+        "- Facturacion, Mora & Suspension: Mensualidades cobradas mediante Cuenta de Cobro los primeros 5 dias de cada mes. "
+        "Mora superior a 8 dias calendario faculta la suspension tecnica del servicio. La exportacion de copias de seguridad al cierre exige paz y salvo.\n"
+        "- Proteccion de Datos (Ley 1581/2012): El cliente ostenta la condicion legal de Responsable del Tratamiento de los datos de sus suscriptores; "
+        "el consultor actua exclusivamente como Encargado del Tratamiento para fines tecnicos y operativos.\n"
+        "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas "
+        "fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup.\n"
+        "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles "
+        "rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Meta/WhatsApp, proveedores de nube).\n"
+        "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.\n"
+        "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada "
+        "exige reliquidacion del Setup a tarifa plena ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.).\n"
+        "- Regimen Tributario & Pago: Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - 0% IVA), legalizado via DSE en Alegra. "
+        "Setup: 50% anticipo y 50% contra entrega (o diferido a 3 cuotas mensuales)."
     )
-    pdf.multi_cell(186, 3.1, clean_latin1(cond_text), border=1, fill=True)
-    pdf.ln(4)
+    pdf.multi_cell(186, 2.8, clean_latin1(cond_text), border=1, fill=True)
+    pdf.ln(3)
 
     # 6. Firmas
     pdf.set_y(pdf.get_y() + 3)
