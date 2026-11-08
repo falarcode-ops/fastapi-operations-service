@@ -159,43 +159,76 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.multi_cell(186, 4.2, clean_latin1(scope_text))
     pdf.ln(3)
 
-    # 4. Tabla de Liquidación Económica
+    # 4. TABLA COMPARATIVA DE LIQUIDACIÓN ECONÓMICA (TARIFA MERCADO VS CONVENIO COMUNITARIO)
     pdf.set_fill_color(18, 38, 58)
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 8.5)
-    pdf.cell(110, 6.5, clean_latin1(" CONCEPTO / COMPONENTE DEL SERVICIO"), border=1, fill=True)
-    pdf.cell(32, 6.5, "MODALIDAD", border=1, fill=True, align="C")
-    pdf.cell(44, 6.5, "VALOR NETO (COP)", border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "B", 7.5)
+    pdf.cell(76, 5.2, clean_latin1(" CONCEPTO / COMPONENTE DEL SERVICIO"), border=1, fill=True)
+    pdf.cell(38, 5.2, clean_latin1("TARIFA COMERCIAL PLENA"), border=1, fill=True, align="C")
+    pdf.cell(42, 5.2, clean_latin1("TARIFA ESPECIAL CONVENIO"), border=1, fill=True, align="C")
+    pdf.cell(30, 5.2, clean_latin1("AHORRO REAL"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    impl_val = float(offer.get("implementation_price") or offer.get("estimated_implementation") or 2800000.0)
+    month_val = float(offer.get("monthly_price") or offer.get("estimated_monthly") or 490000.0)
+
+    # Valores comerciales de referencia
+    comm_impl = 8500000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else impl_val * 2.0
+    comm_month = 1130000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else month_val * 2.0
+
+    save_impl_pct = round((1.0 - (impl_val / comm_impl)) * 100) if comm_impl > 0 else 0
+    save_impl_val = comm_impl - impl_val
+
+    save_month_pct = round((1.0 - (month_val / comm_month)) * 100) if comm_month > 0 else 0
+    save_month_val = comm_month - month_val
 
     pdf.set_text_color(30, 35, 45)
-    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_font("Helvetica", "", 7.5)
 
-    impl_val = float(offer.get("implementation_price") or offer.get("estimated_implementation") or 0.0)
-    month_val = float(offer.get("monthly_price") or offer.get("estimated_monthly") or 0.0)
+    # Fila Bloque 1
+    pdf.cell(76, 4.8, clean_latin1(" Bloque 1: Desarrollos a la Medida, Setup & Puesta en Marcha"), border=1)
+    pdf.set_text_color(120, 125, 135)
+    pdf.cell(38, 4.8, f"${comm_impl:,.0f} COP", border=1, align="C")
+    pdf.set_text_color(18, 38, 58)
+    pdf.set_font("Helvetica", "B", 7.5)
+    pdf.cell(42, 4.8, f"${impl_val:,.0f} COP", border=1, align="R")
+    pdf.set_text_color(16, 120, 70)
+    pdf.cell(30, 4.8, clean_latin1(f"{save_impl_pct}% (-${save_impl_val/1e6:.1f}M)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    if impl_val > 0:
-        pdf.cell(110, 6, clean_latin1(" Bloque 1: Desarrollos a la Medida, Setup & Puesta en Marcha"), border=1)
-        pdf.cell(32, 6, "Pago Inicial", border=1, align="C")
-        pdf.cell(44, 6, f"${impl_val:,.0f} COP", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+    # Fila Bloques 2 & 3
+    pdf.set_text_color(30, 35, 45)
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.cell(76, 4.8, clean_latin1(" Bloques 2 & 3: Soporte Continuo, Acompañamiento & Cloud"), border=1)
+    pdf.set_text_color(120, 125, 135)
+    pdf.cell(38, 4.8, f"${comm_month:,.0f} COP/mes", border=1, align="C")
+    pdf.set_text_color(18, 38, 58)
+    pdf.set_font("Helvetica", "B", 7.5)
+    pdf.cell(42, 4.8, f"${month_val:,.0f} COP/mes", border=1, align="R")
+    pdf.set_text_color(16, 120, 70)
+    pdf.cell(30, 4.8, clean_latin1(f"{save_month_pct}% (-${save_month_val:,.0f}/m)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    if month_val > 0:
-        pdf.cell(110, 6, clean_latin1(" Bloques 2 & 3: Soporte Continuo, Acompañamiento e Infraestructura Cloud"), border=1)
-        pdf.cell(32, 6, "Mensualidad", border=1, align="C")
-        pdf.cell(44, 6, f"${month_val:,.0f} COP/mes", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
-
+    # Fila Total Inversión Primer Mes
     subtotal_initial = impl_val + month_val
-    pdf.set_fill_color(240, 245, 250)
-    pdf.set_font("Helvetica", "B", 8.5)
-    pdf.cell(142, 6.5, clean_latin1(" INVERSIÓN PRIMER MES (Setup + 1er Mes):"), border=1, fill=True, align="R")
-    pdf.cell(44, 6.5, f"${subtotal_initial:,.0f} COP", border=1, fill=True, align="R", new_x="LMARGIN", new_y="NEXT")
+    comm_total_first = comm_impl + comm_month
+    save_total_pct = round((1.0 - (subtotal_initial / comm_total_first)) * 100)
 
-    # 5. FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS (DESTACADO SUPERIOR)
-    pdf.ln(2.2)
+    pdf.set_fill_color(240, 245, 250)
+    pdf.set_font("Helvetica", "B", 7.8)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(76, 5.2, clean_latin1(" INVERSIÓN PRIMER MES (Setup + 1er Mes):"), border=1, fill=True, align="R")
+    pdf.set_text_color(120, 125, 135)
+    pdf.cell(38, 5.2, f"${comm_total_first:,.0f} COP", border=1, fill=True, align="C")
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(42, 5.2, f"${subtotal_initial:,.0f} COP", border=1, fill=True, align="R")
+    pdf.set_text_color(16, 120, 70)
+    pdf.cell(30, 5.2, clean_latin1(f"{save_total_pct}% Ahorro Total"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    # 5. FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS
+    pdf.ln(2.0)
     pdf.set_fill_color(236, 244, 252)
     pdf.set_draw_color(175, 200, 225)
     pdf.set_font("Helvetica", "B", 8.0)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 5.0, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 4.8, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
 
     b_name = clean_latin1(cfg.get("bank_name") or "Bancolombia")
     b_type = clean_latin1(cfg.get("bank_account_type") or "Ahorros")
@@ -214,36 +247,50 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     setup_half = impl_val * 0.5
     y_box = pdf.get_y()
 
-    pdf.set_font("Helvetica", "", 6.7)
-    pdf.set_text_color(35, 40, 50)
+    # Sub-cabeceras de columna con fondo diferenciado
+    pdf.set_fill_color(245, 248, 252)
+    pdf.set_font("Helvetica", "B", 6.8)
+    pdf.set_text_color(30, 45, 65)
+
+    pdf.set_xy(12, y_box)
+    pdf.cell(93, 3.8, clean_latin1(" ESQUEMA DE PAGOS & PLAZOS (50/50)"), border="LRT", fill=True)
+    pdf.set_xy(105, y_box)
+    pdf.cell(93, 3.8, clean_latin1(" CANALES BANCARIOS & RECAUDO DIGITAL"), border="LRT", fill=True, new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 6.4)
+    pdf.set_text_color(40, 45, 55)
 
     # Fila 1
-    pdf.set_xy(12, y_box)
-    p1 = f"• Setup (${impl_val:,.0f}): 50% anticipo (${setup_half:,.0f} COP) y 50% contra entrega (${setup_half:,.0f} COP)."
-    pdf.cell(96, 4.0, clean_latin1(p1), border="L")
-    pdf.set_xy(108, y_box)
-    b1 = f"• Entidad: {b_name} · Cuenta de {b_type} N° {b_num}"
-    pdf.cell(90, 4.0, clean_latin1(b1), border="R", new_x="LMARGIN", new_y="NEXT")
+    y_r1 = y_box + 3.8
+    pdf.set_xy(12, y_r1)
+    pdf.cell(93, 3.6, clean_latin1(f" - Anticipo Setup (50%): ${setup_half:,.0f} COP (A la firma)"), border="LR")
+    pdf.set_xy(105, y_r1)
+    pdf.cell(93, 3.6, clean_latin1(f" - Entidad: {b_name} · Cuenta {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 2
-    pdf.set_xy(12, y_box + 4.0)
-    p2 = f"• Mensualidad (${month_val:,.0f}/mes): Cobro anticipado primeros 5 dias de cada mes."
-    pdf.cell(96, 4.0, clean_latin1(p2), border="L")
-    pdf.set_xy(108, y_box + 4.0)
-    b2 = f"• Titular: {b_holder} · {b_doc_val}"
-    pdf.cell(90, 4.0, clean_latin1(b2), border="R", new_x="LMARGIN", new_y="NEXT")
+    y_r2 = y_r1 + 3.6
+    pdf.set_xy(12, y_r2)
+    pdf.cell(93, 3.6, clean_latin1(f" - Saldo Setup (50%): ${setup_half:,.0f} COP (Contra entrega)"), border="LR")
+    pdf.set_xy(105, y_r2)
+    pdf.cell(93, 3.6, clean_latin1(f" - Titular: {b_holder} · {b_doc_val}"), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 3
-    pdf.set_xy(12, y_box + 8.0)
-    p3 = "• Regimen: No Responsable IVA (0%). Legalizado via DSE en Alegra + RUT y PILA."
-    pdf.cell(96, 4.0, clean_latin1(p3), border="LB")
-    pdf.set_xy(108, y_box + 8.0)
-    bre_txt = f"• Llave Bre-B: {bre_key} ({bre_type}) · Soporte a: {c_mail}" if bre_key else f"• Envio de soportes: {c_mail}"
-    pdf.cell(90, 4.0, clean_latin1(bre_txt), border="RB", new_x="LMARGIN", new_y="NEXT")
+    y_r3 = y_r2 + 3.6
+    pdf.set_xy(12, y_r3)
+    pdf.cell(93, 3.6, clean_latin1(f" - Mensualidad: ${month_val:,.0f} COP/mes (Primeros 5 dias)"), border="LR")
+    pdf.set_xy(105, y_r3)
+    bre_str = f" - Llave Bre-B: {bre_key} ({bre_type})" if bre_key else " - Llave Bre-B: Habilitada en Bancolombia"
+    pdf.cell(93, 3.6, clean_latin1(bre_str), border="LR", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_y(y_box + 12.0)
-    pdf.ln(2.0)
+    # Fila 4
+    y_r4 = y_r3 + 3.6
+    pdf.set_xy(12, y_r4)
+    pdf.cell(93, 3.6, clean_latin1(" - Regimen: No Responsable IVA (0%) · Soporte DSE"), border="LRB")
+    pdf.set_xy(105, y_r4)
+    pdf.cell(93, 3.6, clean_latin1(f" - Envio de soportes: {c_mail}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
 
+    pdf.set_y(y_r4 + 3.6)
+    pdf.ln(1.8)
     # 6. CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL (LETRA PEQUEÑA)
     pdf.set_font("Helvetica", "B", 8.0)
     pdf.set_text_color(18, 38, 58)

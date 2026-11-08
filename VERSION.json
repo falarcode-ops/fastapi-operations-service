@@ -1,9 +1,9 @@
 {
-  "version": "1.7.18",
+  "version": "1.7.19",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Sección destacada superior de Forma de Pago, Plazos y Canales Bancarios Habilitados (Setup 50% anticipo / 50% entrega a satisfacción, mensualidad anticipada y canales Bancolombia / Bre-B) ubicada inmediatamente bajo el total de la oferta formal. Condiciones generales y blindaje legal reubicadas en letra pequeña sin opciones de diferido a 3 cuotas.",
+  "description": "Restitución de la Tabla Comparativa de Liquidación Económica con Tarifas Comerciales Plenas de referencia ($8.5M Setup / $1.13M mes) y cálculo explícito de porcentajes de ahorro preferencial (67% en Setup, 57% en mensualidad, 66% consolidado) para sustentar la cláusula de penalidad contractual. Rediseño estructural en 2 columnas independientes para Forma de Pago, Plazos y Canales Bancarios Habilitados (Setup 50/50, Bancolombia / Bre-B) eliminando solapamiento de textos y conservando estrictamente el formato a 1 sola página.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }
