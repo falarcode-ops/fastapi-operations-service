@@ -1,9 +1,9 @@
 {
-  "version": "1.7.14",
+  "version": "1.7.15",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Desacople total de datos de recaudo bancario, Llaves de Pagos Inmediatos Bre-B (Banco de la República) y datos del contratista en el frontend y base de datos (system_config). Creación del módulo y generador de Cuentas de Cobro en PDF (invoice_pdf_generator.py y routers/invoices.py) con soporte para Documento Soporte Electrónico (DSE) en Alegra.",
+  "description": "Incorporación de campos de Nombre Comercial o Abreviado y datos de contacto de cliente (persona de contacto, teléfono y correo) en formulario modal, base de datos y ficha de cliente. Ajuste tipográfico y de maquetación en PDF de propuestas, contratos y cuentas de cobro para evitar desbordamientos y solapamiento de firmas con nombres jurídicos extensos.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }

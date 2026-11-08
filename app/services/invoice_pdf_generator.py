@@ -85,6 +85,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
 
     # DATOS DEUDOR (CLIENTE)
     company_name = clean_latin1(customer.get("company_name") or invoice.get("client_name") or "CLIENTE INSTITUCIONAL")
+    commercial_name = clean_latin1(customer.get("commercial_name") or "")
     customer_nit = clean_latin1(customer.get("nit") or invoice.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(customer.get("contact_name") or "Junta Administradora / Representante Legal")
     address = clean_latin1(customer.get("address") or "Sede Operativa")
@@ -96,13 +97,21 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.set_text_color(18, 38, 58)
     pdf.cell(178, 6, clean_latin1("  DEUDOR / ENTIDAD CONTRATANTE"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
     
-    pdf.set_font("Helvetica", "", 8.2)
+    pdf.set_font("Helvetica", "", 8.0)
     pdf.set_text_color(40, 45, 55)
-    pdf.cell(178, 5.2, clean_latin1(f" Razón Social: {company_name}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 5.2, clean_latin1(f" NIT: {customer_nit}"), border="L")
-    pdf.cell(89, 5.2, clean_latin1(f"Representante / Atención: {contact_name}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 5.2, clean_latin1(f" Domicilio / Ubicación: {city} · {address}"), border="LB")
-    pdf.cell(89, 5.2, clean_latin1(f"Referencia Convenio: {invoice.get('contract_ref') or 'CTR-PROP-2026-023'}"), border="RB", new_x="LMARGIN", new_y="NEXT")
+    if commercial_name:
+        pdf.cell(89, 4.8, clean_latin1(f" Entidad / Nombre Comercial: {commercial_name}"), border="L")
+        pdf.cell(89, 4.8, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
+        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
+        pdf.cell(178, 4.5, clean_latin1(f" Razón Social Legal: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    else:
+        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
+        pdf.cell(178, 4.8, clean_latin1(f" Razón Social: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(89, 4.8, clean_latin1(f" NIT: {customer_nit}"), border="L")
+        pdf.cell(89, 4.8, clean_latin1(f" Domicilio / Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.cell(89, 4.8, clean_latin1(f" Representante / Atención: {contact_name}"), border="LB")
+    pdf.cell(89, 4.8, clean_latin1(f"Referencia Convenio: {invoice.get('contract_ref') or 'CTR-PROP-2026-023'}"), border="RB", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
     # DATOS ACREEDOR (CONSULTOR / CONTRATISTA) - 100% DINÁMICO DE CONFIG

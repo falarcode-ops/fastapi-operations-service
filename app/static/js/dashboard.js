@@ -1096,6 +1096,14 @@ async function openCustomerModal(nit) {
 
         document.getElementById('modal-cust-city').innerText = customer.city || '-';
         document.getElementById('modal-cust-sector').innerText = customer.sector || '-';
+        const commEl = document.getElementById('modal-cust-commercial');
+        if (commEl) commEl.innerText = customer.commercial_name || '-';
+        const contactEl = document.getElementById('modal-cust-contact');
+        if (contactEl) contactEl.innerText = customer.contact_name || '-';
+        const phoneEl = document.getElementById('modal-cust-phone');
+        if (phoneEl) phoneEl.innerText = customer.phone || '-';
+        const emailEl = document.getElementById('modal-cust-email');
+        if (emailEl) emailEl.innerText = customer.email || '-';
         document.getElementById('modal-cust-address').innerText = customer.address || '-';
         document.getElementById('modal-cust-obs').innerText = customer.observations || 'Sin observaciones.';
 

@@ -57,6 +57,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     
     cust = customer or {}
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or offer.get("client_name") or "CLIENTE INSTITUCIONAL")
+    commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or offer.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(cust.get("contact_name") or "Junta Administradora / Dirección General")
     city = clean_latin1(cust.get("city") or "Colombia")
@@ -75,7 +76,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(70, 75, 85)
-    created_at = clean_latin1((offer.get("created_at") or "2026-11-06")[:10])
+    created_at = clean_latin1(str(offer.get("created_at") or "2026-11-06")[:10])
     validity = offer.get("validity_days") or 30
     salesperson = clean_latin1(offer.get("salesperson") or "Ing. Fabián Andrés Alarcón Chávez")
     pdf.cell(93, 5, clean_latin1(f"Fecha de Emisión: {created_at}"), new_x="RIGHT")
@@ -89,16 +90,25 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_draw_color(190, 205, 220)
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 6, clean_latin1("  DATOS DE LA ENTIDAD / CLIENTE RECEPTOR"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 5.5, clean_latin1("  DATOS DE LA ENTIDAD / CLIENTE RECEPTOR"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_font("Helvetica", "", 8.0)
     pdf.set_text_color(40, 45, 55)
-    pdf.cell(186, 5.5, clean_latin1(f" Entidad / Razón Social: {company_name}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(93, 5.5, clean_latin1(f" NIT / Identificación: {customer_nit}"), border="L")
-    pdf.cell(93, 5.5, clean_latin1(f"Atención / Contacto: {contact_name}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(93, 5.5, clean_latin1(f" Ubicación: {city}"), border="LB")
-    pdf.cell(93, 5.5, clean_latin1(f"Contacto / Teléfono: {phone}"), border="RB", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(4)
+    if commercial_name:
+        pdf.cell(93, 4.8, clean_latin1(f" Entidad / Nombre Comercial: {commercial_name}"), border="L")
+        pdf.cell(93, 4.8, clean_latin1(f"NIT / Identificación: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
+        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
+        pdf.cell(186, 4.2, clean_latin1(f" Razón Social Legal: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    else:
+        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
+        pdf.cell(186, 4.5, clean_latin1(f" Entidad / Razón Social: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(93, 4.8, clean_latin1(f" NIT / Identificación: {customer_nit}"), border="L")
+        pdf.cell(93, 4.8, clean_latin1(f"Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.cell(93, 4.8, clean_latin1(f" Atención / Contacto: {contact_name}"), border="LB")
+    contact_str = f"Contacto: {phone}" if email in ("—", "", None) else f"Contacto: {phone} · {email}"
+    pdf.cell(93, 4.8, clean_latin1(contact_str), border="RB", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
 
     # 3. Paquete y Alcance
     pkg_code = clean_latin1(offer.get("package_code") or offer.get("title") or "SUITE-PYME-OPS")
@@ -227,8 +237,12 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_font("Helvetica", "B", 8.5)
     pdf.cell(74, 4.5, "ACEPTACION Y FIRMA DEL CLIENTE", align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(116, y_sig + 19.5)
-    pdf.set_font("Helvetica", "", 8)
-    pdf.cell(74, 4, clean_latin1(f"{company_name} · Representante Legal"), align="C")
+    pdf.set_font("Helvetica", "", 7.5)
+    signer_name = commercial_name if commercial_name else company_name
+    if pdf.get_string_width(clean_latin1(f"{signer_name} · Representante Legal")) > 72:
+        pdf.multi_cell(74, 3.2, clean_latin1(f"{signer_name[:42]}\nRepresentante Legal"), align="C")
+    else:
+        pdf.cell(74, 4, clean_latin1(f"{signer_name} · Representante Legal"), align="C")
 
     return bytes(pdf.output())
 

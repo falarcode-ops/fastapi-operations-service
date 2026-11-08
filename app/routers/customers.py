@@ -8,6 +8,8 @@ router = APIRouter(prefix="/customers", tags=["Clientes & Contactos"])
 class CustomerCreate(BaseModel):
     nit: str
     company_name: str
+    commercial_name: Optional[str] = None
+    contact_name: Optional[str] = None
     sector: Optional[str] = None
     status: Optional[str] = "PROSPECTO"
     customer_type: Optional[str] = "EMPRESA"
@@ -20,6 +22,8 @@ class CustomerCreate(BaseModel):
 class CustomerUpdate(BaseModel):
     nit: Optional[str] = None
     company_name: Optional[str] = None
+    commercial_name: Optional[str] = None
+    contact_name: Optional[str] = None
     sector: Optional[str] = None
     status: Optional[str] = None
     customer_type: Optional[str] = None
@@ -65,10 +69,10 @@ def create_customer(data: CustomerCreate):
             if cur.fetchone():
                 raise HTTPException(status_code=400, detail="El cliente ya existe.")
             cur.execute("""
-                INSERT INTO customers (nit, company_name, sector, status, customer_type, email, phone, address, city, observations)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO customers (nit, company_name, commercial_name, contact_name, sector, status, customer_type, email, phone, address, city, observations)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *;
-            """, (data.nit, data.company_name, data.sector, data.status, data.customer_type, data.email, data.phone, data.address, data.city, data.observations))
+            """, (data.nit, data.company_name, data.commercial_name, data.contact_name, data.sector, data.status, data.customer_type, data.email, data.phone, data.address, data.city, data.observations))
             db.commit()
             return cur.fetchone()
 
@@ -105,16 +109,22 @@ def update_customer(nit: str, data: CustomerUpdate):
                 raise HTTPException(status_code=404, detail="Cliente no encontrado.")
             
             new_nit = data.nit.strip() if data.nit and data.nit.strip() else nit
+            final_comm_name = data.commercial_name if data.commercial_name is not None else existing.get("commercial_name")
+            final_contact_name = data.contact_name if data.contact_name is not None else existing.get("contact_name")
+            final_phone = data.phone if data.phone is not None else existing.get("phone")
+            final_email = data.email if data.email is not None else existing.get("email")
             
             cur.execute("""
                 UPDATE customers
                 SET nit = %s,
                     company_name = COALESCE(%s, company_name),
+                    commercial_name = %s,
+                    contact_name = %s,
                     sector = COALESCE(%s, sector),
                     status = COALESCE(%s, status),
                     customer_type = COALESCE(%s, customer_type),
-                    email = COALESCE(%s, email),
-                    phone = COALESCE(%s, phone),
+                    email = %s,
+                    phone = %s,
                     address = COALESCE(%s, address),
                     city = COALESCE(%s, city),
                     observations = COALESCE(%s, observations),
@@ -123,8 +133,9 @@ def update_customer(nit: str, data: CustomerUpdate):
                 RETURNING *;
             """, (
                 new_nit,
-                data.company_name, data.sector, data.status, data.customer_type,
-                data.email, data.phone, data.address, data.city, data.observations,
+                data.company_name, final_comm_name, final_contact_name,
+                data.sector, data.status, data.customer_type,
+                final_email, final_phone, data.address, data.city, data.observations,
                 nit
             ))
             updated = cur.fetchone()

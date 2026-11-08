@@ -42,6 +42,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
 
     cust = customer or {}
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or proposal.get("client_name") or "ENTIDAD CONTRATANTE")
+    commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or proposal.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(cust.get("contact_name") or "Representante Legal / Junta Administradora")
     city = clean_latin1(cust.get("city") or "Colombia")
@@ -75,7 +76,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     
     pdf.set_font("Helvetica", "", 7.5)
     pdf.set_text_color(40, 45, 55)
-    pdf.cell(89, 4.5, clean_latin1(f" CONTRATANTE: {company_name}"), border="L")
+    pdf.cell(89, 4.5, clean_latin1(f" CONTRATANTE: {commercial_name or company_name}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {contact_name}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
@@ -203,7 +204,11 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.set_font("Helvetica", "", 7.5)
     pdf.cell(74, 4, clean_latin1(f"{contact_name}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(18, y_sig + 26.5)
-    pdf.cell(74, 3.5, clean_latin1(f"Representante Legal · {company_name}"), align="C")
+    signer_label = commercial_name if commercial_name else company_name
+    if pdf.get_string_width(clean_latin1(f"Representante Legal · {signer_label}")) > 72:
+        pdf.multi_cell(74, 3.2, clean_latin1(f"Representante Legal\n{signer_label[:42]}"), align="C")
+    else:
+        pdf.cell(74, 3.5, clean_latin1(f"Representante Legal · {signer_label}"), align="C")
 
     pdf.set_xy(104, y_sig + 18)
     pdf.set_font("Helvetica", "B", 8)

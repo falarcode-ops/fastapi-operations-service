@@ -11,11 +11,11 @@ router = APIRouter(tags=["Gestión de Ofertas & Propuestas CORALIS-PS"])
 def _lookup_customer(cur, customer_nit: str) -> Dict[str, Any]:
     if not customer_nit:
         return {}
-    cur.execute("SELECT nit, company_name, email, phone, city, address, customer_type FROM customers WHERE nit = %s LIMIT 1;", (customer_nit,))
+    cur.execute("SELECT * FROM customers WHERE nit = %s LIMIT 1;", (customer_nit,))
     row = cur.fetchone()
     if row:
         return dict(row)
-    cur.execute("SELECT nit, company_name, email, phone, city, address, customer_type FROM customers WHERE nit ILIKE %s LIMIT 1;", (f"%{customer_nit}%",))
+    cur.execute("SELECT * FROM customers WHERE nit ILIKE %s LIMIT 1;", (f"%{customer_nit}%",))
     row = cur.fetchone()
     return dict(row) if row else {"company_name": f"Cliente NIT {customer_nit}", "nit": customer_nit}
 

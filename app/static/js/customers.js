@@ -8,6 +8,10 @@ function openCompanyFormModal(nit = null) {
     const title = document.getElementById('company-modal-title');
     const nitField = document.getElementById('comp-nit-field');
     const nameField = document.getElementById('comp-name-field');
+    const commercialNameField = document.getElementById('comp-commercial-name-field');
+    const contactNameField = document.getElementById('comp-contact-name-field');
+    const phoneField = document.getElementById('comp-phone-field');
+    const emailField = document.getElementById('comp-email-field');
     const statusField = document.getElementById('comp-status-field');
     const typeField = document.getElementById('comp-type-field');
     const sectorField = document.getElementById('comp-sector-field');
@@ -42,6 +46,10 @@ function openCompanyFormModal(nit = null) {
                     nitField.readOnly = false;
                     nitField.classList.remove('readonly-input');
                     nameField.value = cust.company_name || '';
+                    if (commercialNameField) commercialNameField.value = cust.commercial_name || '';
+                    if (contactNameField) contactNameField.value = cust.contact_name || '';
+                    if (phoneField) phoneField.value = cust.phone || '';
+                    if (emailField) emailField.value = cust.email || '';
                     statusField.value = cust.status || 'PROSPECTO';
                     typeField.value = cust.customer_type || 'JURIDICA';
                     sectorField.value = cust.sector || '';
@@ -74,6 +82,10 @@ function openCompanyFormModal(nit = null) {
                 nitField.readOnly = false;
                 nitField.classList.remove('readonly-input');
                 nameField.value = '';
+                if (commercialNameField) commercialNameField.value = '';
+                if (contactNameField) contactNameField.value = '';
+                if (phoneField) phoneField.value = '';
+                if (emailField) emailField.value = '';
                 statusField.value = 'PROSPECTO';
                 typeField.value = 'JURIDICA';
                 sectorField.value = '';
@@ -119,6 +131,10 @@ async function submitCompanyForm(event) {
     const payload = {
         nit: nit,
         company_name: document.getElementById('comp-name-field').value,
+        commercial_name: document.getElementById('comp-commercial-name-field')?.value || null,
+        contact_name: document.getElementById('comp-contact-name-field')?.value || null,
+        phone: document.getElementById('comp-phone-field')?.value || null,
+        email: document.getElementById('comp-email-field')?.value || null,
         status: document.getElementById('comp-status-field').value,
         customer_type: document.getElementById('comp-type-field').value,
         sector: document.getElementById('comp-sector-field').value || null,
