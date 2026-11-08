@@ -1362,7 +1362,77 @@
                                 <input type="text" id="cfg-company-address" placeholder="www.alacor.com.co - Bogotá, D.C.">
                             </div>
                         </div>
-                        <button class="btn-primary" onclick="saveCompanyHeaderConfig()" style="margin-top: 15px; display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Encabezado de Pre-Oferta</button>
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+                        <!-- Sub-sección 3: Datos del Consultor / Contratista Legal -->
+                        <h4 style="margin: 0 0 10px 0; color: var(--text-primary); font-size: 0.92rem; font-weight: 600; display:flex; align-items:center; gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Datos del Consultor / Contratista (Contratos y Cuentas de Cobro)</h4>
+                        <div class="config-grid">
+                            <div class="config-form-group">
+                                <label>Nombre Completo del Contratista *</label>
+                                <input type="text" id="cfg-consultant-name" placeholder="Fabián Andrés Alarcón Chávez">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Documento de Identidad / C.C. *</label>
+                                <input type="text" id="cfg-consultant-doc" placeholder="1.018.423.637 de Bogotá D.C.">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Profesión / Cargo Especializado *</label>
+                                <input type="text" id="cfg-consultant-profession" placeholder="Ingeniero Consultor Líder — CORALIS-PS">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Ciudad de Domicilio Contractual *</label>
+                                <input type="text" id="cfg-consultant-city" placeholder="Bogotá D.C., Colombia">
+                            </div>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+                        <!-- Sub-sección 4: Recaudos Bancarios y Llaves Bre-B -->
+                        <h4 style="margin: 0 0 10px 0; color: var(--text-primary); font-size: 0.92rem; font-weight: 600; display:flex; align-items:center; gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.75"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Cuentas de Recaudo Bancario & Llaves de Pagos Inmediatos Bre-B</h4>
+                        <div class="config-grid">
+                            <div class="config-form-group">
+                                <label>Entidad Bancaria *</label>
+                                <input type="text" id="cfg-bank-name" placeholder="Bancolombia">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Tipo de Cuenta *</label>
+                                <select id="cfg-bank-account-type">
+                                    <option value="Ahorros">Cuenta de Ahorros</option>
+                                    <option value="Corriente">Cuenta Corriente</option>
+                                    <option value="Depósito Electrónico">Depósito Electrónico (Nequi/Daviplata)</option>
+                                </select>
+                            </div>
+                            <div class="config-form-group">
+                                <label>Número de Cuenta Bancaria *</label>
+                                <input type="text" id="cfg-bank-account-number" placeholder="Ej: 123-456789-00">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Titular de la Cuenta *</label>
+                                <input type="text" id="cfg-bank-account-holder" placeholder="Fabián Andrés Alarcón Chávez">
+                            </div>
+                            <div class="config-form-group">
+                                <label>NIT / C.C. del Titular *</label>
+                                <input type="text" id="cfg-bank-account-holder-nit" placeholder="1.018.423.637">
+                            </div>
+                            <div class="config-form-group" style="background:rgba(16,185,129,0.06); padding:8px 12px; border-radius:8px; border:1px solid rgba(16,185,129,0.25);">
+                                <label style="color:#059669; font-weight:700;">Tipo de Llave Bre-B (Banco de la República)</label>
+                                <select id="cfg-bre-b-key-type">
+                                    <option value="Celular">Celular (Móvil)</option>
+                                    <option value="Documento de Identidad">Documento de Identidad / C.C.</option>
+                                    <option value="Correo Electrónico">Correo Electrónico</option>
+                                    <option value="Alfanumérico">Código Alfanumérico / Alias</option>
+                                </select>
+                            </div>
+                            <div class="config-form-group" style="background:rgba(16,185,129,0.06); padding:8px 12px; border-radius:8px; border:1px solid rgba(16,185,129,0.25);">
+                                <label style="color:#059669; font-weight:700;">Llave Bre-B para Pagos Inmediatos *</label>
+                                <input type="text" id="cfg-bre-b-key" placeholder="Ej: 3108182085 o correo@dominio.com">
+                            </div>
+                            <div class="config-form-group">
+                                <label>Leyenda de Firma / Certificación *</label>
+                                <input type="text" id="cfg-signature-text" placeholder="Fabián Andrés Alarcón Chávez · Consultor Líder">
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="saveCompanyHeaderConfig()" style="margin-top: 15px; display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Configuración Corporativa & Parámetros de Recaudo Bre-B</button>
                     </div>
                 </div>
                 </div>

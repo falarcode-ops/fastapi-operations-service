@@ -147,7 +147,7 @@ def update_commercial_condition(key: str, data: Dict[str, Any] = None):
 def get_commercial_company_config():
     with get_db() as db:
         with db.cursor() as cur:
-            cur.execute("SELECT key, value FROM system_config WHERE key LIKE 'company_%';")
+            cur.execute("SELECT key, value FROM system_config;")
             rows = cur.fetchall()
             cfg = {r["key"]: r["value"] for r in rows}
             return {
@@ -156,7 +156,27 @@ def get_commercial_company_config():
                 "company_phone": cfg.get("company_phone", "+57 314 7767269"),
                 "company_website": cfg.get("company_website", "https://www.linkedin.com/in/fabian-alarcon-alacor/"),
                 "company_email": cfg.get("company_email", "fabian.andresach@gmail.com"),
-                "company_address": cfg.get("company_address", "Bogotá, Colombia")
+                "company_address": cfg.get("company_address", "Bogotá, Colombia"),
+
+                # Consultor / Contratista
+                "consultant_full_name": cfg.get("consultant_full_name", "Fabián Andrés Alarcón Chávez"),
+                "consultant_document": cfg.get("consultant_document", "1.018.423.637 de Bogotá D.C."),
+                "consultant_profession": cfg.get("consultant_profession", "Ingeniero Consultor Líder — CORALIS-PS"),
+                "consultant_city": cfg.get("consultant_city", "Bogotá D.C., Colombia"),
+
+                # Datos Bancarios Tradicionales
+                "bank_name": cfg.get("bank_name", "Bancolombia"),
+                "bank_account_type": cfg.get("bank_account_type", "Ahorros"),
+                "bank_account_number": cfg.get("bank_account_number", ""),
+                "bank_account_holder": cfg.get("bank_account_holder", "Fabián Andrés Alarcón Chávez"),
+                "bank_account_holder_nit": cfg.get("bank_account_holder_nit", "1.018.423.637"),
+
+                # Pagos Interoperables Bre-B
+                "bre_b_key": cfg.get("bre_b_key", ""),
+                "bre_b_key_type": cfg.get("bre_b_key_type", "Celular"),
+
+                # Firma y Declaración
+                "signature_text": cfg.get("signature_text", "Fabián Andrés Alarcón Chávez · Consultor Líder")
             }
 
 @router.post("/v1/sgsst/commercial/config")
@@ -168,7 +188,10 @@ def save_commercial_company_config(data: Dict[str, Any] = None):
         with db.cursor() as cur:
             fields = [
                 "company_name", "company_nit", "company_phone", 
-                "company_website", "company_email", "company_address"
+                "company_website", "company_email", "company_address",
+                "consultant_full_name", "consultant_document", "consultant_profession", "consultant_city",
+                "bank_name", "bank_account_type", "bank_account_number", "bank_account_holder", "bank_account_holder_nit",
+                "bre_b_key", "bre_b_key_type", "signature_text"
             ]
             for field in fields:
                 if field in data and data[field] is not None:
@@ -180,7 +203,7 @@ def save_commercial_company_config(data: Dict[str, Any] = None):
                         SET value = EXCLUDED.value, updated_at = NOW();
                     """, (field, val))
             db.commit()
-    return {"status": "ok", "message": "Datos de encabezado corporativo guardados exitosamente."}
+    return {"status": "ok", "message": "Datos de configuración y recaudos guardados exitosamente."}
 
 @router.get("/v1/sgsst/commercial/settings/logo")
 @router.get("/sgsst/commercial/settings/logo")

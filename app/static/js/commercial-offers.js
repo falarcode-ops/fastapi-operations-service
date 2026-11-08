@@ -177,6 +177,9 @@ function renderContractsFromCache() {
                     <button class="action-icon-btn" onclick="downloadContractPDF(${c.id}, '${c.contract_number}')" data-tip="Descargar Contrato PDF" title="Descargar Contrato PDF">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     </button>
+                    <button class="action-icon-btn" onclick="openInvoiceGeneratorModal(${c.id}, '${c.contract_number}', '${c.customer_nit}')" data-tip="Emitir Cuenta de Cobro (Bre-B)" title="Emitir Cuenta de Cobro (Bre-B)" style="color:#10b981;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                    </button>
                     <button class="action-icon-btn" onclick="updateContractStatus(${c.id})" data-tip="Cambiar estado" title="Cambiar estado">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                     </button>
@@ -238,3 +241,35 @@ async function updateContractStatus(id) {
         showToast(e.message, 'error');
     }
 }
+
+
+async function openInvoiceGeneratorModal(proposalId, contractNumber, customerNit) {
+    const invType = prompt(`Generar Cuenta de Cobro para Contrato ${contractNumber}:\n1. MENSUAL (Canon recurrente $490.000)\n2. SETUP_ANTICIPO (50% anticipo $1.400.000)\n3. SETUP_SALDO (50% contra entrega $1.400.000)\n\nEscriba 1, 2 o 3:`, "1");
+    if (!invType) return;
+
+    let typeCode = "MONTHLY";
+    if (invType.trim() === "2") typeCode = "SETUP_INITIAL";
+    else if (invType.trim() === "3") typeCode = "SETUP_FINAL";
+
+    try {
+        const payload = {
+            proposal_id: proposalId,
+            invoice_type: typeCode
+        };
+        const res = await fetch(`${CMR_API}/invoices`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            return alert(err.detail || 'Error al emitir cuenta de cobro.');
+        }
+        const inv = await res.json();
+        alert(`Cuenta de Cobro ${inv.invoice_number} generada exitosamente por valor de $${Number(inv.amount).toLocaleString('es-CO')} COP con instrucciones bancarias y Llave Bre-B.`);
+        window.open(`${CMR_API}/invoices/${inv.id}/pdf`, '_blank');
+    } catch(e) {
+        alert('Error al conectar con el servidor: ' + e.message);
+    }
+}
+window.openInvoiceGeneratorModal = openInvoiceGeneratorModal;

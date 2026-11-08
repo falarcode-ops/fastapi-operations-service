@@ -44,6 +44,26 @@ async function loadCompanyHeaderConfig() {
             setVal('cfg-company-website', data.company_website);
             setVal('cfg-company-email', data.company_email);
             setVal('cfg-company-address', data.company_address);
+
+            // Consultor / Contratista
+            setVal('cfg-consultant-name', data.consultant_full_name);
+            setVal('cfg-consultant-doc', data.consultant_document);
+            setVal('cfg-consultant-profession', data.consultant_profession);
+            setVal('cfg-consultant-city', data.consultant_city);
+
+            // Datos Bancarios
+            setVal('cfg-bank-name', data.bank_name);
+            setVal('cfg-bank-account-type', data.bank_account_type);
+            setVal('cfg-bank-account-number', data.bank_account_number);
+            setVal('cfg-bank-account-holder', data.bank_account_holder);
+            setVal('cfg-bank-account-holder-nit', data.bank_account_holder_nit);
+
+            // Pagos Bre-B
+            setVal('cfg-bre-b-key', data.bre_b_key);
+            setVal('cfg-bre-b-key-type', data.bre_b_key_type);
+
+            // Firma
+            setVal('cfg-signature-text', data.signature_text);
         }
     } catch(e) {}
 }
@@ -59,7 +79,23 @@ async function saveCompanyHeaderConfig() {
         company_phone: getVal('cfg-company-phone'),
         company_website: getVal('cfg-company-website'),
         company_email: getVal('cfg-company-email'),
-        company_address: getVal('cfg-company-address')
+        company_address: getVal('cfg-company-address'),
+
+        consultant_full_name: getVal('cfg-consultant-name'),
+        consultant_document: getVal('cfg-consultant-doc'),
+        consultant_profession: getVal('cfg-consultant-profession'),
+        consultant_city: getVal('cfg-consultant-city'),
+
+        bank_name: getVal('cfg-bank-name'),
+        bank_account_type: getVal('cfg-bank-account-type'),
+        bank_account_number: getVal('cfg-bank-account-number'),
+        bank_account_holder: getVal('cfg-bank-account-holder'),
+        bank_account_holder_nit: getVal('cfg-bank-account-holder-nit'),
+
+        bre_b_key: getVal('cfg-bre-b-key'),
+        bre_b_key_type: getVal('cfg-bre-b-key-type'),
+
+        signature_text: getVal('cfg-signature-text')
     };
 
     try {

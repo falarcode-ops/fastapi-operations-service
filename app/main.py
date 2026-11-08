@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat, commercial_catalog, commercial_performance, commercial_offers
+from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat, commercial_catalog, commercial_performance, commercial_offers, invoices
 
 app = FastAPI(
     title="CORALIS-PS - Professional Services",
@@ -53,6 +53,8 @@ app.include_router(commercial_performance.router, prefix="/api")
 app.include_router(commercial_performance.router, prefix="/api/v1")
 app.include_router(commercial_offers.router, prefix="/api")
 app.include_router(commercial_offers.router, prefix="/api/v1")
+app.include_router(invoices.router, prefix="/api")
+app.include_router(invoices.router, prefix="/api/v1")
 
 # Ingesta de Leads (disponible en /api/v1 y /api para N8N)
 app.include_router(leads.router, prefix="/api/v1")

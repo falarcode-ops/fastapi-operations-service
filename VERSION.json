@@ -1,9 +1,9 @@
 {
-  "version": "1.7.13",
+  "version": "1.7.14",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Implementación del generador de contratos multipágina en PDF (generate_contract_pdf) en app/services/contract_pdf_generator.py vinculado a GET /api/v1/sgsst/commercial/contracts/{contract_id}/pdf con 15 cláusulas legales completas, considerandos y firmas de las partes.",
+  "description": "Desacople total de datos de recaudo bancario, Llaves de Pagos Inmediatos Bre-B (Banco de la República) y datos del contratista en el frontend y base de datos (system_config). Creación del módulo y generador de Cuentas de Cobro en PDF (invoice_pdf_generator.py y routers/invoices.py) con soporte para Documento Soporte Electrónico (DSE) en Alegra.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }

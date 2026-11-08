@@ -30,10 +30,16 @@ class CoralisContractPdf(FPDF):
         self.cell(52, 7, f"Página {self.page_no()}/{{nb}}", align="R")
 
 
-def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str, Any]] = None) -> bytes:
+def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str, Any]] = None, config: Optional[Dict[str, Any]] = None) -> bytes:
     prop_num = proposal.get("proposal_number") or "PROP-2026-001"
     contract_num = f"CTR-{prop_num}"
     
+    cfg = config or {}
+    c_name = clean_latin1(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez")
+    c_doc = clean_latin1(cfg.get("consultant_document") or "1.018.423.637 de Bogotá D.C.")
+    c_prof = clean_latin1(cfg.get("consultant_profession") or "Ingeniero Consultor Líder — CORALIS-PS")
+    c_city = clean_latin1(cfg.get("consultant_city") or "Bogotá D.C., Colombia")
+
     cust = customer or {}
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or proposal.get("client_name") or "ENTIDAD CONTRATANTE")
     customer_nit = clean_latin1(cust.get("nit") or proposal.get("customer_nit") or "POR DEFINIR")
@@ -73,8 +79,8 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.cell(89, 4.5, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {contact_name}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: FABIÁN ANDRÉS ALARCÓN CHÁVEZ"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" C.C. / NIT: 1.018.423.637 de Bogotá D.C."), border="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: {c_name.upper()}"), border="L")
+    pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {c_doc}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" VALOR SETUP (Desarrollo): ${impl_val:,.0f} COP"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" PLAZO DE PERMANENCIA: 36 meses obligatorios"), border="LB")
@@ -204,8 +210,8 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.cell(74, 4.5, clean_latin1("POR EL CONTRATISTA:"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(104, y_sig + 22.5)
     pdf.set_font("Helvetica", "", 7.5)
-    pdf.cell(74, 4, clean_latin1("ING. FABIÁN ANDRÉS ALARCÓN CHÁVEZ"), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(74, 4, clean_latin1(f"{c_name.upper()}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(104, y_sig + 26.5)
-    pdf.cell(74, 3.5, clean_latin1("C.C. 1.018.423.637 · Consultor Líder CORALIS-PS"), align="C")
+    pdf.cell(74, 3.5, clean_latin1(f"{c_doc} · {c_prof}"), align="C")
 
     return bytes(pdf.output())

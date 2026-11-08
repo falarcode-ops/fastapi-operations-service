@@ -215,7 +215,9 @@ def download_contract_pdf(contract_id: int):
             if not prop:
                 raise HTTPException(status_code=404, detail="Contrato no encontrado.")
             cust = _lookup_customer(cur, prop["customer_nit"])
-            pdf_bytes = generate_contract_pdf(dict(prop), cust)
+            cur.execute("SELECT key, value FROM system_config;")
+            cfg = {r["key"]: r["value"] for r in cur.fetchall()}
+            pdf_bytes = generate_contract_pdf(dict(prop), cust, cfg)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",
