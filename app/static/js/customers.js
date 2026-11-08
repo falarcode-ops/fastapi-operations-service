@@ -33,12 +33,14 @@ function openCompanyFormModal(nit = null) {
 
 
             // If editing
+            const modalEl = document.getElementById('company-form-modal');
             if (nit) {
+                if (modalEl) modalEl.dataset.originalNit = nit;
                 const fillFields = (cust) => {
                     title.innerText = 'Editar Empresa / Cliente';
                     nitField.value = cust.nit || nit;
-                    nitField.readOnly = true;
-                    nitField.classList.add('readonly-input');
+                    nitField.readOnly = false;
+                    nitField.classList.remove('readonly-input');
                     nameField.value = cust.company_name || '';
                     statusField.value = cust.status || 'PROSPECTO';
                     typeField.value = cust.customer_type || 'JURIDICA';
@@ -66,6 +68,7 @@ function openCompanyFormModal(nit = null) {
                         .catch(() => fillFields({ nit: nit }));
                 }
             } else {
+                if (modalEl) delete modalEl.dataset.originalNit;
                 title.innerText = 'Nueva Empresa / Cliente';
                 nitField.value = '';
                 nitField.readOnly = false;
@@ -108,8 +111,10 @@ function closeCompanyFormModal() {
 
 async function submitCompanyForm(event) {
     event.preventDefault();
-    const nit = document.getElementById('comp-nit-field').value;
-    const isEdit = document.getElementById('comp-nit-field').readOnly;
+    const modalEl = document.getElementById('company-form-modal');
+    const originalNit = modalEl ? modalEl.dataset.originalNit : null;
+    const isEdit = !!originalNit;
+    const nit = document.getElementById('comp-nit-field').value.trim();
 
     const payload = {
         nit: nit,
@@ -124,7 +129,7 @@ async function submitCompanyForm(event) {
         observations: document.getElementById('comp-obs-field').value || null
     };
 
-    const url = isEdit ? `${API_BASE}/customers/${nit}` : `${API_BASE}/customers`;
+    const url = isEdit ? `${API_BASE}/customers/${encodeURIComponent(originalNit)}` : `${API_BASE}/customers`;
     const method = isEdit ? 'PUT' : 'POST';
 
     try {
@@ -145,10 +150,13 @@ async function submitCompanyForm(event) {
         if (typeof loadCustomers === 'function') await loadCustomers();
         
         // If opened from request modal, refresh the request view title and company name
-        if (window.currentViewedReq && (window.currentViewedReq.customer_nit === nit || window.currentViewedReq.nit === nit)) {
+        if (window.currentViewedReq && (window.currentViewedReq.customer_nit === originalNit || window.currentViewedReq.customer_nit === nit)) {
+            window.currentViewedReq.customer_nit = nit;
             window.currentViewedReq.company_name = payload.company_name;
             const compTitleEl = document.getElementById('view-req-comp-name');
             if (compTitleEl) compTitleEl.innerText = payload.company_name;
+            if (typeof renderRequestsFromCache === 'function') renderRequestsFromCache();
+            if (typeof loadRequests === 'function') loadRequests();
         } else if (isEdit && typeof openCustomerModal === 'function') {
             openCustomerModal(nit);
         }

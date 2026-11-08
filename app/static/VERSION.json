@@ -1,9 +1,9 @@
 {
-  "version": "1.7.10",
+  "version": "1.7.11",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Elevación de z-index a 10005 para Ficha Cliente en primer plano sobre modal de requerimiento e implementación de persistencia REST PUT /api/customers/{nit}.",
+  "description": "Desbloqueo de edición de NIT en ficha de cliente, soporte de propagación atómica en cascada (ON UPDATE CASCADE) en PostgreSQL y persistencia en PUT /api/customers/{nit}.",
   "updated": "2026-11-07",
   "last_updated": "2026-11-07"
 }

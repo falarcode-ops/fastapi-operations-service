@@ -18,6 +18,7 @@ class CustomerCreate(BaseModel):
     observations: Optional[str] = None
 
 class CustomerUpdate(BaseModel):
+    nit: Optional[str] = None
     company_name: Optional[str] = None
     sector: Optional[str] = None
     status: Optional[str] = None
@@ -103,9 +104,12 @@ def update_customer(nit: str, data: CustomerUpdate):
             if not existing:
                 raise HTTPException(status_code=404, detail="Cliente no encontrado.")
             
+            new_nit = data.nit.strip() if data.nit and data.nit.strip() else nit
+            
             cur.execute("""
                 UPDATE customers
-                SET company_name = COALESCE(%s, company_name),
+                SET nit = %s,
+                    company_name = COALESCE(%s, company_name),
                     sector = COALESCE(%s, sector),
                     status = COALESCE(%s, status),
                     customer_type = COALESCE(%s, customer_type),
@@ -118,13 +122,14 @@ def update_customer(nit: str, data: CustomerUpdate):
                 WHERE nit = %s
                 RETURNING *;
             """, (
+                new_nit,
                 data.company_name, data.sector, data.status, data.customer_type,
                 data.email, data.phone, data.address, data.city, data.observations,
                 nit
             ))
             updated = cur.fetchone()
             if data.company_name:
-                cur.execute("UPDATE proposals SET client_name = %s WHERE customer_nit = %s", (data.company_name, nit))
+                cur.execute("UPDATE proposals SET client_name = %s WHERE customer_nit = %s", (data.company_name, new_nit))
             db.commit()
             return dict(updated) if updated else {}
 
