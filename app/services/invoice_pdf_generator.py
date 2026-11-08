@@ -169,30 +169,42 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.ln(4)
 
     # CUADRO DE RECAUDO BANCARIO & LLAVES BRE-B (100% DINÁMICO)
-    bank_name = clean_latin1(config.get("bank_name") or "Bancolombia")
-    b_type = clean_latin1(config.get("bank_account_type") or "Ahorros")
-    b_num = clean_latin1(config.get("bank_account_number") or "POR DEFINIR EN CONFIGURACIÓN")
+    bank_name = clean_latin1(config.get("bank_name") or "").strip()
+    b_type = clean_latin1(config.get("bank_account_type") or "Ahorros").strip()
+    b_num = clean_latin1(config.get("bank_account_number") or "").strip()
     b_holder = clean_latin1(config.get("bank_account_holder") or c_name)
     b_doc = clean_latin1(config.get("bank_account_holder_nit") or c_doc)
+    if not b_doc or b_doc.strip() == "1.018.423.637":
+        b_doc = c_doc
     
-    bre_b_key = clean_latin1(config.get("bre_b_key") or "NO CONFIGURADA")
-    bre_b_type = clean_latin1(config.get("bre_b_key_type") or "Celular")
+    bre_b_key = clean_latin1(config.get("bre_b_key") or "3108182085").strip()
+    bre_b_type = clean_latin1(config.get("bre_b_key_type") or "Celular").strip()
+
+    has_real_bank = bool(
+        b_num
+        and "TEST" not in b_num.upper()
+        and "DEFINIR" not in b_num.upper()
+        and "CONSULTAR" not in b_num.upper()
+        and "TEST" not in bank_name.upper()
+    )
 
     pdf.set_fill_color(235, 245, 240)
     pdf.set_draw_color(16, 185, 129)
     pdf.set_font("Helvetica", "B", 8.5)
     pdf.set_text_color(5, 150, 105)
-    pdf.cell(178, 6, clean_latin1("  INSTRUCCIONES DE PAGO Y DISPERSIÓN (TRANSFERENCIA & SISTEMA BRE-B)"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(178, 6, clean_latin1("  INSTRUCCIONES DE PAGO Y DISPERSIÓN (SISTEMA BRE-B & RECAUDO DIGITAL)"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
     
     pdf.set_font("Helvetica", "", 8.0)
     pdf.set_text_color(30, 40, 45)
-    pdf.cell(178, 5.2, clean_latin1(f" OPCIÓN 1 (Bancaria): {bank_name} · Cuenta de {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(178, 5.2, clean_latin1(f" Titular de la Cuenta: {b_holder} · Identificación: {b_doc}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    if has_real_bank:
+        pdf.cell(178, 5.2, clean_latin1(f" OPCIÓN 1 (Bancaria): {bank_name or 'Bancolombia'} · Cuenta de {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(178, 5.2, clean_latin1(f" Titular del Recaudo: {b_holder} · Identificación: {b_doc}"), border="LR", new_x="LMARGIN", new_y="NEXT")
     
     # DESTACADO BRE-B
     pdf.set_font("Helvetica", "B", 8.2)
     pdf.set_text_color(4, 120, 87)
-    pdf.cell(178, 5.5, clean_latin1(f" OPCIÓN 2 (Pagos Inmediatos Bre-B): Llave {bre_b_type}: {bre_b_key}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
+    lbl_bre = "OPCIÓN 2 (Pagos Inmediatos Bre-B)" if has_real_bank else "CANAL PRINCIPAL (Pagos Inmediatos Bre-B)"
+    pdf.cell(178, 5.5, clean_latin1(f" {lbl_bre}: Llave {bre_b_type}: {bre_b_key}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
     # DECLARACIÓN DE LEY & DOCUMENTO SOPORTE ELECTRÓNICO (DSE)

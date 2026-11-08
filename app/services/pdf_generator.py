@@ -230,9 +230,9 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_text_color(18, 38, 58)
     pdf.cell(186, 6.0, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
 
-    b_name = clean_latin1(cfg.get("bank_name") or "Bancolombia")
-    b_type = clean_latin1(cfg.get("bank_account_type") or "Ahorros")
-    b_num = clean_latin1(cfg.get("bank_account_number") or "Consultar con el consultor")
+    b_name = clean_latin1(cfg.get("bank_name") or "").strip()
+    b_type = clean_latin1(cfg.get("bank_account_type") or "Ahorros").strip()
+    b_num = clean_latin1(cfg.get("bank_account_number") or "").strip()
     b_holder = clean_latin1(cfg.get("bank_account_holder") or c_name)
     b_doc_val = clean_latin1(cfg.get("bank_account_holder_nit") or "")
     if not b_doc_val or b_doc_val.strip() == "1.018.423.637":
@@ -240,9 +240,27 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     else:
         b_doc_val = f"C.C. {b_doc_val}" if not b_doc_val.upper().startswith("C.C.") else b_doc_val
 
-    bre_key = clean_latin1(cfg.get("bre_b_key") or "")
-    bre_type = clean_latin1(cfg.get("bre_b_key_type") or "Celular")
+    bre_key = clean_latin1(cfg.get("bre_b_key") or "3108182085").strip()
+    bre_type = clean_latin1(cfg.get("bre_b_key_type") or "Celular").strip()
     c_mail = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")
+
+    has_real_bank = bool(
+        b_num
+        and "TEST" not in b_num.upper()
+        and "DEFINIR" not in b_num.upper()
+        and "CONSULTAR" not in b_num.upper()
+        and "TEST" not in b_name.upper()
+    )
+
+    if has_real_bank:
+        r_row1 = f" - Entidad: {b_name or 'Bancolombia'} · Cuenta {b_type} N° {b_num}"
+        r_row2 = f" - Titular: {b_holder} · {b_doc_val}"
+        r_row3 = f" - Llave Bre-B: {bre_key} ({bre_type})" if bre_key else " - Llave Bre-B: Habilitada en Bancolombia"
+    else:
+        r_row1 = " - Canal Principal: Pagos Inmediatos Bre-B (Interoperable)"
+        r_row2 = f" - Llave Bre-B Habilitada: {bre_key} ({bre_type})"
+        r_row3 = f" - Titular: {b_holder} · {b_doc_val}"
+    r_row4 = f" - Envio de soportes: {c_mail}"
 
     setup_half = impl_val * 0.5
     y_box = pdf.get_y()
@@ -255,7 +273,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_xy(12, y_box)
     pdf.cell(93, 4.6, clean_latin1(" ESQUEMA DE PAGOS & PLAZOS (50/50)"), border="LRT", fill=True)
     pdf.set_xy(105, y_box)
-    pdf.cell(93, 4.6, clean_latin1(" CANALES BANCARIOS & RECAUDO DIGITAL"), border="LRT", fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.6, clean_latin1(" CANALES DE PAGO & RECAUDO DIGITAL"), border="LRT", fill=True, new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_font("Helvetica", "", 6.4)
     pdf.set_text_color(40, 45, 55)
@@ -265,29 +283,28 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_xy(12, y_r1)
     pdf.cell(93, 4.4, clean_latin1(f" - Anticipo Setup (50%): ${setup_half:,.0f} COP (A la firma)"), border="LR")
     pdf.set_xy(105, y_r1)
-    pdf.cell(93, 4.4, clean_latin1(f" - Entidad: {b_name} · Cuenta {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(r_row1), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 2
     y_r2 = y_r1 + 4.4
     pdf.set_xy(12, y_r2)
     pdf.cell(93, 4.4, clean_latin1(f" - Saldo Setup (50%): ${setup_half:,.0f} COP (Contra entrega)"), border="LR")
     pdf.set_xy(105, y_r2)
-    pdf.cell(93, 4.4, clean_latin1(f" - Titular: {b_holder} · {b_doc_val}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(r_row2), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 3
     y_r3 = y_r2 + 4.4
     pdf.set_xy(12, y_r3)
     pdf.cell(93, 4.4, clean_latin1(f" - Mensualidad: ${month_val:,.0f} COP/mes (Primeros 5 dias)"), border="LR")
     pdf.set_xy(105, y_r3)
-    bre_str = f" - Llave Bre-B: {bre_key} ({bre_type})" if bre_key else " - Llave Bre-B: Habilitada en Bancolombia"
-    pdf.cell(93, 4.4, clean_latin1(bre_str), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(r_row3), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 4
     y_r4 = y_r3 + 4.4
     pdf.set_xy(12, y_r4)
     pdf.cell(93, 4.4, clean_latin1(" - Regimen: No Responsable IVA (0%) · Soporte DSE"), border="LRB")
     pdf.set_xy(105, y_r4)
-    pdf.cell(93, 4.4, clean_latin1(f" - Envio de soportes: {c_mail}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(r_row4), border="LRB", new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_y(y_r4 + 4.4)
     pdf.ln(4.0)
