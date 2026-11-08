@@ -1477,6 +1477,8 @@
                                 <div><strong>Sector:</strong> <span id="modal-cust-sector">-</span></div>
                                 <div><strong>Nombre Comercial:</strong> <span id="modal-cust-commercial">-</span></div>
                                 <div><strong>Persona Contacto:</strong> <span id="modal-cust-contact">-</span></div>
+                                <div><strong>Cargo Contacto:</strong> <span id="modal-cust-contact-role">-</span></div>
+                                <div><strong>Usuario Asignado:</strong> <span id="modal-cust-assigned">-</span></div>
                                 <div><strong>Teléfono:</strong> <span id="modal-cust-phone">-</span></div>
                                 <div><strong>Correo:</strong> <span id="modal-cust-email">-</span></div>
                                 <div><strong>Lead Score:</strong> <span id="modal-cust-score-detail" style="font-weight:700; color:#d97706;">0 pts</span></div>
@@ -1639,16 +1641,22 @@
                         <div class="form-row">
                             <div class="form-group flex-1">
                                 <label for="comp-contact-name-field">Persona de Contacto / Representante:</label>
-                                <input type="text" id="comp-contact-name-field" placeholder="Ej. Junta Administradora">
+                                <input type="text" id="comp-contact-name-field" placeholder="Ej. German Betancourt Lopez">
                             </div>
                             <div class="form-group flex-1">
-                                <label for="comp-phone-field">Teléfono / Celular:</label>
-                                <input type="text" id="comp-phone-field" placeholder="Ej. +57 350 260 8925">
+                                <label for="comp-contact-role-field">Cargo / Rol del Contacto:</label>
+                                <input type="text" id="comp-contact-role-field" placeholder="Ej. Representante Legal / Presidente">
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="comp-email-field">Correo Electrónico de Contacto:</label>
-                            <input type="email" id="comp-email-field" placeholder="Ej. contacto@empresa.com">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="comp-phone-field">Teléfono / Celular:</label>
+                                <input type="text" id="comp-phone-field" placeholder="Ej. +57 311 260 1597">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="comp-email-field">Correo Electrónico de Contacto:</label>
+                                <input type="email" id="comp-email-field" placeholder="Ej. contacto@acueductoeltriangulo.com">
+                            </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group flex-1">

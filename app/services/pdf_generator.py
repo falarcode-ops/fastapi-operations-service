@@ -60,6 +60,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or offer.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(cust.get("contact_name") or "Junta Administradora / Dirección General")
+    contact_role = clean_latin1(cust.get("contact_role") or "")
     city = clean_latin1(cust.get("city") or "Colombia")
     email = clean_latin1(cust.get("email") or "—")
     phone = clean_latin1(cust.get("phone") or "—")
@@ -105,7 +106,10 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         pdf.cell(93, 4.8, clean_latin1(f" NIT / Identificación: {customer_nit}"), border="L")
         pdf.cell(93, 4.8, clean_latin1(f"Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.cell(93, 4.8, clean_latin1(f" Atención / Contacto: {contact_name}"), border="LB")
+    disp_contact = f"{contact_name} ({contact_role})" if contact_role else contact_name
+    if len(disp_contact) > 48:
+        disp_contact = disp_contact[:46] + "..."
+    pdf.cell(93, 4.8, clean_latin1(f" Atención / Contacto: {disp_contact}"), border="LB")
     contact_str = f"Contacto: {phone}" if email in ("—", "", None) else f"Contacto: {phone} · {email}"
     pdf.cell(93, 4.8, clean_latin1(contact_str), border="RB", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
@@ -239,10 +243,11 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_xy(116, y_sig + 19.5)
     pdf.set_font("Helvetica", "", 7.5)
     signer_name = commercial_name if commercial_name else company_name
-    if pdf.get_string_width(clean_latin1(f"{signer_name} · Representante Legal")) > 72:
-        pdf.multi_cell(74, 3.2, clean_latin1(f"{signer_name[:42]}\nRepresentante Legal"), align="C")
+    signer_role = contact_role if contact_role else "Representante Legal"
+    if pdf.get_string_width(clean_latin1(f"{signer_name} · {signer_role}")) > 72:
+        pdf.multi_cell(74, 3.2, clean_latin1(f"{signer_name[:42]}\n{signer_role}"), align="C")
     else:
-        pdf.cell(74, 4, clean_latin1(f"{signer_name} · Representante Legal"), align="C")
+        pdf.cell(74, 4, clean_latin1(f"{signer_name} · {signer_role}"), align="C")
 
     return bytes(pdf.output())
 

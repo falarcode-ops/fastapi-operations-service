@@ -10,6 +10,7 @@ function openCompanyFormModal(nit = null) {
     const nameField = document.getElementById('comp-name-field');
     const commercialNameField = document.getElementById('comp-commercial-name-field');
     const contactNameField = document.getElementById('comp-contact-name-field');
+    const contactRoleField = document.getElementById('comp-contact-role-field');
     const phoneField = document.getElementById('comp-phone-field');
     const emailField = document.getElementById('comp-email-field');
     const statusField = document.getElementById('comp-status-field');
@@ -48,6 +49,7 @@ function openCompanyFormModal(nit = null) {
                     nameField.value = cust.company_name || '';
                     if (commercialNameField) commercialNameField.value = cust.commercial_name || '';
                     if (contactNameField) contactNameField.value = cust.contact_name || '';
+                    if (contactRoleField) contactRoleField.value = cust.contact_role || '';
                     if (phoneField) phoneField.value = cust.phone || '';
                     if (emailField) emailField.value = cust.email || '';
                     statusField.value = cust.status || 'PROSPECTO';
@@ -56,7 +58,15 @@ function openCompanyFormModal(nit = null) {
                     cityField.value = cust.city || '';
                     addressField.value = cust.address || '';
                     deptoField.value = cust.department || '';
-                    userField.value = cust.assigned_user || '';
+                    if (cust.assigned_user) {
+                        userField.value = cust.assigned_user;
+                        if (!userField.value && activeList) {
+                            const found = activeList.find(e => e.username === cust.assigned_user || e.full_name === cust.assigned_user);
+                            if (found) userField.value = found.username;
+                        }
+                    } else {
+                        userField.value = '';
+                    }
                     obsField.value = cust.observations || '';
                 };
 
@@ -84,6 +94,7 @@ function openCompanyFormModal(nit = null) {
                 nameField.value = '';
                 if (commercialNameField) commercialNameField.value = '';
                 if (contactNameField) contactNameField.value = '';
+                if (contactRoleField) contactRoleField.value = '';
                 if (phoneField) phoneField.value = '';
                 if (emailField) emailField.value = '';
                 statusField.value = 'PROSPECTO';
@@ -133,6 +144,7 @@ async function submitCompanyForm(event) {
         company_name: document.getElementById('comp-name-field').value,
         commercial_name: document.getElementById('comp-commercial-name-field')?.value || null,
         contact_name: document.getElementById('comp-contact-name-field')?.value || null,
+        contact_role: document.getElementById('comp-contact-role-field')?.value || null,
         phone: document.getElementById('comp-phone-field')?.value || null,
         email: document.getElementById('comp-email-field')?.value || null,
         status: document.getElementById('comp-status-field').value,

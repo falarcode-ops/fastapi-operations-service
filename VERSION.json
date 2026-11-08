@@ -1,9 +1,9 @@
 {
-  "version": "1.7.15",
+  "version": "1.7.16",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Incorporación de campos de Nombre Comercial o Abreviado y datos de contacto de cliente (persona de contacto, teléfono y correo) en formulario modal, base de datos y ficha de cliente. Ajuste tipográfico y de maquetación en PDF de propuestas, contratos y cuentas de cobro para evitar desbordamientos y solapamiento de firmas con nombres jurídicos extensos.",
+  "description": "Incorporación del campo Cargo / Rol del Contacto (contact_role) en el modal de cliente, base de datos y PDFs de ofertas, contratos y cuentas de cobro. Corrección definitiva en la persistencia del campo Usuario Asignado (CRM) (assigned_user y department) en portfolio.customers y sincronización en propuestas.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }

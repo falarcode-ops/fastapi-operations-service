@@ -10,6 +10,7 @@ class CustomerCreate(BaseModel):
     company_name: str
     commercial_name: Optional[str] = None
     contact_name: Optional[str] = None
+    contact_role: Optional[str] = None
     sector: Optional[str] = None
     status: Optional[str] = "PROSPECTO"
     customer_type: Optional[str] = "EMPRESA"
@@ -17,6 +18,8 @@ class CustomerCreate(BaseModel):
     phone: Optional[str] = None
     address: Optional[str] = None
     city: Optional[str] = None
+    department: Optional[str] = None
+    assigned_user: Optional[str] = None
     observations: Optional[str] = None
 
 class CustomerUpdate(BaseModel):
@@ -24,6 +27,7 @@ class CustomerUpdate(BaseModel):
     company_name: Optional[str] = None
     commercial_name: Optional[str] = None
     contact_name: Optional[str] = None
+    contact_role: Optional[str] = None
     sector: Optional[str] = None
     status: Optional[str] = None
     customer_type: Optional[str] = None
@@ -69,10 +73,10 @@ def create_customer(data: CustomerCreate):
             if cur.fetchone():
                 raise HTTPException(status_code=400, detail="El cliente ya existe.")
             cur.execute("""
-                INSERT INTO customers (nit, company_name, commercial_name, contact_name, sector, status, customer_type, email, phone, address, city, observations)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO customers (nit, company_name, commercial_name, contact_name, contact_role, sector, status, customer_type, email, phone, address, city, department, assigned_user, observations)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *;
-            """, (data.nit, data.company_name, data.commercial_name, data.contact_name, data.sector, data.status, data.customer_type, data.email, data.phone, data.address, data.city, data.observations))
+            """, (data.nit, data.company_name, data.commercial_name, data.contact_name, data.contact_role, data.sector, data.status, data.customer_type, data.email, data.phone, data.address, data.city, data.department, data.assigned_user, data.observations))
             db.commit()
             return cur.fetchone()
 
@@ -111,8 +115,11 @@ def update_customer(nit: str, data: CustomerUpdate):
             new_nit = data.nit.strip() if data.nit and data.nit.strip() else nit
             final_comm_name = data.commercial_name if data.commercial_name is not None else existing.get("commercial_name")
             final_contact_name = data.contact_name if data.contact_name is not None else existing.get("contact_name")
+            final_contact_role = data.contact_role if data.contact_role is not None else existing.get("contact_role")
             final_phone = data.phone if data.phone is not None else existing.get("phone")
             final_email = data.email if data.email is not None else existing.get("email")
+            final_dept = data.department if data.department is not None else existing.get("department")
+            final_assigned_user = data.assigned_user if data.assigned_user is not None else existing.get("assigned_user")
             
             cur.execute("""
                 UPDATE customers
@@ -120,6 +127,7 @@ def update_customer(nit: str, data: CustomerUpdate):
                     company_name = COALESCE(%s, company_name),
                     commercial_name = %s,
                     contact_name = %s,
+                    contact_role = %s,
                     sector = COALESCE(%s, sector),
                     status = COALESCE(%s, status),
                     customer_type = COALESCE(%s, customer_type),
@@ -127,20 +135,26 @@ def update_customer(nit: str, data: CustomerUpdate):
                     phone = %s,
                     address = COALESCE(%s, address),
                     city = COALESCE(%s, city),
+                    department = %s,
+                    assigned_user = %s,
                     observations = COALESCE(%s, observations),
                     updated_at = NOW()
                 WHERE nit = %s
                 RETURNING *;
             """, (
                 new_nit,
-                data.company_name, final_comm_name, final_contact_name,
+                data.company_name, final_comm_name, final_contact_name, final_contact_role,
                 data.sector, data.status, data.customer_type,
-                final_email, final_phone, data.address, data.city, data.observations,
+                final_email, final_phone, data.address, data.city, final_dept, final_assigned_user,
+                data.observations,
                 nit
             ))
             updated = cur.fetchone()
             if data.company_name:
                 cur.execute("UPDATE proposals SET client_name = %s WHERE customer_nit = %s", (data.company_name, new_nit))
+            if final_assigned_user:
+                # Also synchronize salesperson display in proposals if linked
+                cur.execute("UPDATE proposals SET assigned_salesperson = %s WHERE customer_nit = %s", (final_assigned_user, new_nit))
             db.commit()
             return dict(updated) if updated else {}
 

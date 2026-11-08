@@ -45,6 +45,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or proposal.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(cust.get("contact_name") or "Representante Legal / Junta Administradora")
+    contact_role = clean_latin1(cust.get("contact_role") or "Representante Legal")
     city = clean_latin1(cust.get("city") or "Colombia")
     address = clean_latin1(cust.get("address") or "Veredal / Sede Principal")
     email = clean_latin1(cust.get("email") or "comercial@entidad.gov.co")
@@ -78,7 +79,8 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.set_text_color(40, 45, 55)
     pdf.cell(89, 4.5, clean_latin1(f" CONTRATANTE: {commercial_name or company_name}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {contact_name}"), border="L")
+    disp_c = f"{contact_name} ({contact_role})" if contact_role and contact_role.upper() != "REPRESENTANTE LEGAL" else contact_name
+    pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {disp_c}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: {c_name.upper()}"), border="L")
     pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {c_doc}"), border="R", new_x="LMARGIN", new_y="NEXT")

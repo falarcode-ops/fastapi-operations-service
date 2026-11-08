@@ -88,6 +88,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     commercial_name = clean_latin1(customer.get("commercial_name") or "")
     customer_nit = clean_latin1(customer.get("nit") or invoice.get("customer_nit") or "POR DEFINIR")
     contact_name = clean_latin1(customer.get("contact_name") or "Junta Administradora / Representante Legal")
+    contact_role = clean_latin1(customer.get("contact_role") or "")
     address = clean_latin1(customer.get("address") or "Sede Operativa")
     city = clean_latin1(customer.get("city") or "Colombia")
 
@@ -110,7 +111,10 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
         pdf.cell(89, 4.8, clean_latin1(f" NIT: {customer_nit}"), border="L")
         pdf.cell(89, 4.8, clean_latin1(f" Domicilio / Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.cell(89, 4.8, clean_latin1(f" Representante / Atención: {contact_name}"), border="LB")
+    disp_rep = f"{contact_name} ({contact_role})" if contact_role else contact_name
+    if len(disp_rep) > 46:
+        disp_rep = disp_rep[:44] + "..."
+    pdf.cell(89, 4.8, clean_latin1(f" Representante / Atención: {disp_rep}"), border="LB")
     pdf.cell(89, 4.8, clean_latin1(f"Referencia Convenio: {invoice.get('contract_ref') or 'CTR-PROP-2026-023'}"), border="RB", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 

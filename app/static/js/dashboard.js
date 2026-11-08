@@ -1100,6 +1100,10 @@ async function openCustomerModal(nit) {
         if (commEl) commEl.innerText = customer.commercial_name || '-';
         const contactEl = document.getElementById('modal-cust-contact');
         if (contactEl) contactEl.innerText = customer.contact_name || '-';
+        const roleEl = document.getElementById('modal-cust-contact-role');
+        if (roleEl) roleEl.innerText = customer.contact_role || '-';
+        const assignedEl = document.getElementById('modal-cust-assigned');
+        if (assignedEl) assignedEl.innerText = customer.assigned_user || 'Sin asignar';
         const phoneEl = document.getElementById('modal-cust-phone');
         if (phoneEl) phoneEl.innerText = customer.phone || '-';
         const emailEl = document.getElementById('modal-cust-email');
