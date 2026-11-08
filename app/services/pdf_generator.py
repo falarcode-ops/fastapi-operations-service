@@ -1,4 +1,4 @@
-import os
+﻿import os
 from typing import Dict, Any, Optional
 from fpdf import FPDF
 
@@ -90,45 +90,45 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     created_at = clean_latin1(str(offer.get("created_at") or "2026-11-06")[:10])
     validity = offer.get("validity_days") or 30
     salesperson = clean_latin1(offer.get("salesperson") or f"Ing. {c_name}")
-    pdf.cell(93, 5, clean_latin1(f"Fecha de Emisión: {created_at}"), new_x="RIGHT")
-    pdf.cell(93, 5, clean_latin1(f"Validez Comercial: {validity} días calendario"), new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(93, 5, clean_latin1(f"Consultor Líder: {salesperson}"), new_x="RIGHT")
-    pdf.cell(93, 5, clean_latin1("Régimen Fiscal: Persona Natural No Responsable de IVA (0%)"), new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(3)
+    pdf.cell(93, 5.8, clean_latin1(f"Fecha de Emisión: {created_at}"), new_x="RIGHT")
+    pdf.cell(93, 5.8, clean_latin1(f"Validez Comercial: {validity} días calendario"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 5.8, clean_latin1(f"Consultor Líder: {salesperson}"), new_x="RIGHT")
+    pdf.cell(93, 5.8, clean_latin1("Régimen Fiscal: Persona Natural No Responsable de IVA (0%)"), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
 
     # 2. Tarjeta del Cliente
     pdf.set_fill_color(244, 247, 250)
     pdf.set_draw_color(190, 205, 220)
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 5.5, clean_latin1("  DATOS DE LA ENTIDAD / CLIENTE RECEPTOR"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 6.5, clean_latin1("  DATOS DE LA ENTIDAD / CLIENTE RECEPTOR"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_font("Helvetica", "", 8.0)
     pdf.set_text_color(40, 45, 55)
     if commercial_name:
-        pdf.cell(93, 4.8, clean_latin1(f" Entidad / Nombre Comercial: {commercial_name}"), border="L")
-        pdf.cell(93, 4.8, clean_latin1(f"NIT / Identificación: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(93, 5.8, clean_latin1(f" Entidad / Nombre Comercial: {commercial_name}"), border="L")
+        pdf.cell(93, 5.8, clean_latin1(f"NIT / Identificación: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
         disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
-        pdf.cell(186, 4.2, clean_latin1(f" Razón Social Legal: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(186, 5.4, clean_latin1(f" Razón Social Legal: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
     else:
         disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
-        pdf.cell(186, 4.5, clean_latin1(f" Entidad / Razón Social: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-        pdf.cell(93, 4.8, clean_latin1(f" NIT / Identificación: {customer_nit}"), border="L")
-        pdf.cell(93, 4.8, clean_latin1(f"Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(186, 5.6, clean_latin1(f" Entidad / Razón Social: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(93, 5.8, clean_latin1(f" NIT / Identificación: {customer_nit}"), border="L")
+        pdf.cell(93, 5.8, clean_latin1(f"Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
 
     disp_contact = f"{contact_name} ({contact_role})" if contact_role else contact_name
     if len(disp_contact) > 48:
         disp_contact = disp_contact[:46] + "..."
-    pdf.cell(93, 4.8, clean_latin1(f" Atención / Contacto: {disp_contact}"), border="LB")
+    pdf.cell(93, 5.8, clean_latin1(f" Atención / Contacto: {disp_contact}"), border="LB")
     contact_str = f"Contacto: {phone}" if email in ("—", "", None) else f"Contacto: {phone} · {email}"
-    pdf.cell(93, 4.8, clean_latin1(contact_str), border="RB", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(3)
+    pdf.cell(93, 5.8, clean_latin1(contact_str), border="RB", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
 
     # 3. Paquete y Alcance
     pkg_code = clean_latin1(offer.get("package_code") or offer.get("title") or "SUITE-PYME-OPS")
     pdf.set_font("Helvetica", "B", 10)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 6, clean_latin1(f"ALCANCE DEL SERVICIO: {pkg_code}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 7.5, clean_latin1(f"ALCANCE DEL SERVICIO: {pkg_code}"), new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_font("Helvetica", "", 8.5)
     pdf.set_text_color(50, 55, 65)
@@ -136,7 +136,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         scope_text = (
             "Implantacion de Suite Operativa Integral para Acueducto / PYME bajo 5 Macroprocesos: "
             "(1) Direccion Estrategica: Dashboards gerenciales de telemetria, indicadores clave (KPIs) y reporteria normativa; "
-            "(2) Comercial y Marketing: Portal institucional, catastro de suscriptores, modulo de PQRS y notificaciones WhatsApp/n8n; "
+            "(2) Comercial y Marketing: Portal institucional, catastro de suscriptores, modulo de PQRS y notificaciones Telegram/n8n; "
             "(3) Administrativo, Abastecimiento y Talento Humano: Control de compras, almacen de insumos/repuestos y gestion de cuadrillas; "
             "(4) Financiero y Contable: Facturacion periodica masiva, cartera, edades de mora e integracion API bidireccional con ALEGRA; "
             "(5) Operativo Misional: PWA Movil 100% Offline-First para toma de lecturas con foto-evidencia, gestion de rutas y ordenes de corte/reconexion."
@@ -156,17 +156,17 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
             "Prestación de servicios profesionales de ingeniería en consultoría de procesos, automatización de flujos de trabajo "
             "y telemetría de indicadores operacionales."
         )
-    pdf.multi_cell(186, 4.2, clean_latin1(scope_text))
-    pdf.ln(3)
+    pdf.multi_cell(186, 5.0, clean_latin1(scope_text))
+    pdf.ln(4)
 
     # 4. TABLA COMPARATIVA DE LIQUIDACIÓN ECONÓMICA (TARIFA MERCADO VS CONVENIO COMUNITARIO)
     pdf.set_fill_color(18, 38, 58)
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 7.5)
-    pdf.cell(76, 5.2, clean_latin1(" CONCEPTO / COMPONENTE DEL SERVICIO"), border=1, fill=True)
-    pdf.cell(38, 5.2, clean_latin1("TARIFA COMERCIAL PLENA"), border=1, fill=True, align="C")
-    pdf.cell(42, 5.2, clean_latin1("TARIFA ESPECIAL CONVENIO"), border=1, fill=True, align="C")
-    pdf.cell(30, 5.2, clean_latin1("AHORRO REAL"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(76, 6.4, clean_latin1(" CONCEPTO / COMPONENTE DEL SERVICIO"), border=1, fill=True)
+    pdf.cell(38, 6.4, clean_latin1("TARIFA COMERCIAL PLENA"), border=1, fill=True, align="C")
+    pdf.cell(42, 6.4, clean_latin1("TARIFA ESPECIAL CONVENIO"), border=1, fill=True, align="C")
+    pdf.cell(30, 6.4, clean_latin1("AHORRO REAL"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
 
     impl_val = float(offer.get("implementation_price") or offer.get("estimated_implementation") or 2800000.0)
     month_val = float(offer.get("monthly_price") or offer.get("estimated_monthly") or 490000.0)
@@ -185,26 +185,26 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_font("Helvetica", "", 7.5)
 
     # Fila Bloque 1
-    pdf.cell(76, 4.8, clean_latin1(" Bloque 1: Desarrollos a la Medida, Setup & Puesta en Marcha"), border=1)
+    pdf.cell(76, 6.0, clean_latin1(" Bloque 1: Desarrollos a la Medida, Setup & Puesta en Marcha"), border=1)
     pdf.set_text_color(120, 125, 135)
-    pdf.cell(38, 4.8, f"${comm_impl:,.0f} COP", border=1, align="C")
+    pdf.cell(38, 6.0, f"${comm_impl:,.0f} COP", border=1, align="C")
     pdf.set_text_color(18, 38, 58)
     pdf.set_font("Helvetica", "B", 7.5)
-    pdf.cell(42, 4.8, f"${impl_val:,.0f} COP", border=1, align="R")
+    pdf.cell(42, 6.0, f"${impl_val:,.0f} COP", border=1, align="R")
     pdf.set_text_color(16, 120, 70)
-    pdf.cell(30, 4.8, clean_latin1(f"{save_impl_pct}% (-${save_impl_val/1e6:.1f}M)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(30, 6.0, clean_latin1(f"{save_impl_pct}% (-${save_impl_val/1e6:.1f}M)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
 
     # Fila Bloques 2 & 3
     pdf.set_text_color(30, 35, 45)
     pdf.set_font("Helvetica", "", 7.5)
-    pdf.cell(76, 4.8, clean_latin1(" Bloques 2 & 3: Soporte Continuo, Acompañamiento & Cloud"), border=1)
+    pdf.cell(76, 6.0, clean_latin1(" Bloques 2 & 3: Soporte Continuo, Acompañamiento & Cloud"), border=1)
     pdf.set_text_color(120, 125, 135)
-    pdf.cell(38, 4.8, f"${comm_month:,.0f} COP/mes", border=1, align="C")
+    pdf.cell(38, 6.0, f"${comm_month:,.0f} COP/mes", border=1, align="C")
     pdf.set_text_color(18, 38, 58)
     pdf.set_font("Helvetica", "B", 7.5)
-    pdf.cell(42, 4.8, f"${month_val:,.0f} COP/mes", border=1, align="R")
+    pdf.cell(42, 6.0, f"${month_val:,.0f} COP/mes", border=1, align="R")
     pdf.set_text_color(16, 120, 70)
-    pdf.cell(30, 4.8, clean_latin1(f"{save_month_pct}% (-${save_month_val:,.0f}/m)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(30, 6.0, clean_latin1(f"{save_month_pct}% (-${save_month_val:,.0f}/m)"), border=1, align="C", new_x="LMARGIN", new_y="NEXT")
 
     # Fila Total Inversión Primer Mes
     subtotal_initial = impl_val + month_val
@@ -214,21 +214,21 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_fill_color(240, 245, 250)
     pdf.set_font("Helvetica", "B", 7.8)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(76, 5.2, clean_latin1(" INVERSIÓN PRIMER MES (Setup + 1er Mes):"), border=1, fill=True, align="R")
+    pdf.cell(76, 6.4, clean_latin1(" INVERSIÓN PRIMER MES (Setup + 1er Mes):"), border=1, fill=True, align="R")
     pdf.set_text_color(120, 125, 135)
-    pdf.cell(38, 5.2, f"${comm_total_first:,.0f} COP", border=1, fill=True, align="C")
+    pdf.cell(38, 6.4, f"${comm_total_first:,.0f} COP", border=1, fill=True, align="C")
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(42, 5.2, f"${subtotal_initial:,.0f} COP", border=1, fill=True, align="R")
+    pdf.cell(42, 6.4, f"${subtotal_initial:,.0f} COP", border=1, fill=True, align="R")
     pdf.set_text_color(16, 120, 70)
-    pdf.cell(30, 5.2, clean_latin1(f"{save_total_pct}% Ahorro Total"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(30, 6.4, clean_latin1(f"{save_total_pct}% Ahorro Total"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
 
     # 5. FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS
-    pdf.ln(2.0)
+    pdf.ln(4.0)
     pdf.set_fill_color(236, 244, 252)
     pdf.set_draw_color(175, 200, 225)
     pdf.set_font("Helvetica", "B", 8.0)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 4.8, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 6.0, clean_latin1("  FORMA DE PAGO, PLAZOS & CANALES BANCARIOS HABILITADOS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
 
     b_name = clean_latin1(cfg.get("bank_name") or "Bancolombia")
     b_type = clean_latin1(cfg.get("bank_account_type") or "Ahorros")
@@ -253,48 +253,48 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.set_text_color(30, 45, 65)
 
     pdf.set_xy(12, y_box)
-    pdf.cell(93, 3.8, clean_latin1(" ESQUEMA DE PAGOS & PLAZOS (50/50)"), border="LRT", fill=True)
+    pdf.cell(93, 4.6, clean_latin1(" ESQUEMA DE PAGOS & PLAZOS (50/50)"), border="LRT", fill=True)
     pdf.set_xy(105, y_box)
-    pdf.cell(93, 3.8, clean_latin1(" CANALES BANCARIOS & RECAUDO DIGITAL"), border="LRT", fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.6, clean_latin1(" CANALES BANCARIOS & RECAUDO DIGITAL"), border="LRT", fill=True, new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_font("Helvetica", "", 6.4)
     pdf.set_text_color(40, 45, 55)
 
     # Fila 1
-    y_r1 = y_box + 3.8
+    y_r1 = y_box + 4.6
     pdf.set_xy(12, y_r1)
-    pdf.cell(93, 3.6, clean_latin1(f" - Anticipo Setup (50%): ${setup_half:,.0f} COP (A la firma)"), border="LR")
+    pdf.cell(93, 4.4, clean_latin1(f" - Anticipo Setup (50%): ${setup_half:,.0f} COP (A la firma)"), border="LR")
     pdf.set_xy(105, y_r1)
-    pdf.cell(93, 3.6, clean_latin1(f" - Entidad: {b_name} · Cuenta {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(f" - Entidad: {b_name} · Cuenta {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 2
-    y_r2 = y_r1 + 3.6
+    y_r2 = y_r1 + 4.4
     pdf.set_xy(12, y_r2)
-    pdf.cell(93, 3.6, clean_latin1(f" - Saldo Setup (50%): ${setup_half:,.0f} COP (Contra entrega)"), border="LR")
+    pdf.cell(93, 4.4, clean_latin1(f" - Saldo Setup (50%): ${setup_half:,.0f} COP (Contra entrega)"), border="LR")
     pdf.set_xy(105, y_r2)
-    pdf.cell(93, 3.6, clean_latin1(f" - Titular: {b_holder} · {b_doc_val}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(f" - Titular: {b_holder} · {b_doc_val}"), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 3
-    y_r3 = y_r2 + 3.6
+    y_r3 = y_r2 + 4.4
     pdf.set_xy(12, y_r3)
-    pdf.cell(93, 3.6, clean_latin1(f" - Mensualidad: ${month_val:,.0f} COP/mes (Primeros 5 dias)"), border="LR")
+    pdf.cell(93, 4.4, clean_latin1(f" - Mensualidad: ${month_val:,.0f} COP/mes (Primeros 5 dias)"), border="LR")
     pdf.set_xy(105, y_r3)
     bre_str = f" - Llave Bre-B: {bre_key} ({bre_type})" if bre_key else " - Llave Bre-B: Habilitada en Bancolombia"
-    pdf.cell(93, 3.6, clean_latin1(bre_str), border="LR", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(bre_str), border="LR", new_x="LMARGIN", new_y="NEXT")
 
     # Fila 4
-    y_r4 = y_r3 + 3.6
+    y_r4 = y_r3 + 4.4
     pdf.set_xy(12, y_r4)
-    pdf.cell(93, 3.6, clean_latin1(" - Regimen: No Responsable IVA (0%) · Soporte DSE"), border="LRB")
+    pdf.cell(93, 4.4, clean_latin1(" - Regimen: No Responsable IVA (0%) · Soporte DSE"), border="LRB")
     pdf.set_xy(105, y_r4)
-    pdf.cell(93, 3.6, clean_latin1(f" - Envio de soportes: {c_mail}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(93, 4.4, clean_latin1(f" - Envio de soportes: {c_mail}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_y(y_r4 + 3.6)
-    pdf.ln(1.8)
+    pdf.set_y(y_r4 + 4.4)
+    pdf.ln(4.0)
     # 6. CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL (LETRA PEQUEÑA)
     pdf.set_font("Helvetica", "B", 8.0)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(186, 4.5, clean_latin1("CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(186, 6.0, clean_latin1("CONDICIONES GENERALES, MODELO SAAS & BLINDAJE LEGAL"), new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_fill_color(250, 252, 255)
     pdf.set_draw_color(200, 215, 230)
@@ -313,7 +313,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         "- Facturacion, Mora & Suspension: Mensualidades cobradas mediante Cuenta de Cobro los primeros 5 dias de cada mes. Mora superior a 8 dias calendario faculta la suspension tecnica del servicio. La exportacion de copias de seguridad al cierre exige paz y salvo.",
         "- Proteccion de Datos (Ley 1581/2012): El cliente ostenta la condicion legal de Responsable del Tratamiento de los datos de sus suscriptores; el consultor actua exclusivamente como Encargado del Tratamiento para fines tecnicos y operativos.",
         "- Pruebas del Setup & Aceptacion Tacita: Periodo de pruebas de 15 dias habiles tras el despliegue. Vencido el termino sin objeciones tecnicas fundadas por escrito, se entendera formalmente aceptada la entrega a satisfaccion y se liquidara el saldo del Setup (50% restante).",
-        "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Meta/WhatsApp, proveedores de nube).",
+        "- SLA & Limites por Redes Rurales: Atencion tecnica garantizada < 24h habiles. Se exime responsabilidad por caidas de operadores moviles rurales, cortes de energia local o interrupciones en APIs de terceros (Alegra, Telegram, proveedores de nube).",
         "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.",
         "- Permanencia & Clausula Penal: Permanencia obligatoria de 36 meses vinculante a directivas sucesoras. La terminacion unilateral anticipada exige reliquidacion del Setup a tarifa comercial no subsidiada ($5.700.000 COP) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.)."
     ]
@@ -321,7 +321,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.multi_cell(186, 2.35, clean_latin1(cond_text), border=1, fill=True)
     pdf.ln(2.0)
     # 6. Firmas
-    pdf.set_y(pdf.get_y() + 3)
+    pdf.set_y(pdf.get_y() + 1)
     pdf.set_font("Helvetica", "B", 8.5)
     pdf.set_text_color(18, 38, 58)
 

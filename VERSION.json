@@ -1,9 +1,10 @@
-{
-  "version": "1.7.19",
+﻿{
+  "version": "1.7.20",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Restitución de la Tabla Comparativa de Liquidación Económica con Tarifas Comerciales Plenas de referencia ($8.5M Setup / $1.13M mes) y cálculo explícito de porcentajes de ahorro preferencial (67% en Setup, 57% en mensualidad, 66% consolidado) para sustentar la cláusula de penalidad contractual. Rediseño estructural en 2 columnas independientes para Forma de Pago, Plazos y Canales Bancarios Habilitados (Setup 50/50, Bancolombia / Bre-B) eliminando solapamiento de textos y conservando estrictamente el formato a 1 sola página.",
+  "description": "RestituciÃ³n de la Tabla Comparativa de LiquidaciÃ³n EconÃ³mica con Tarifas Comerciales Plenas de referencia ($8.5M Setup / $1.13M mes) y cÃ¡lculo explÃ­cito de porcentajes de ahorro preferencial (67% en Setup, 57% en mensualidad, 66% consolidado) para sustentar la clÃ¡usula de penalidad contractual. RediseÃ±o estructural en 2 columnas independientes para Forma de Pago, Plazos y Canales Bancarios Habilitados (Setup 50/50, Bancolombia / Bre-B) eliminando solapamiento de textos y conservando estrictamente el formato a 1 sola pÃ¡gina.",
   "updated": "2026-11-08",
   "last_updated": "2026-11-08"
 }
+
