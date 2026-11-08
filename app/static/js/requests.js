@@ -35,7 +35,7 @@ function switchRequestVertical(vertical) {
         btnStalled.style.color = '#d97706';
     }
 
-    if ((vertical === 'Procesos' || vertical === 'SG-SST') && btnSst) btnSst.className = 'btn-primary';
+    if ((vertical === 'Procesos' || vertical === 'Consultoría') && btnSst) btnSst.className = 'btn-primary';
     else if ((vertical === 'Automatización' || vertical === 'PRODUCTOS') && btnProd) btnProd.className = 'btn-primary';
     else if (!vertical && btnAll) btnAll.className = 'btn-primary';
 
@@ -108,8 +108,8 @@ function renderRequestsFromCache() {
     const pagedRequests = getPagedSlice(filtered, _requestsPagination);
 
     tbody.innerHTML = pagedRequests.map(r => {
-        const vBadge = r.vertical === 'SG-SST' ? 'SST' : 'PRODUCTOS';
-        const vColor = r.vertical === 'SG-SST' ? '#0288d1' : '#7b1fa2';
+        const vBadge = r.vertical === 'PRODUCTOS' ? 'PRODUCTOS' : 'CONSULTORÍA';
+        const vColor = r.vertical === 'PRODUCTOS' ? '#7b1fa2' : '#0288d1';
         const detailsSummary = r.details ? (
             r.details.diagnostic_score !== undefined ? 
             `Score: <strong>${r.details.diagnostic_score}%</strong> · Plan: ${r.details.selected_plan || 'N/A'}` :
@@ -211,7 +211,7 @@ function renderRequestsFromCache() {
                     <button class="action-icon-btn" onclick="openAssignModal(${r.id})" data-tip="Asignar Asesor Comercial&#10;• Para qué sirve: Transfiere la cuenta y la solicitud a un asesor responsable.&#10;• Cuándo usarlo: Para balancear la carga de trabajo entre el equipo de ventas.">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                     </button>
-                    <button class="action-icon-btn" onclick="viewRequestDetails(${r.id})" data-tip="Ver Detalle y Diagnóstico&#10;• Para qué sirve: Consulta ítems de carrito, diagnóstico SG-SST y recomendaciones IA.&#10;• Cuándo usarlo: Para estudiar el requerimiento técnico antes de contactar al cliente.">
+                    <button class="action-icon-btn" onclick="viewRequestDetails(${r.id})" data-tip="Ver Detalle y Diagnóstico&#10;• Para qué sirve: Consulta ítems de carrito, diagnóstico operativo y recomendaciones.&#10;• Cuándo usarlo: Para estudiar el requerimiento técnico antes de contactar al cliente.">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </button>
                     ${quoteActionBtn}
@@ -287,16 +287,27 @@ async function loadSalespeopleForSelect(selectId, currentValue = '') {
         // Filter strictly ACTIVE employees
         const activeEmployees = (employees || []).filter(e => e.is_active !== false && e.is_active !== 0);
 
+        const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        const matchesAdvisor = (val1, val2) => {
+            const n1 = norm(val1);
+            const n2 = norm(val2);
+            if (!n1 || !n2) return false;
+            if (n1 === n2) return true;
+            const p1 = n1.split(/\s+/);
+            const p2 = n2.split(/\s+/);
+            return p1.every(w => p2.includes(w)) || p2.every(w => p1.includes(w));
+        };
+
         sel.innerHTML = '<option value="">-- Seleccionar Asesor Comercial --</option>';
         activeEmployees.forEach(e => {
             const displayName = e.full_name ? `${e.full_name} (${e.username})` : e.username;
             const val = e.full_name || e.username;
-            const isSelected = (currentValue && (currentValue.toLowerCase() === val.toLowerCase() || currentValue.toLowerCase() === e.username.toLowerCase())) ? 'selected' : '';
+            const isSelected = (currentValue && (matchesAdvisor(currentValue, val) || matchesAdvisor(currentValue, e.username))) ? 'selected' : '';
             sel.innerHTML += `<option value="${val}" ${isSelected}>${displayName}</option>`;
         });
 
         // If a request already has an inactive user assigned historically, maintain it visible with an explicit inactive tag
-        if (currentValue && !activeEmployees.some(e => (e.full_name || '').toLowerCase() === currentValue.toLowerCase() || (e.username || '').toLowerCase() === currentValue.toLowerCase())) {
+        if (currentValue && !activeEmployees.some(e => matchesAdvisor(currentValue, e.full_name) || matchesAdvisor(currentValue, e.username))) {
             sel.innerHTML += `<option value="${currentValue}" selected>${currentValue} (Inactivo)</option>`;
         }
     } catch(e) {
@@ -598,7 +609,7 @@ function renderDiagnosticDetailsHtml(details) {
         itemsHtml.push(`
             <div style="grid-column:1/-1; background:rgba(0,120,255,0.08); border-left:4px solid var(--accent-primary); padding:8px 12px; border-radius:6px; font-weight:700; color:var(--accent-primary); display:flex; align-items:center; gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                Plan SG-SST: ${cleanPlan}
+                Plan de Consultoría: ${cleanPlan}
             </div>
         `);
     }
@@ -755,6 +766,7 @@ function viewRequestDetails(req) {
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <h3 id="view-req-comp-name" style="margin:0; font-size:1.15rem; font-weight:700; color:var(--text-primary);">${req.company_name}</h3>
                             <button type="button" class="action-icon-btn" onclick="openEditCompanyNameModal(${req.id}, '${(req.company_name||'').replace(/'/g, "\\'")}')" style="font-size:0.75rem; padding:2px 6px; color:var(--accent-primary);" title="Corregir Razón Social"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                            ${req.customer_nit ? `<button type="button" class="action-icon-btn" onclick="openCompanyFormModal('${(req.customer_nit||'').replace(/'/g, "\\'")}')" style="font-size:0.75rem; padding:2px 8px; color:#10b981; border:1px solid rgba(16,185,129,0.3); border-radius:4px; display:inline-flex; align-items:center; gap:4px;" title="Editar Ficha Completa del Cliente (NIT, Teléfono, Ciudad, Dirección, Contacto)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span style="font-size:0.72rem; font-weight:600;">Ficha Cliente</span></button>` : ''}
                             ${cmrBadge(req.status)}
                             <span style="background:rgba(79,70,229,0.1); color:var(--accent-primary); border:1px solid rgba(79,70,229,0.25); padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:600;">${req.vertical}</span>
                         </div>
@@ -822,12 +834,29 @@ function viewRequestDetails(req) {
                                 </a>
                             </div>
                         </div>
+                        ` : (req.request_number ? `
+                        <div style="background:rgba(16, 185, 129, 0.08); border:1px solid rgba(16, 185, 129, 0.3); border-radius:10px; padding:14px 18px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div>
+                                <div style="font-weight:700; color:var(--green-status); font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    Oferta Comercial Formal: ${req.request_number}
+                                </div>
+                                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:3px;">
+                                    Propuesta registrada en CORALIS-PS. Puedes visualizar el PDF oficial o ajustar sus condiciones comerciales.
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <a href="/api/v1/sgsst/commercial/offers/${req.id}/pdf" target="_blank" class="btn-primary" style="padding:7px 14px; font-size:0.82rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #10b981, #0ea5e9); border-radius:6px; font-weight:600; color:#fff;">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>Ver PDF Oficial
+                                </a>
+                            </div>
+                        </div>
                         ` : `
                         <div style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25); border-radius:10px; padding:14px 18px; margin-bottom:18px;">
                             <div style="font-weight:700; color:#d97706; font-size:0.9rem; display:flex; align-items:center; gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>Propuesta Pendiente de Emisión</div>
-                            <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">Aún no se ha emitido una cotización oficial en Alegra para este requerimiento. Puedes generarla a continuación.</div>
+                            <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">Aún no se ha emitido una oferta comercial para este requerimiento. Puedes generarla a continuación.</div>
                         </div>
-                        `}
+                        `)}
 
                         <!-- BOTONES DE ACCIÓN DE OFERTA -->
                         <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:16px; margin-bottom:16px;">
@@ -842,11 +871,13 @@ function viewRequestDetails(req) {
                                         `;
                                     } else {
                                         return `
-                                        <button class="btn-primary btn-compact" onclick="handleLaunchPreQuoteModal()" title="Generar Pre-Oferta técnica preliminar SG-SST" style="flex:1; padding:8px 12px;">
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> <span>Pre-Oferta</span>
+                                        <button class="btn-primary btn-compact" onclick="handleLaunchOfferModal()" title="Abrir y configurar Oferta Comercial Formal" style="flex:2; min-width:180px; padding:8px 14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:600;">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                            <span>Oferta Comercial (Generador)</span>
                                         </button>
-                                        <button class="btn-secondary btn-compact" onclick="handleLaunchOfferModal()" title="Generar Oferta Formal sincronizada con Alegra" style="flex:1; padding:8px 12px;">
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> <span>Oferta Formal</span>
+                                        <button type="button" class="btn-secondary btn-compact" onclick="window.open('/api/v1/sgsst/commercial/offers/' + currentViewedReq.id + '/pdf', '_blank')" title="Descargar PDF generado" style="flex:1; min-width:120px; padding:8px 12px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                            <span>Ver PDF</span>
                                         </button>
                                         `;
                                     }
@@ -897,6 +928,7 @@ function viewRequestDetails(req) {
                             <div><strong>Teléfono Contacto:</strong> ${phoneDisplay}</div>
                             <div><strong>Asesor Asignado:</strong> ${req.assigned_salesperson || 'Sin Asignar'}</div>
                         </div>
+                        ${req.customer_nit ? `<div style="margin-bottom:16px;"><button type="button" class="btn-secondary btn-compact" onclick="openCompanyFormModal('${(req.customer_nit||'').replace(/'/g, "\\'")}')" style="display:inline-flex; align-items:center; gap:6px; color:#10b981; border-color:rgba(16,185,129,0.4);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Editar Ficha Completa del Cliente (NIT, Teléfono, Ciudad, Dirección)</span></button></div>` : ''}
 
                         ${req.notes ? `
                         <div style="background:rgba(245,158,11,0.08); border-left:4px solid #f59e0b; padding:10px 14px; border-radius:6px; font-size:0.83rem; margin-bottom:16px;">
@@ -957,10 +989,10 @@ async function loadRequestCommercialLogs(customerNit, companyName, reqParam = nu
         const ts = new Date(rawDate).getTime() || 0;
 
         let originDesc = '';
-        if (req.vertical === 'SG-SST' || reqDet.selected_plan) {
+        if (req.vertical === 'Consultoría' || reqDet.selected_plan) {
             const planStr = (reqDet.selected_plan || 'SST').replace(/_/g, ' ');
             const scoreStr = (reqDet.diagnostic_score !== undefined && reqDet.diagnostic_score !== null) ? ` · Score Diagnóstico: ${reqDet.diagnostic_score}%` : '';
-            originDesc = `Solicitud radicada a través del Diagnóstico Web SG-SST (Plan: **${planStr}**${scoreStr}).`;
+            originDesc = `Solicitud radicada a través del Diagnóstico Operativo Web (Plan: **${planStr}**${scoreStr}).`;
         } else if (reqDet.cart_quote || (reqDet.items && reqDet.items.length > 0)) {
             const numItems = reqDet.items ? reqDet.items.length : 1;
             const cityStr = reqDet.city ? ` desde ${reqDet.city}` : '';

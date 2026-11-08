@@ -34,10 +34,9 @@ function openCompanyFormModal(nit = null) {
 
             // If editing
             if (nit) {
-                const cust = customersList.find(c => c.nit === nit);
-                if (cust) {
+                const fillFields = (cust) => {
                     title.innerText = 'Editar Empresa / Cliente';
-                    nitField.value = cust.nit;
+                    nitField.value = cust.nit || nit;
                     nitField.readOnly = true;
                     nitField.classList.add('readonly-input');
                     nameField.value = cust.company_name || '';
@@ -49,6 +48,22 @@ function openCompanyFormModal(nit = null) {
                     deptoField.value = cust.department || '';
                     userField.value = cust.assigned_user || '';
                     obsField.value = cust.observations || '';
+                };
+
+                const existingCust = (typeof customersList !== 'undefined' && Array.isArray(customersList))
+                    ? customersList.find(c => c.nit === nit)
+                    : null;
+
+                if (existingCust) {
+                    fillFields(existingCust);
+                } else {
+                    apiFetch(API_BASE + '/customers/' + encodeURIComponent(nit))
+                        .then(r => r.ok ? r.json() : null)
+                        .then(data => {
+                            if (data) fillFields(data);
+                            else fillFields({ nit: nit });
+                        })
+                        .catch(() => fillFields({ nit: nit }));
                 }
             } else {
                 title.innerText = 'Nueva Empresa / Cliente';

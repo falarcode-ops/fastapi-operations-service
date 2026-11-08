@@ -1,9 +1,9 @@
 {
-  "version": "1.7.7",
+  "version": "1.7.8",
   "name": "CORALIS-PS",
   "project_title": "CORALIS Professional Services (CORALIS-PS)",
   "base_coralis_version": "12.65.1",
-  "description": "Corrección de sintaxis y exportación global en commercial-pre-quotes.js: reactivación del generador y visor interactivo de Oferta Comercial SOW con edición de setup, recurrencia mensual y SLA.",
+  "description": "Optimización del diseño de ficha cliente en PDF comercial (ancho completo sin colisiones de texto) e integración de acceso directo a Ficha de Cliente desde el modal de solicitudes.",
   "updated": "2026-11-07",
   "last_updated": "2026-11-07"
 }
