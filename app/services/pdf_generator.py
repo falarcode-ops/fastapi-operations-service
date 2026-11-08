@@ -1,6 +1,7 @@
 ﻿import os
 from typing import Dict, Any, Optional
 from fpdf import FPDF
+from app.services.offer_annex_pdf import render_offer_market_annex
 
 def clean_latin1(text: str) -> str:
     if not text:
@@ -369,5 +370,6 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     else:
         pdf.cell(74, 4, clean_latin1(f"{signer_name} · {signer_role}"), align="C")
 
+    render_offer_market_annex(pdf, offer, cust, cfg, clean_latin1)
     return bytes(pdf.output())
 
