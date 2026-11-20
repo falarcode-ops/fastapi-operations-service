@@ -154,7 +154,18 @@ def build_contract_clauses(
             f"su plan con acceso a API, suministrar credenciales vigentes y tramitar directamente cualquier requerimiento ante dichos proveedores.",
         ),
         (
-            "CLÁUSULA VIGÉSIMA PRIMERA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
+            "CLÁUSULA VIGÉSIMA PRIMERA — INTANGIBILIDAD CONTRACTUAL, CAMBIOS DE ADMINISTRACIÓN Y PROHIBICIÓN DE EXIGENCIAS NO PACTADAS (ART. 1602 C.C.)",
+            "En virtud del principio de fuerza vinculante de los contratos (Art. 1602 del Código Civil), el presente acuerdo constituye ley para las partes y permanece inalterable "
+            "ante cualquier cambio de Junta Directiva, Representante Legal, Asamblea de Suscriptores, Revisor Fiscal o administración del CONTRATANTE. Las condiciones técnicas, operativas, "
+            "económicas e idoneidad profesional del CONTRATISTA se entienden evaluadas y aceptadas de manera definitiva con la suscripción de este contrato. En consecuencia, ninguna "
+            "administración presente o futura podrá imponer unilateralmente requisitos, entregables ni cargas documentales no pactadas expresamente aquí —incluyendo, sin limitarse a, "
+            "auditorías externas, pólizas, certificaciones, acreditaciones, hojas de vida, títulos, soportes de experiencia o documentación adicional del contratista o su equipo— como "
+            "condición para continuar la ejecución o efectuar los pagos. La negativa del CONTRATISTA a atender exigencias no contempladas en este contrato no constituye incumplimiento, "
+            "no faculta al CONTRATANTE para retener o suspender el pago del canon mensual ni configura justa causa de terminación anticipada; cualquier terminación fundada en tales "
+            "pretensiones activará de pleno derecho la Cláusula Penal de la Cláusula Décima Cuarta.",
+        ),
+        (
+            "CLÁUSULA VIGÉSIMA SEGUNDA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
             f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
             f"Notificaciones Contratista: {consultant_city} · {consultant_email} · {consultant_phone}. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
         ),
