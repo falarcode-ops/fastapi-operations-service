@@ -76,9 +76,18 @@ def build_contract_clauses(
             "como Encargado del Tratamiento técnico por cuenta y bajo directriz del CONTRATANTE.",
         ),
         (
-            "CLÁUSULA DÉCIMA — PRUEBAS, IMPLANTACIÓN Y ACEPTACIÓN TÁCITA (UAT)",
-            "Concluida la parametrización inicial del Setup, se abrirá un periodo de pruebas de 15 días hábiles. Si transcurrido dicho término EL CONTRATANTE no formula "
-            "observaciones técnicas fundadas por escrito, operará de pleno derecho la Aceptación Tácita a satisfacción y se liquidará el saldo del 50% pendiente de Setup.",
+            "CLÁUSULA DÉCIMA — CUMPLIMIENTO DEL DESARROLLO, ACEPTACIÓN (UAT), PAGO DEL SALDO 50% E INICIO DE MENSUALIDADES",
+            f"La fase de desarrollo y parametrización (Setup) se entenderá formalmente cumplida cuando EL CONTRATISTA despliegue la plataforma {platform_name} con los cinco (5) "
+            f"macroprocesos de la Cláusula Primera operativos y notifique por escrito la Entrega a Pruebas (UAT) con credenciales de acceso. A partir de dicha notificación correrá "
+            f"un plazo único e improrrogable de quince (15) días hábiles para validación. Únicamente las fallas críticas bloqueantes que impidan la operación esencial de un "
+            f"macroproceso pactado, reportadas y evidenciadas por escrito dentro de dicho plazo, suspenderán la aceptación mientras se corrigen. En ningún caso constituirán causal "
+            f"para rechazar la entrega ni retener el pago del 50% restante del Setup: (a) ajustes estéticos o preferencias menores; (b) requerimientos fuera del alcance pactado; ni "
+            f"(c) demoras atribuibles al CONTRATANTE en entrega de datos históricos, credenciales de terceros (Alegra/dominio/hosting) o falta de ejecución de pruebas. Producida la "
+            f"aceptación expresa, la Aceptación Tácita (vencido el día hábil 15 sin reporte de fallas críticas bloqueantes) o el inicio del uso operativo real de la plataforma —lo que "
+            f"ocurra primero—, se consolidará la Fecha de Puesta en Marcha: (1) EL CONTRATANTE deberá pagar el saldo del 50% restante del Setup ($1.400.000 COP) dentro de los cinco (5) "
+            f"días calendario siguientes a la emisión de la respectiva Cuenta de Cobro, sin derecho a retención; y (2) a partir de esa misma Fecha de Puesta en Marcha comenzará a causarse "
+            f"la primera mensualidad del canon SaaS ($490.000 COP/mes, liquidada de forma proporcional por días si no coincide con el primer día del mes calendario) y el cómputo de los "
+            f"36 meses de vigencia, facturándose conforme a la Cláusula Octava.",
         ),
         (
             "CLÁUSULA DÉCIMA PRIMERA — DISPONIBILIDAD (SLA) Y EXCLUSIÓN DE FALLAS EXTERNAS",
