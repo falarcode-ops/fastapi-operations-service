@@ -121,7 +121,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
 
     # DATOS ACREEDOR (CONSULTOR / CONTRATISTA) - 100% DINÁMICO DE CONFIG
     c_name = clean_latin1(config.get("consultant_full_name") or config.get("company_name") or "Fabián Andrés Alarcón Chávez")
-    c_doc = clean_latin1(config.get("consultant_document") or "C.C. 1.018.423.637")
+    c_doc = clean_latin1(config.get("consultant_document") or "C.C. 79.922.097 de Bogotá D.C.")
     c_prof = clean_latin1(config.get("consultant_profession") or "Ingeniero Consultor Líder — CORALIS-PS")
     c_city = clean_latin1(config.get("consultant_city") or "Bogotá D.C., Colombia")
     c_tax = clean_latin1(invoice.get("tax_regime") or "Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - Tarifa 0%)")
@@ -175,7 +175,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     b_num = clean_latin1(config.get("bank_account_number") or "").strip()
     b_holder = clean_latin1(config.get("bank_account_holder") or c_name)
     b_doc = clean_latin1(config.get("bank_account_holder_nit") or c_doc)
-    if not b_doc or b_doc.strip() == "1.018.423.637":
+    if not b_doc:
         b_doc = c_doc
     
     bre_b_key = clean_latin1(config.get("bre_b_key") or "3108182085").strip()
@@ -214,10 +214,10 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.set_font("Helvetica", "I", 6.8)
     pdf.set_text_color(80, 85, 95)
     decl_text = (
-        "Declaración de Ley y Certificación de Aportes: Manifiesto bajo la gravedad de juramento que cumplo con la normatividad tributaria "
-        "y de seguridad social aplicable a contratistas independientes (Art. 383 y 437 Par. 3 del E.T. - Persona Natural No Responsable de IVA). "
-        "El presente documento es título y soporte legal idóneo para que EL CONTRATANTE transmita el correspondiente Documento Soporte en Adquisiciones "
-        "efectuadas a No Obligados a Facturar (DSE) ante la DIAN mediante el software contable ALEGRA."
+        "Declaración de Ley y Soporte Tributario: Manifiesto bajo la gravedad de juramento que soy Persona Natural No Responsable de IVA "
+        "(Art. 437 Par. 3 del E.T.), que no he contratado ni vinculado dos (2) o más trabajadores asociados a esta actividad para efectos de la "
+        "tabla de retención en la fuente del Art. 383 Par. 2 del E.T., y que realizo mis aportes al Sistema de Seguridad Social Integral conforme a la ley. "
+        "Este documento constituye soporte idóneo para la transmisión del Documento Soporte Electrónico (DSE) ante la DIAN (Art. 616-2 y 771-2 E.T.; Res. DIAN 000167 de 2021)."
     )
     pdf.multi_cell(178, 3.1, clean_latin1(decl_text), border=1, fill=True)
     pdf.ln(4)

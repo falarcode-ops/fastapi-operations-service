@@ -1,0 +1,146 @@
+from typing import List, Tuple
+
+
+def build_contract_clauses(
+    city: str,
+    address: str,
+    email: str,
+    phone: str,
+    consultant_city: str,
+) -> List[Tuple[str, str]]:
+    """Retorna el clausulado jurídico integral y vigente bajo legislación colombiana."""
+    return [
+        (
+            "CLÁUSULA PRIMERA — OBJETO DEL CONTRATO",
+            "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar los servicios profesionales de diseño, desarrollo, parametrización, despliegue cloud, "
+            "soporte técnico y suministro bajo modalidad SaaS de la suite CORALIS-PS estructurada bajo 5 macroprocesos: (1) Dirección Estratégica: tableros "
+            "de telemetría, reportería gerencial y KPIs; (2) Comercial y Marketing: portal web institucional, catastro de suscriptores, PQRS y notificaciones "
+            "automatizadas vía Telegram/n8n; (3) Administrativo, Abastecimiento y Talento Humano: control de compras, almacén/repuestos y gestión de cuadrillas; "
+            "(4) Financiero y Contable: facturación masiva periódica, recargos, cartera e integración bidireccional API con software contable ALEGRA; "
+            "y (5) Operativo Misional: PWA Móvil 100% Offline-First para toma de lecturas en campo con foto-evidencia de medidor y órdenes de corte/reconexión.",
+        ),
+        (
+            "CLÁUSULA SEGUNDA — PROPIEDAD INTELECTUAL Y RÉGIMEN DE DATOS",
+            "El software, código fuente, arquitectura, diseño y algoritmos son propiedad exclusiva e inalienable del Ing. Fabián Andrés Alarcón Chávez (Decisión "
+            "Andina 351 de 1993, Art. 23, y Ley 23 de 1982). EL CONTRATANTE accede a la plataforma como servicio tecnológico temporal, no exclusivo e intransferible "
+            "durante la vigencia del contrato. Todos los datos de suscriptores e información ingresada pertenecen en su totalidad al CONTRATANTE. A la terminación, "
+            "se entregará volcado íntegro en formato abierto estándar (SQL/CSV) condicionado al paz y salvo financiero integral.",
+        ),
+        (
+            "CLÁUSULA TERCERA — EXCLUSIÓN DE SERVICIOS TIC PROPIOS DE LA ENTIDAD",
+            "El presente contrato no constituye outsourcing integral del departamento de TIC del CONTRATANTE. Quedan expresamente excluidos: (a) El soporte técnico, "
+            "mantenimiento físico o lógico de computadores, portátiles, impresoras, servidores locales, redes LAN/WiFi o periféricos del CONTRATANTE; (b) El licenciamiento "
+            "o configuración de sistemas operativos, antivirus, suites ofimáticas o software de terceros ajeno a la suite suministrada.",
+        ),
+        (
+            "CLÁUSULA CUARTA — DOMINIO WEB, EXCLUSIÓN DE COSTOS DE TERCEROS Y LICENCIAS ESPECIALIZADAS",
+            "La remuneración pactada cubre únicamente los honorarios y la operación técnica de CORALIS-PS. Se incluye la adquisición y sostenimiento del dominio web institucional "
+            "principal exclusivamente durante la vigencia contractual (36 meses); expirado o rescindido el convenio, su costo y titularidad serán asumidos por EL CONTRATANTE si decide conservarlo. "
+            "Quedan expresamente excluidos de la remuneración y no obligan al CONTRATISTA: almacenamiento adicional en nube, software biométrico o de control de personal, software especializado "
+            "de ingeniería/diseño (CAD/GIS) ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros).",
+        ),
+        (
+            "CLÁUSULA QUINTA — INFRAESTRUCTURA, ALMACENAMIENTO Y ESCALAMIENTO POR SOBRECUPOS",
+            "La infraestructura provista bajo el canon mensual comprende alojamiento gestionado en VPS hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios concurrentes "
+            "web y 3 móviles). No incluye arquitecturas de alta disponibilidad (HA), almacenamiento redundante multi-zona, replicación en caliente ni centros de datos "
+            "alternos de recuperación ante desastres (DRP). Si la demanda operativa o padrón del CONTRATANTE superare dichos parámetros de capacidad, el escalamiento de recursos "
+            "(servidor VPS, almacenamiento SSD o consumo extraordinario de APIs/LLMs) se trasladará a precio de costo de proveedor sin que EL CONTRATISTA deba asumirlo a costo propio. "
+            "Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí.",
+        ),
+        (
+            "CLÁUSULA SEXTA — PASARELAS DE PAGO Y COMERCIO ELECTRÓNICO",
+            "Cuando el servicio incorpore botones de pago digital (PSE, corresponsales, tarjetas), EL CONTRATISTA se limita estrictamente a la integración técnica del flujo "
+            "informático. En ningún caso asume comisiones porcentuales o fijas por transacción, tarifas de afiliación mercantil, contracargos bancarios ni cargos de "
+            "plataformas de comercio electrónico, los cuales serán asumidos íntegramente por EL CONTRATANTE.",
+        ),
+        (
+            "CLÁUSULA SÉPTIMA — NATURALEZA DE PLANTILLAS Y EXENCIÓN DE ASESORÍA LEGAL",
+            "EL CONTRATISTA ejecuta servicios de ingeniería de software y no provee asesoría jurídica, contable ni regulatoria. Todos los modelos de contratos (CCU), "
+            "facturas, actas y comunicaciones emitidas son plantillas referenciales. Corresponde exclusivamente al CONTRATANTE someterlos a la revisión de sus asesores "
+            "jurídicos para garantizar cumplimiento ante la SSPD, CRA y DIAN, exonerando al CONTRATISTA de cualquier litigio o sanción administrativa.",
+        ),
+        (
+            "CLÁUSULA OCTAVA — FACTURACIÓN, SUSPENSIÓN POR MORA Y RETENCIÓN DE DATOS",
+            "El canon mensual se cobrará mediante Cuenta de Cobro emitida los primeros 5 días de cada mes vencido. Una mora superior a 8 días calendario faculta al "
+            "CONTRATISTA para suspender técnicamente el acceso a la plataforma web y la sincronización de la PWA móvil sin incurrir en incumplimiento. La entrega de "
+            "copias de respaldo al cierre de la relación exige encontrarse a paz y salvo integral por todo concepto contractual.",
+        ),
+        (
+            "CLÁUSULA NOVENA — TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012)",
+            "De conformidad con la Ley 1581 de 2012 y el Decreto 1074 de 2015, EL CONTRATANTE ostenta la calidad legal exclusiva de Responsable del Tratamiento de los datos "
+            "personales de sus suscriptores, siendo responsable de obtener las debidas autorizaciones previas e informadas. EL CONTRATISTA actúa única y exclusivamente "
+            "como Encargado del Tratamiento técnico por cuenta y bajo directriz del CONTRATANTE.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA — PRUEBAS, IMPLANTACIÓN Y ACEPTACIÓN TÁCITA (UAT)",
+            "Concluida la parametrización inicial del Setup, se abrirá un periodo de pruebas de 15 días hábiles. Si transcurrido dicho término EL CONTRATANTE no formula "
+            "observaciones técnicas fundadas por escrito, operará de pleno derecho la Aceptación Tácita a satisfacción y se liquidará el saldo del 50% pendiente de Setup.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA PRIMERA — DISPONIBILIDAD (SLA) Y EXCLUSIÓN DE FALLAS EXTERNAS",
+            "Se garantiza soporte técnico continuo con atención < 24h hábiles. Se exonera de responsabilidad al CONTRATISTA por indisponibilidad derivada de: "
+            "fallas de fluido eléctrico local, caídas de cobertura de telefonía celular rural de los operadores móviles o interrupciones en APIs e infraestructura de terceros (Alegra, Meta, VPS).",
+        ),
+        (
+            "CLÁUSULA DÉCIMA SEGUNDA — CONTROL DE CAMBIOS Y DESARROLLOS EXTRA (OTRO SÍ)",
+            "Todo requerimiento, reporte complementario o funcionalidad adicional que exceda los 5 macroprocesos pactados deberá tramitarse mediante solicitud escrita, "
+            "valorarse por bolsa de horas de desarrollo y formalizarse mediante anexo bilateral (Otro Sí).",
+        ),
+        (
+            "CLÁUSULA DÉCIMA TERCERA — FIDELIDAD Y DEPURACIÓN DE DATOS HISTÓRICOS",
+            "EL CONTRATANTE asume la responsabilidad total y exclusiva respecto a la veracidad, cuadre de saldos y depuración de la información histórica suministrada "
+            "en hojas de cálculo o bases de datos previas para la migración inicial del catastro.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA CUARTA — PERMANENCIA, VIGENCIA Y CLÁUSULA PENAL (ART. 1592 C.C.)",
+            "La vigencia mínima obligatoria del presente contrato es de 36 meses a partir del acta de inicio, vinculante a directivas actuales y sucesoras. "
+            "En caso de terminación anticipada unilateral sin justa causa imputable a dolo o culpa grave del CONTRATISTA, EL CONTRATANTE pagará como cláusula penal "
+            "(Art. 1592 del Código Civil): (a) Reliquidación del Setup a tarifa comercial no subsidiada ($5.700.000 COP) deduciendo lo abonado; y (b) El 50% de las mensualidades "
+            "restantes del periodo contractual. Las obligaciones dinerarias aquí pactadas son claras, expresas y exigibles y prestan mérito ejecutivo conforme al Art. 422 del Código General del Proceso (Ley 1564 de 2012).",
+        ),
+        (
+            "CLÁUSULA DÉCIMA QUINTA — SEGURIDAD DE LA INFORMACIÓN, OBLIGACIÓN DE MEDIOS Y EXENCIÓN POR CIBERATAQUES",
+            "En materia de seguridad informática, protección de datos y continuidad tecnológica, las obligaciones del CONTRATISTA son estrictamente de medios y no de resultado "
+            "(Art. 1604 del Código Civil), comprometiéndose a aplicar prácticas razonables de resguardo acordes al alcance del servicio. Las partes reconocen que ningún sistema "
+            "informático conectado a redes públicas es absolutamente invulnerable; en consecuencia, EL CONTRATISTA no garantiza inmunidad absoluta contra ciberataques, accesos abusivos, "
+            "ransomware, denegación de servicio, vulnerabilidades de día cero (zero-day) en librerías o servidores de terceros, ni contra el hurto, alteración o filtración ilícita "
+            "de información ejecutada por terceros (delitos informáticos tipificados en la Ley 1273 de 2009). Dichos eventos constituyen hechos de terceros y/o fuerza mayor o caso fortuito "
+            "(Art. 64 del Código Civil), eximiendo de responsabilidad civil, comercial o administrativa al CONTRATISTA salvo dolo o culpa grave judicialmente probados.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA SEXTA — RESPONSABILIDAD DE USUARIOS FINALES Y GESTIÓN DE VECTORES DE RIESGO",
+            "EL CONTRATANTE y su personal autorizado son responsables exclusivos de la custodia de credenciales, contraseñas, dispositivos de acceso y uso adecuado de la plataforma. "
+            "Las partes reconocen expresamente que los usuarios finales, sus equipos y sus prácticas operativas constituyen vectores de riesgo informático. EL CONTRATISTA queda totalmente "
+            "exonerado de responsabilidad por incidentes de seguridad, pérdida, exposición o alteración de datos originados en: (a) ingeniería social, phishing, smishing o suplantación "
+            "dirigida a usuarios del CONTRATANTE; (b) contraseñas débiles, compartidas o reveladas; (c) computadores, celulares o redes locales infectados con malware o software no licenciado; "
+            "o (d) uso negligente, indebido o no autorizado de las herramientas y datos suministrados.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA SÉPTIMA — EXCLUSIÓN EXPRESA DE PÓLIZAS, CERTIFICACIONES Y ACREDITACIONES",
+            "La remuneración y el alcance técnico del presente contrato no incluyen la expedición, constitución ni renovación de pólizas de seguros o garantías de ninguna índole "
+            "(cumplimiento, calidad del servicio, responsabilidad civil extracontractual ni pólizas de riesgo cibernético o ciberseguro). Asimismo, el servicio no incluye ni presume "
+            "certificaciones de estándares internacionales o de seguridad (como ISO/IEC 27001, SOC 2 u otros marcos certificables), acreditaciones técnicas, auditorías externas ni pruebas "
+            "de penetración (pentesting) por terceros. Cualquier póliza o certificación exigida por EL CONTRATANTE será asumida exclusivamente por este o cotizada aparte mediante Otro Sí.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA OCTAVA — METODOLOGÍA DE DESARROLLO ASISTIDO POR IA (VIBE CODING) E INGESTA EN LLMs",
+            "Para optimizar tiempos de entrega y costos operativos, las partes reconocen y aceptan que el diseño, codificación, mantenimiento evolutivo y automatización de procesos "
+            "(n8n/Python) se ejecutan mediante herramientas de Inteligencia Artificial generativa y métodos ágiles de desarrollo asistido por IA (Vibe Coding), bajo supervisión técnica "
+            "del CONTRATISTA y validación funcional conjunta en etapa UAT. Como requerimiento técnico indispensable para dichas labores, la información operativa suministrada por "
+            "EL CONTRATANTE podrá ser procesada en como mínimo un Modelo de Lenguaje de Gran Escala (LLM), otorgando EL CONTRATANTE su autorización expresa, libre e informada. "
+            "EL CONTRATISTA actuará con debida diligencia técnica, pero las políticas de almacenamiento, tratamiento o gobernanza de las empresas proveedoras de dichos modelos de IA "
+            "escapan por completo a su control y custodia, exonerándolo de toda responsabilidad por actuaciones, fallas o brechas de tales terceros proveedores.",
+        ),
+        (
+            "CLÁUSULA DÉCIMA NOVENA — LIMITACIÓN INTEGRAL DE RESPONSABILIDAD PATRIMONIAL",
+            "En ningún evento EL CONTRATISTA será responsable por daños indirectos, incidentales, punitivos o consecuenciales, pérdida de ingresos, interrupción operativa ni lucro cesante "
+            "derivados de riesgos inherentes a la operación tecnológica o del uso de la plataforma. En caso de declararse judicialmente responsabilidad directa imputable al CONTRATISTA, "
+            "el monto máximo agregado de indemnización por todo concepto no excederá la suma efectivamente pagada por EL CONTRATANTE por concepto de canon mensual durante los tres (3) meses "
+            "inmediatamente anteriores al hecho generador.",
+        ),
+        (
+            "CLÁUSULA VIGÉSIMA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
+            f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
+            f"Notificaciones Contratista: {consultant_city} · comercial@coralis.co · (+57) 310 818 2085. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
+        ),
+    ]
