@@ -76,19 +76,19 @@ def create_invoice(payload: Dict[str, Any]):
 
             if inv_type == "MONTHLY":
                 amount = float(payload.get("amount") or 490000.0)
-                concept = payload.get("concept") or f"Canon mensual por suscripción a plataforma SaaS CORALIS-PS, soporte técnico e infraestructura cloud."
+                concept = payload.get("concept") or f"Canon mensual por suscripción a plataforma SaaS HIDRION, soporte técnico e infraestructura en servidor."
                 period_label = payload.get("period_label") or f"Mes de {month_name}"
             elif inv_type == "SETUP_INITIAL":
                 amount = float(payload.get("amount") or 1400000.0)
-                concept = payload.get("concept") or f"Anticipo del 50% por concepto de implantación, parametrización y puesta en marcha de Suite CORALIS-PS."
+                concept = payload.get("concept") or f"Anticipo del 50% por concepto de implantación, parametrización y puesta en marcha de Plataforma SaaS HIDRION."
                 period_label = "Fase de Implantación (Setup Inicial)"
             elif inv_type == "SETUP_FINAL":
                 amount = float(payload.get("amount") or 1400000.0)
-                concept = payload.get("concept") or f"Saldo del 50% contra entrega a satisfacción en producción de Suite CORALIS-PS."
+                concept = payload.get("concept") or f"Saldo del 50% contra entrega a satisfacción en producción de Plataforma SaaS HIDRION."
                 period_label = "Liquidación y Entrega a Satisfacción"
             else:
                 amount = float(payload.get("amount") or 490000.0)
-                concept = payload.get("concept") or "Servicios Profesionales de Ingeniería y Consultoría CORALIS-PS"
+                concept = payload.get("concept") or "Servicios Profesionales de Ingeniería y Consultoría — Plataforma HIDRION"
                 period_label = payload.get("period_label") or f"Periodo {month_name}"
 
             due_days = int(payload.get("due_days") or 8)

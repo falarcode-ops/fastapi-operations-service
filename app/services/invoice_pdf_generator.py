@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
+from app.services.pdf_layout_helpers import draw_info_table
 
 def number_to_words_es(amount: float) -> str:
     """Conversor simplificado y preciso para montos en pesos colombianos."""
@@ -93,30 +94,16 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     address = clean_latin1(customer.get("address") or "Sede Operativa")
     city = clean_latin1(customer.get("city") or "Colombia")
 
-    pdf.set_fill_color(245, 248, 252)
-    pdf.set_draw_color(195, 210, 225)
-    pdf.set_font("Helvetica", "B", 8.5)
-    pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 6, clean_latin1("  DEUDOR / ENTIDAD CONTRATANTE"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-    
-    pdf.set_font("Helvetica", "", 8.0)
-    pdf.set_text_color(40, 45, 55)
-    if commercial_name:
-        pdf.cell(89, 4.8, clean_latin1(f" Entidad / Nombre Comercial: {commercial_name}"), border="L")
-        pdf.cell(89, 4.8, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
-        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
-        pdf.cell(178, 4.5, clean_latin1(f" Razón Social Legal: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-    else:
-        disp_legal = company_name if len(company_name) <= 95 else company_name[:92] + "..."
-        pdf.cell(178, 4.8, clean_latin1(f" Razón Social: {disp_legal}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-        pdf.cell(89, 4.8, clean_latin1(f" NIT: {customer_nit}"), border="L")
-        pdf.cell(89, 4.8, clean_latin1(f" Domicilio / Ubicación: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
-
     disp_rep = f"{contact_name} ({contact_role})" if contact_role else contact_name
-    if len(disp_rep) > 46:
-        disp_rep = disp_rep[:44] + "..."
-    pdf.cell(89, 4.8, clean_latin1(f" Representante / Atención: {disp_rep}"), border="LB")
-    pdf.cell(89, 4.8, clean_latin1(f"Referencia Convenio: {invoice.get('contract_ref') or 'CTR-PROP-2026-023'}"), border="RB", new_x="LMARGIN", new_y="NEXT")
+    debtor_rows = []
+    if commercial_name:
+        debtor_rows.append((f"Entidad / Nombre Comercial: {commercial_name}", f"NIT: {customer_nit}", 118.0))
+        debtor_rows.append((f"Razón Social Legal: {company_name}",))
+    else:
+        debtor_rows.append((f"Razón Social: {company_name}",))
+        debtor_rows.append((f"NIT: {customer_nit}", f"Domicilio / Ubicación: {city}", 96.0))
+    debtor_rows.append((f"Representante / Atención: {disp_rep}", f"Referencia Convenio: {invoice.get('contract_ref') or 'CTR-PROP-2026-023'}", 104.0))
+    draw_info_table(pdf, "DEUDOR / ENTIDAD CONTRATANTE", debtor_rows, total_w=178.0, font_size=7.8, line_h=3.8)
     pdf.ln(3)
 
     # DATOS ACREEDOR (CONSULTOR / CONTRATISTA) - 100% DINÁMICO DE CONFIG
@@ -128,18 +115,13 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     c_city = clean_latin1(config.get("consultant_city") or "Bogotá D.C., Colombia")
     c_tax = clean_latin1(invoice.get("tax_regime") or "Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - Tarifa 0%)")
 
-    pdf.set_fill_color(245, 248, 252)
-    pdf.set_font("Helvetica", "B", 8.5)
-    pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 6, clean_latin1("  DEBE A / ACREEDOR (CONTRATISTA INDEPENDIENTE)"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-    
-    pdf.set_font("Helvetica", "", 8.2)
-    pdf.set_text_color(40, 45, 55)
-    pdf.cell(178, 5.2, clean_latin1(f" Nombre del Contratista: {c_name} — {c_prof}"), border="LR", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 5.2, clean_latin1(f" Identificación: {c_doc}"), border="L")
-    pdf.cell(89, 5.2, clean_latin1(f"Ciudad de Residencia: {c_city}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(178, 5.2, clean_latin1(f" Régimen Fiscal: {c_tax}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(4)
+    creditor_rows = [
+        (f"Nombre del Contratista: {c_name} — {c_prof}",),
+        (f"Identificación: {c_doc}", f"Ciudad de Residencia: {c_city}", 96.0),
+        (f"Régimen Fiscal: {c_tax}",),
+    ]
+    draw_info_table(pdf, "DEBE A / ACREEDOR (CONTRATISTA INDEPENDIENTE)", creditor_rows, total_w=178.0, font_size=7.8, line_h=3.8)
+    pdf.ln(3.5)
 
     # TABLA DE LIQUIDACIÓN Y CONCEPTO
     concept_str = clean_latin1(invoice.get("concept") or f"Canon mensual por suscripción a plataforma SaaS {platform_name}, soporte técnico e infraestructura en servidor.")

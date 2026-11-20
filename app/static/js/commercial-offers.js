@@ -177,6 +177,9 @@ function renderContractsFromCache() {
                     <button class="action-icon-btn" onclick="downloadContractPDF(${c.id}, '${c.contract_number}')" data-tip="Descargar Contrato PDF" title="Descargar Contrato PDF">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     </button>
+                    <button class="action-icon-btn" onclick="downloadKickoffPDF(${c.id})" data-tip="Descargar Acta de Inicio PDF" title="Descargar Acta de Inicio PDF" style="color:#a78bfa;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+                    </button>
                     <button class="action-icon-btn" onclick="openInvoiceGeneratorModal(${c.id}, '${c.contract_number}', '${c.customer_nit}')" data-tip="Emitir Cuenta de Cobro (Bre-B)" title="Emitir Cuenta de Cobro (Bre-B)" style="color:#10b981;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                     </button>
@@ -273,3 +276,8 @@ async function openInvoiceGeneratorModal(proposalId, contractNumber, customerNit
     }
 }
 window.openInvoiceGeneratorModal = openInvoiceGeneratorModal;
+
+
+function downloadKickoffPDF(id) {
+    window.open(`${CMR_API}/contracts/${id}/kickoff-pdf`, '_blank');
+}

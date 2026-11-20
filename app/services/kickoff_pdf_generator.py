@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
+from app.services.pdf_layout_helpers import draw_info_table
 
 
 class KickoffActPdf(FPDF):
@@ -77,22 +78,18 @@ def generate_kickoff_pdf(
     pdf.cell(178, 5, clean_latin1(f"PLATAFORMA SAAS {platform_name} · CONTRATO N° {contract_num}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
-    # CUADRO DE IDENTIFICACIÓN
-    pdf.set_fill_color(245, 248, 252)
-    pdf.set_draw_color(195, 210, 225)
-    pdf.set_font("Helvetica", "B", 8)
-    pdf.cell(178, 5.5, clean_latin1("  1. IDENTIFICACIÓN DEL CONVENIO Y PARTES"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-
-    pdf.set_font("Helvetica", "", 7.8)
-    pdf.set_text_color(40, 45, 55)
-    pdf.cell(112, 5, clean_latin1(f" CONTRATANTE: {commercial_name or company_name[:52]}"), border="L")
-    pdf.cell(66, 5, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(112, 5, clean_latin1(f" REPRESENTANTE LEGAL: {contact_name}"), border="L")
-    pdf.cell(66, 5, clean_latin1(f" FECHA DEL ACTA: {today_str}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(112, 5, clean_latin1(f" CONTRATISTA: {c_name.upper()} ({doc_display})"), border="L")
-    pdf.cell(66, 5, clean_latin1(f" CIUDAD: {city}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(112, 5, clean_latin1(f" ANTICIPO 50% SETUP: $1,400,000 COP (Cuenta de Cobro CC-2026-001)"), border="LB")
-    pdf.cell(66, 5, clean_latin1(f" SALDO 50% UAT: $1,400,000 COP"), border="RB", new_x="LMARGIN", new_y="NEXT")
+    # CUADRO DE IDENTIFICACIÓN (Multilínea sin solapamientos)
+    kickoff_rows = [
+        (f"CONTRATANTE: {commercial_name or company_name}", f"NIT: {customer_nit}", 118.0),
+    ]
+    if commercial_name and company_name and commercial_name.upper() != company_name.upper():
+        kickoff_rows.append((f"RAZÓN SOCIAL LEGAL: {company_name}",))
+    kickoff_rows.extend([
+        (f"REPRESENTANTE LEGAL: {contact_name}", f"FECHA DEL ACTA: {today_str}", 118.0),
+        (f"CONTRATISTA: {c_name.upper()} ({doc_display})", f"CIUDAD: {city}", 118.0),
+        ("ANTICIPO 50% SETUP: $1,400,000 COP (Cuenta de Cobro CC-2026-001)", "SALDO 50% UAT: $1,400,000 COP", 118.0),
+    ])
+    draw_info_table(pdf, "1. IDENTIFICACIÓN DEL CONVENIO Y PARTES", kickoff_rows, total_w=178.0, font_size=7.5, line_h=3.7)
     pdf.ln(3.5)
 
     # SECCIÓN 2: CONDICIÓN PRECEDENTE

@@ -179,6 +179,7 @@
                         <button id="cmr-tab-pre-quotes" class="btn-secondary btn-compact" onclick="switchCommercialTab('pre-quotes')" title="Historial de Pre-Ofertas Emitidas" aria-label="Pre-Ofertas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></button>
                         <button id="cmr-tab-offers" class="btn-secondary btn-compact" onclick="switchCommercialTab('offers')" title="Ofertas Comerciales Formales (Alegra)" aria-label="Ofertas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
                         <button id="cmr-tab-contracts" class="btn-secondary btn-compact" onclick="switchCommercialTab('contracts')" title="Convenios y Contratos" aria-label="Contratos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><polyline points="10 2 10 10 13 7 16 10 16 2"/></svg></button>
+                        <button id="cmr-tab-invoices" class="btn-secondary btn-compact" onclick="switchCommercialTab('invoices')" title="Cuentas de Cobro Emitidas" aria-label="Cuentas de Cobro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></button>
                     </div>
                 </div>
 
@@ -359,6 +360,35 @@
                         </table>
                     </div>
                     <div id="contracts-pagination-bar" class="matrix-pagination-container"></div>
+                </div>
+
+                <!-- 7. INVOICES SECTION (CUENTAS DE COBRO) -->
+                <div id="cmr-section-invoices" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.05rem; color: var(--text-primary);">Cuentas de Cobro & Recaudos (Bre-B)</h3>
+                            <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Historial de cuentas de cobro emitidas, descarga de PDF y control de pago.</p>
+                        </div>
+                        <button class="btn-secondary btn-compact" onclick="loadInvoices()">Actualizar</button>
+                    </div>
+                    <div class="matrix-scroll-container">
+                        <table class="data-table matrix-table" style="width: 100%; border-collapse: collapse; font-size: 0.83rem;">
+                            <thead>
+                                <tr style="background: var(--bg-table-header); border-bottom: 1px solid var(--border-color); text-align: left;">
+                                    <th style="padding: 10px 14px;">N° Cuenta</th>
+                                    <th style="padding: 10px 14px;">NIT Cliente</th>
+                                    <th style="padding: 10px 14px;">Concepto / Hito</th>
+                                    <th style="padding: 10px 14px;">Valor (COP)</th>
+                                    <th style="padding: 10px 14px;">Fechas</th>
+                                    <th style="padding: 10px 14px;">Estado</th>
+                                    <th style="padding: 10px 14px; text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-tbody">
+                                <tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">Cargando cuentas de cobro...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -3029,10 +3059,10 @@
     <script src="js/requests.js?v=1.7.9"></script>
     <script src="js/prospects.js?v=12.18.3"></script>
     <!-- Layer 4: Commercial Modules -->
-    <script src="js/commercial-config.js?v=12.18.3"></script>
+    <script src="js/commercial-config.js?v=1.7.35"></script>
     <script src="js/commercial-packages.js?v=12.36.0"></script>
     <script src="js/commercial-pricing.js?v=12.18.3"></script>
-    <script src="js/commercial-offers.js?v=1.7.9"></script>
+    <script src="js/commercial-offers.js?v=1.7.35"></script>
     <script src="js/commercial-pre-quotes.js?v=1.7.9"></script>
     <script src="js/commercial-products.js?v=12.36.0"></script>
     <script src="js/commercial-generator.js?v=1.7.9"></script>

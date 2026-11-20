@@ -4,6 +4,7 @@ from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
 from app.services.contract_clauses import build_contract_clauses
+from app.services.pdf_layout_helpers import draw_info_table
 
 class CoralisContractPdf(FPDF):
     def __init__(self, contract_num: str = "CTR-PROP-2026-001", consultant_footer: str = "", platform_name: str = "HIDRION"):
@@ -80,26 +81,20 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.cell(178, 5, clean_latin1(f"MODELO SOFTWARE AS A SERVICE (SaaS) · CONTRATO N° {contract_num}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
-    # TABLA RESUMEN DE IDENTIFICACIÓN
-    pdf.set_fill_color(245, 248, 252)
-    pdf.set_draw_color(195, 210, 225)
-    pdf.set_font("Helvetica", "B", 7.8)
-    pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 5, clean_latin1("  CUADRO RESUMEN DE IDENTIFICACIÓN CONTRACTUAL"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-    
-    pdf.set_font("Helvetica", "", 7.5)
-    pdf.set_text_color(40, 45, 55)
-    pdf.cell(89, 4.5, clean_latin1(f" CONTRATANTE: {commercial_name or company_name}"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" NIT: {customer_nit}"), border="R", new_x="LMARGIN", new_y="NEXT")
+    # TABLA RESUMEN DE IDENTIFICACIÓN (Multilínea sin solapamientos)
     disp_c = f"{contact_name} ({contact_role})" if contact_role and contact_role.upper() != "REPRESENTANTE LEGAL" else contact_name
-    pdf.cell(89, 4.5, clean_latin1(f" REPRESENTANTE LEGAL: {disp_c}"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" DOMICILIO / CIUDAD: {city} · {address}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" CONTRATISTA: {c_name.upper()}"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" IDENTIFICACIÓN: {doc_display}"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% entrega)"), border="L")
-    pdf.cell(89, 4.5, clean_latin1(f" MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes"), border="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(89, 4.5, clean_latin1(f" PLAZO DE PERMANENCIA: 36 meses obligatorios"), border="LB")
-    pdf.cell(89, 4.5, clean_latin1(f" RÉGIMEN FISCAL: No Responsable de IVA (0%)"), border="RB", new_x="LMARGIN", new_y="NEXT")
+    summary_rows = [
+        (f"CONTRATANTE: {commercial_name or company_name}", f"NIT: {customer_nit}", 118.0),
+    ]
+    if commercial_name and company_name and commercial_name.upper() != company_name.upper():
+        summary_rows.append((f"RAZÓN SOCIAL LEGAL: {company_name}",))
+    summary_rows.extend([
+        (f"REPRESENTANTE LEGAL: {disp_c}", f"DOMICILIO: {city} · {address}", 96.0),
+        (f"CONTRATISTA: {c_name.upper()}", f"IDENTIFICACIÓN: {doc_display}", 96.0),
+        (f"VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% entrega)", f"MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes", 96.0),
+        ("PLAZO DE PERMANENCIA: 36 meses obligatorios", "RÉGIMEN FISCAL: No Responsable de IVA (0%)", 96.0),
+    ])
+    draw_info_table(pdf, "CUADRO RESUMEN DE IDENTIFICACIÓN CONTRACTUAL", summary_rows, total_w=178.0, font_size=7.4, line_h=3.6)
     pdf.ln(3)
 
     # CONSIDERANDOS
