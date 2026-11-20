@@ -7,17 +7,20 @@ def build_contract_clauses(
     email: str,
     phone: str,
     consultant_city: str,
+    platform_name: str = "HIDRION",
+    consultant_email: str = "falarcon.apps2024@gmail.com",
+    consultant_phone: str = "+57 312 4812295",
 ) -> List[Tuple[str, str]]:
     """Retorna el clausulado jurídico integral y vigente bajo legislación colombiana."""
     return [
         (
             "CLÁUSULA PRIMERA — OBJETO DEL CONTRATO",
-            "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar los servicios profesionales de diseño, desarrollo, parametrización, despliegue cloud, "
-            "soporte técnico y suministro bajo modalidad SaaS de la suite CORALIS-PS estructurada bajo 5 macroprocesos: (1) Dirección Estratégica: tableros "
-            "de telemetría, reportería gerencial y KPIs; (2) Comercial y Marketing: portal web institucional, catastro de suscriptores, PQRS y notificaciones "
-            "automatizadas vía Telegram/n8n; (3) Administrativo, Abastecimiento y Talento Humano: control de compras, almacén/repuestos y gestión de cuadrillas; "
-            "(4) Financiero y Contable: facturación masiva periódica, recargos, cartera e integración bidireccional API con software contable ALEGRA; "
-            "y (5) Operativo Misional: PWA Móvil 100% Offline-First para toma de lecturas en campo con foto-evidencia de medidor y órdenes de corte/reconexión.",
+            f"EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar los servicios profesionales de diseño, desarrollo, parametrización, despliegue en nube, "
+            f"soporte técnico y suministro bajo modalidad SaaS de la plataforma {platform_name} estructurada bajo 5 macroprocesos: (1) Dirección Estratégica: tableros "
+            f"de telemetría, reportería gerencial y KPIs; (2) Comercial y Marketing: portal web institucional, catastro de suscriptores, PQRS y notificaciones "
+            f"automatizadas vía Telegram/n8n; (3) Administrativo, Abastecimiento y Talento Humano: control de compras, almacén/repuestos y gestión de cuadrillas; "
+            f"(4) Financiero y Contable: facturación masiva periódica, recargos, cartera e integración bidireccional API con software contable ALEGRA; "
+            f"y (5) Operativo Misional: PWA Móvil 100% Offline-First para toma de lecturas en campo con foto-evidencia de medidor y órdenes de corte/reconexión.",
         ),
         (
             "CLÁUSULA SEGUNDA — PROPIEDAD INTELECTUAL Y RÉGIMEN DE DATOS",
@@ -30,22 +33,23 @@ def build_contract_clauses(
             "CLÁUSULA TERCERA — EXCLUSIÓN DE SERVICIOS TIC PROPIOS DE LA ENTIDAD",
             "El presente contrato no constituye outsourcing integral del departamento de TIC del CONTRATANTE. Quedan expresamente excluidos: (a) El soporte técnico, "
             "mantenimiento físico o lógico de computadores, portátiles, impresoras, servidores locales, redes LAN/WiFi o periféricos del CONTRATANTE; (b) El licenciamiento "
-            "o configuración de sistemas operativos, antivirus, suites ofimáticas o software de terceros ajeno a la suite suministrada.",
+            "o configuración de sistemas operativos, antivirus, suites ofimáticas o software de terceros ajeno a la plataforma suministrada.",
         ),
         (
-            "CLÁUSULA CUARTA — DOMINIO WEB, EXCLUSIÓN DE COSTOS DE TERCEROS Y LICENCIAS ESPECIALIZADAS",
-            "La remuneración pactada cubre únicamente los honorarios y la operación técnica de CORALIS-PS. Se incluye la adquisición y sostenimiento del dominio web institucional "
-            "principal exclusivamente durante la vigencia contractual (36 meses); expirado o rescindido el convenio, su costo y titularidad serán asumidos por EL CONTRATANTE si decide conservarlo. "
-            "Quedan expresamente excluidos de la remuneración y no obligan al CONTRATISTA: almacenamiento adicional en nube, software biométrico o de control de personal, software especializado "
-            "de ingeniería/diseño (CAD/GIS) ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros).",
+            "CLÁUSULA CUARTA — DOMINIO WEB, HOSTING Y EXCLUSIÓN DE COSTOS DE TERCEROS",
+            f"La remuneración pactada cubre únicamente los honorarios profesionales, el acceso SaaS y el soporte técnico de la plataforma {platform_name}. "
+            f"La adquisición, registro, renovación, titularidad y pago del dominio web institucional y del alojamiento en la nube (hosting / servidor VPS) serán asumidos "
+            f"íntegramente y de forma directa por EL CONTRATANTE, quedando expresamente excluidos del valor del Setup y del canon mensual. Igualmente quedan excluidos "
+            f"de la remuneración y no obligan al CONTRATISTA: almacenamiento adicional en nube, software biométrico o de control de personal, software especializado "
+            f"de ingeniería/diseño (CAD/GIS) ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros).",
         ),
         (
-            "CLÁUSULA QUINTA — INFRAESTRUCTURA, ALMACENAMIENTO Y ESCALAMIENTO POR SOBRECUPOS",
-            "La infraestructura provista bajo el canon mensual comprende alojamiento gestionado en VPS hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios concurrentes "
-            "web y 3 móviles). No incluye arquitecturas de alta disponibilidad (HA), almacenamiento redundante multi-zona, replicación en caliente ni centros de datos "
-            "alternos de recuperación ante desastres (DRP). Si la demanda operativa o padrón del CONTRATANTE superare dichos parámetros de capacidad, el escalamiento de recursos "
-            "(servidor VPS, almacenamiento SSD o consumo extraordinario de APIs/LLMs) se trasladará a precio de costo de proveedor sin que EL CONTRATISTA deba asumirlo a costo propio. "
-            "Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí.",
+            "CLÁUSULA QUINTA — ADMINISTRACIÓN DE INFRAESTRUCTURA, CAPACIDAD Y ESCALAMIENTO",
+            f"EL CONTRATISTA ejecutará el despliegue inicial, configuración y administración técnica de {platform_name} sobre el hosting o servidor VPS contratado y costeado "
+            f"directamente por EL CONTRATANTE, dimensionado para una operación base de hasta 15 GB SSD, 300 suscriptores, 5 usuarios concurrentes web y 3 móviles. "
+            f"El servicio no incluye arquitecturas de alta disponibilidad (HA), almacenamiento redundante multi-zona, replicación en caliente ni centros de datos alternos "
+            f"de recuperación ante desastres (DRP). Si la demanda operativa o padrón del CONTRATANTE superare dichos parámetros, el escalamiento de recursos (servidor VPS, "
+            f"almacenamiento SSD o consumo extraordinario de APIs/LLMs) será asumido directamente por EL CONTRATANTE ante su proveedor. Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí.",
         ),
         (
             "CLÁUSULA SEXTA — PASARELAS DE PAGO Y COMERCIO ELECTRÓNICO",
@@ -79,7 +83,7 @@ def build_contract_clauses(
         (
             "CLÁUSULA DÉCIMA PRIMERA — DISPONIBILIDAD (SLA) Y EXCLUSIÓN DE FALLAS EXTERNAS",
             "Se garantiza soporte técnico continuo con atención < 24h hábiles. Se exonera de responsabilidad al CONTRATISTA por indisponibilidad derivada de: "
-            "fallas de fluido eléctrico local, caídas de cobertura de telefonía celular rural de los operadores móviles o interrupciones en APIs e infraestructura de terceros (Alegra, Meta, VPS).",
+            "fallas de fluido eléctrico local, caídas de cobertura de telefonía celular rural de los operadores móviles o interrupciones en APIs e infraestructura de terceros (Alegra, Meta, proveedor de hosting/VPS).",
         ),
         (
             "CLÁUSULA DÉCIMA SEGUNDA — CONTROL DE CAMBIOS Y DESARROLLOS EXTRA (OTRO SÍ)",
@@ -141,6 +145,6 @@ def build_contract_clauses(
         (
             "CLÁUSULA VIGÉSIMA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
             f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
-            f"Notificaciones Contratista: {consultant_city} · comercial@coralis.co · (+57) 310 818 2085. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
+            f"Notificaciones Contratista: {consultant_city} · {consultant_email} · {consultant_phone}. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
         ),
     ]

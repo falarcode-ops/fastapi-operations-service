@@ -6,6 +6,7 @@ def render_offer_market_annex(pdf, offer: Dict[str, Any], cust: Dict[str, Any], 
 
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or offer.get("client_name") or "CLIENTE INSTITUCIONAL")
     commercial_name = clean_latin1(cust.get("commercial_name") or company_name)
+    platform_name = clean_latin1(cfg.get("platform_name") or offer.get("platform_name") or "HIDRION")
     impl_val = float(offer.get("implementation_price") or offer.get("estimated_implementation") or 2800000.0)
     month_val = float(offer.get("monthly_price") or offer.get("estimated_monthly") or 490000.0)
 
@@ -31,7 +32,7 @@ def render_offer_market_annex(pdf, offer: Dict[str, Any], cust: Dict[str, Any], 
     pdf.cell(60, 5.8, clean_latin1(" CRITERIO / CAPACIDAD OPERATIVA"), border=1, fill=True)
     pdf.cell(42, 5.8, clean_latin1("SOFTWARE ENLATADO RURAL"), border=1, fill=True, align="C")
     pdf.cell(42, 5.8, clean_latin1("CASA DE SOFTWARE / ERP"), border=1, fill=True, align="C")
-    pdf.cell(42, 5.8, clean_latin1("SUITE CORALIS-PS (CONVENIO)"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(42, 5.8, clean_latin1(f"PLATAFORMA {platform_name} (CONVENIO)"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
 
     bench_rows = [
         (" Inversión Inicial (Setup / Adecuación)", "$1.5M a $3.5M COP", "$25.0M a $35.0M COP", f"${impl_val:,.0f} COP (50/50)"),
@@ -72,7 +73,7 @@ def render_offer_market_annex(pdf, offer: Dict[str, Any], cust: Dict[str, Any], 
     pdf.set_font("Helvetica", "B", 7.0)
     pdf.cell(34, 5.8, clean_latin1(" ROL OPERATIVO"), border=1, fill=True)
     pdf.cell(52, 5.8, clean_latin1("OPERACIÓN MANUAL ACTUAL"), border=1, fill=True, align="C")
-    pdf.cell(52, 5.8, clean_latin1("CON SUITE CORALIS-PS"), border=1, fill=True, align="C")
+    pdf.cell(52, 5.8, clean_latin1(f"CON {platform_name}"), border=1, fill=True, align="C")
     pdf.cell(48, 5.8, clean_latin1("AHORRO & TRAZABILIDAD 360°"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
 
     time_rows = [

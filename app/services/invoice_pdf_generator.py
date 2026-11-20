@@ -45,7 +45,7 @@ class CoralisInvoicePdf(FPDF):
         self.set_font("Helvetica", "B", 10)
         self.set_text_color(255, 255, 255)
         self.set_xy(14, 3)
-        self.cell(110, 10, clean_latin1("CORALIS-PS · SERVICIOS PROFESIONALES DE INGENIERÍA"))
+        self.cell(110, 10, clean_latin1("SERVICIOS PROFESIONALES DE INGENIERÍA · CUENTA DE COBRO"))
         self.set_font("Helvetica", "B", 9)
         self.set_xy(125, 3)
         self.cell(71, 10, clean_latin1(f"CUENTA DE COBRO N° {self.invoice_num}"), align="R", new_x="LMARGIN", new_y="NEXT")
@@ -122,7 +122,9 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     # DATOS ACREEDOR (CONSULTOR / CONTRATISTA) - 100% DINÁMICO DE CONFIG
     c_name = clean_latin1(config.get("consultant_full_name") or config.get("company_name") or "Fabián Andrés Alarcón Chávez")
     c_doc = clean_latin1(config.get("consultant_document") or "C.C. 79.922.097 de Bogotá D.C.")
-    c_prof = clean_latin1(config.get("consultant_profession") or "Ingeniero Consultor Líder — CORALIS-PS")
+    raw_prof = config.get("consultant_profession") or "Ingeniero Consultor Líder"
+    c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
+    platform_name = clean_latin1(config.get("platform_name") or "HIDRION")
     c_city = clean_latin1(config.get("consultant_city") or "Bogotá D.C., Colombia")
     c_tax = clean_latin1(invoice.get("tax_regime") or "Persona Natural No Responsable de IVA (Art. 437 Par. 3 E.T. - Tarifa 0%)")
 
@@ -140,7 +142,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.ln(4)
 
     # TABLA DE LIQUIDACIÓN Y CONCEPTO
-    concept_str = clean_latin1(invoice.get("concept") or "Canon mensual por suscripción a plataforma SaaS CORALIS-PS, soporte técnico e infraestructura cloud.")
+    concept_str = clean_latin1(invoice.get("concept") or f"Canon mensual por suscripción a plataforma SaaS {platform_name} y soporte técnico.")
     period_str = clean_latin1(invoice.get("period_label") or "Mes en Curso")
 
     pdf.set_fill_color(18, 38, 58)
@@ -232,6 +234,6 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.cell(82, 4.5, clean_latin1(c_name.upper()), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(64, y_sig + 21)
     pdf.set_font("Helvetica", "", 7.8)
-    pdf.cell(82, 4, clean_latin1(f"{c_doc} · Consultor Líder CORALIS-PS"), align="C")
+    pdf.cell(82, 4, clean_latin1(f"{c_doc} · {c_prof}"), align="C")
 
     return bytes(pdf.output())

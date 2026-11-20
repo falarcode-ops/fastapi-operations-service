@@ -6,10 +6,11 @@ from app.services.pdf_generator import clean_latin1
 from app.services.contract_clauses import build_contract_clauses
 
 class CoralisContractPdf(FPDF):
-    def __init__(self, contract_num: str = "CTR-PROP-2026-001", consultant_footer: str = ""):
+    def __init__(self, contract_num: str = "CTR-PROP-2026-001", consultant_footer: str = "", platform_name: str = "HIDRION"):
         super().__init__(orientation="P", unit="mm", format="A4")
         self.contract_num = clean_latin1(contract_num)
         self.consultant_footer = clean_latin1(consultant_footer)
+        self.platform_name = clean_latin1(platform_name)
 
     def header(self):
         self.set_fill_color(18, 38, 58) # Azul marino institucional
@@ -17,7 +18,7 @@ class CoralisContractPdf(FPDF):
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(255, 255, 255)
         self.set_xy(14, 2)
-        self.cell(110, 10, clean_latin1("CORALIS-PS · CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES"))
+        self.cell(110, 10, clean_latin1(f"{self.platform_name} · CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES"))
         self.set_font("Helvetica", "B", 8)
         self.set_xy(125, 2)
         self.cell(71, 10, clean_latin1(f"{self.contract_num}"), align="R", new_x="LMARGIN", new_y="NEXT")
@@ -41,7 +42,11 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     cfg = config or {}
     c_name = clean_latin1(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez")
     c_doc = clean_latin1(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C.")
-    c_prof = clean_latin1(cfg.get("consultant_profession") or "Ingeniero Consultor Líder — CORALIS-PS")
+    raw_prof = cfg.get("consultant_profession") or "Ingeniero Consultor Líder"
+    c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
+    platform_name = clean_latin1(cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
+    c_email = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")
+    c_phone = clean_latin1(cfg.get("company_phone") or "+57 312 4812295")
     c_city = clean_latin1(cfg.get("consultant_city") or "Bogotá D.C., Colombia")
 
     doc_display = f"C.C. {c_doc}" if not c_doc.upper().startswith("C.C.") else c_doc
@@ -61,7 +66,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     impl_val = 2800000.0 if "SUITE" in (proposal.get("title") or "").upper() else float(proposal.get("estimated_value") or 2800000.0)
     monthly_val = 490000.0 if "SUITE" in (proposal.get("title") or "").upper() else 0.0
 
-    pdf = CoralisContractPdf(contract_num=contract_num, consultant_footer=consultant_footer)
+    pdf = CoralisContractPdf(contract_num=contract_num, consultant_footer=consultant_footer, platform_name=platform_name)
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.set_margins(16, 18, 16)
@@ -116,6 +121,9 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
         email=email,
         phone=phone,
         consultant_city=c_city,
+        platform_name=platform_name,
+        consultant_email=c_email,
+        consultant_phone=c_phone,
     )
 
     for title, text in clauses:

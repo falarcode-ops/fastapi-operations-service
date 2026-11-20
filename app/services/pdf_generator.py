@@ -22,11 +22,12 @@ def clean_latin1(text: str) -> str:
     return text.encode("latin-1", errors="replace").decode("latin-1")
 
 class CoralisProposalPdf(FPDF):
-    def __init__(self, doc_type: str = "OFERTA COMERCIAL FORMAL", doc_num: str = "PROP-2026-001", consultant_footer: str = ""):
+    def __init__(self, doc_type: str = "OFERTA COMERCIAL FORMAL", doc_num: str = "PROP-2026-001", consultant_footer: str = "", platform_name: str = "HIDRION"):
         super().__init__(orientation="P", unit="mm", format="A4")
         self.doc_type = clean_latin1(doc_type)
         self.doc_num = clean_latin1(doc_num)
         self.consultant_footer = clean_latin1(consultant_footer)
+        self.platform_name = clean_latin1(platform_name)
 
     def header(self):
         # Franja superior institucional
@@ -37,7 +38,7 @@ class CoralisProposalPdf(FPDF):
         self.set_font("Helvetica", "B", 10)
         self.set_text_color(255, 255, 255)
         self.set_xy(12, 3)
-        self.cell(100, 10, clean_latin1("CORALIS-PS · SERVICIOS PROFESIONALES DE INGENIERÍA"), new_x="RIGHT")
+        self.cell(100, 10, clean_latin1(f"{self.platform_name} · SERVICIOS PROFESIONALES DE INGENIERÍA"), new_x="RIGHT")
         
         self.set_font("Helvetica", "B", 8.5)
         self.set_xy(115, 3)
@@ -77,7 +78,8 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     email = clean_latin1(cust.get("email") or "—")
     phone = clean_latin1(cust.get("phone") or "—")
 
-    pdf = CoralisProposalPdf(doc_type=doc_type, doc_num=doc_num, consultant_footer=consultant_footer)
+    platform_name = clean_latin1(cfg.get("platform_name") or offer.get("platform_name") or "HIDRION")
+    pdf = CoralisProposalPdf(doc_type=doc_type, doc_num=doc_num, consultant_footer=consultant_footer, platform_name=platform_name)
     pdf.alias_nb_pages()
     pdf.add_page()
     pdf.set_auto_page_break(auto=True, margin=18)
