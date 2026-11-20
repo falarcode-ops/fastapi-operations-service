@@ -165,7 +165,18 @@ def build_contract_clauses(
             "pretensiones activará de pleno derecho la Cláusula Penal de la Cláusula Décima Cuarta.",
         ),
         (
-            "CLÁUSULA VIGÉSIMA SEGUNDA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
+            "CLÁUSULA VIGÉSIMA SEGUNDA — REAJUSTE ANUAL (IPC), PRÓRROGA AUTOMÁTICA Y TERMINACIÓN DEL CONTRATO",
+            "El canon mensual permanecerá fijo durante los primeros doce (12) meses de ejecución; a partir del mes trece (13) y en cada anualidad subsiguiente, se reajustará "
+            "automáticamente en un porcentaje equivalente a la variación del Índice de Precios al Consumidor (IPC) del año inmediatamente anterior certificado por el DANE. "
+            "Vencido el plazo inicial de treinta y seis (36) meses, el contrato se prorrogará automáticamente por periodos sucesivos de doce (12) meses bajo las mismas condiciones, "
+            "salvo que cualquiera de las partes notifique por escrito su intención de no renovarlo con al menos sesenta (60) días calendario de antelación a la fecha de vencimiento. "
+            "Serán causales de terminación: (a) vencimiento del plazo con preaviso oportuno; (b) mutuo acuerdo escrito; o (c) incumplimiento grave o mora en el pago superior a "
+            "treinta (30) días calendario, caso en el cual EL CONTRATISTA podrá dar por terminado el contrato y hacer exigibles los saldos adeudados y la Cláusula Penal. "
+            "A la terminación y previo paz y salvo financiero integral, EL CONTRATANTE dispondrá de quince (15) días hábiles para recibir el volcado de sus datos (SQL/CSV); "
+            "vencidos treinta (30) días calendario desde la terminación, EL CONTRATISTA queda facultado para desactivar la instancia y eliminar definitivamente los datos del servidor sin responsabilidad posterior.",
+        ),
+        (
+            "CLÁUSULA VIGÉSIMA TERCERA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
             f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
             f"Notificaciones Contratista: {consultant_city} · {consultant_email} · {consultant_phone}. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
         ),
