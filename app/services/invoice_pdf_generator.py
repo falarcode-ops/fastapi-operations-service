@@ -177,6 +177,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     
     bre_b_key = clean_latin1(config.get("bre_b_key") or "3108182085").strip()
     bre_b_type = clean_latin1(config.get("bre_b_key_type") or "Celular").strip()
+    nequi_num = clean_latin1(config.get("nequi_number") or "3124812295").strip()
 
     has_real_bank = bool(
         b_num
@@ -198,11 +199,13 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
         pdf.cell(178, 5.2, clean_latin1(f" OPCIÓN 1 (Bancaria): {bank_name or 'Bancolombia'} · Cuenta de {b_type} N° {b_num}"), border="LR", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(178, 5.2, clean_latin1(f" Titular del Recaudo: {b_holder} · Identificación: {b_doc}"), border="LR", new_x="LMARGIN", new_y="NEXT")
     
-    # DESTACADO BRE-B
+    # DESTACADO BRE-B & NEQUI
     pdf.set_font("Helvetica", "B", 8.2)
     pdf.set_text_color(4, 120, 87)
-    lbl_bre = "OPCIÓN 2 (Pagos Inmediatos Bre-B)" if has_real_bank else "CANAL PRINCIPAL (Pagos Inmediatos Bre-B)"
-    pdf.cell(178, 5.5, clean_latin1(f" {lbl_bre}: Llave {bre_b_type}: {bre_b_key}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
+    lbl_bre = "OPCIÓN 2 (Pagos Inmediatos Bre-B)" if has_real_bank else "CANAL 1 (Pagos Inmediatos Bre-B)"
+    pdf.cell(178, 5.3, clean_latin1(f" {lbl_bre}: Llave {bre_b_type}: {bre_b_key}"), border="LR", new_x="LMARGIN", new_y="NEXT")
+    lbl_nequi = "OPCIÓN 3 (Billetera Digital NEQUI)" if has_real_bank else "CANAL 2 (Billetera Digital NEQUI)"
+    pdf.cell(178, 5.3, clean_latin1(f" {lbl_nequi}: {nequi_num}"), border="LRB", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
     # DECLARACIÓN DE LEY & DOCUMENTO SOPORTE ELECTRÓNICO (DSE)

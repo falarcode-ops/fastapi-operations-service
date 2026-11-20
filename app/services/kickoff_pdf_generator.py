@@ -52,6 +52,7 @@ def generate_kickoff_pdf(
     c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
     platform_name = clean_latin1(cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
     bre_b_key = clean_latin1(cfg.get("bre_b_key") or "3108182085")
+    nequi_num = clean_latin1(cfg.get("nequi_number") or "3124812295")
 
     doc_display = f"C.C. {c_doc}" if not c_doc.upper().startswith("C.C.") else c_doc
     consultant_footer = f"Ing. {c_name} · {doc_display} · Plataforma {platform_name}"
@@ -105,7 +106,7 @@ def generate_kickoff_pdf(
             f"Las partes suscriben la presente Acta de Inicio para formalizar el arranque del despliegue de la plataforma SaaS {platform_name} "
             f"bajo los términos del Contrato {contract_num}. Se deja constancia expresa de que el inicio efectivo de las actividades de ingeniería "
             f"y parametrización (Setup) queda perfeccionado una vez verificados: (a) la suscripción del Contrato {contract_num}; (b) el recaudo efectivo "
-            f"del anticipo del 50% ($1.400.000 COP, Cuenta de Cobro CC-2026-001, Llave Bre-B {bre_b_key}); y (c) la entrega de los insumos iniciales "
+            f"del anticipo del 50% ($1.400.000 COP, Cuenta de Cobro CC-2026-001, Llave Bre-B {bre_b_key} o NEQUI {nequi_num}); y (c) la entrega de los insumos iniciales "
             f"por parte de EL CONTRATANTE listados en el numeral 3."
         ),
     )

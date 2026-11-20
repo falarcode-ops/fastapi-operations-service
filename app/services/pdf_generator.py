@@ -246,6 +246,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     bre_key = clean_latin1(cfg.get("bre_b_key") or "3108182085").strip()
     bre_type = clean_latin1(cfg.get("bre_b_key_type") or "Celular").strip()
+    nequi_num = clean_latin1(cfg.get("nequi_number") or "3124812295").strip()
     c_mail = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")
 
     has_real_bank = bool(
@@ -261,8 +262,8 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         r_row2 = f" - Titular: {b_holder} · {b_doc_val}"
         r_row3 = f" - Llave Bre-B: {bre_key} ({bre_type})" if bre_key else " - Llave Bre-B: Habilitada en Bancolombia"
     else:
-        r_row1 = " - Canal Principal: Pagos Inmediatos Bre-B (Interoperable)"
-        r_row2 = f" - Llave Bre-B Habilitada: {bre_key} ({bre_type})"
+        r_row1 = f" - Pagos Inmediatos Bre-B ({bre_type}): {bre_key}"
+        r_row2 = f" - Billetera Digital NEQUI: {nequi_num}"
         r_row3 = f" - Titular: {b_holder} · {b_doc_val}"
     r_row4 = f" - Envio de soportes: {c_mail}"
 
