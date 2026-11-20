@@ -36,20 +36,20 @@ def build_contract_clauses(
             "o configuración de sistemas operativos, antivirus, suites ofimáticas o software de terceros ajeno a la plataforma suministrada.",
         ),
         (
-            "CLÁUSULA CUARTA — DOMINIO WEB, HOSTING Y EXCLUSIÓN DE COSTOS DE TERCEROS",
-            f"La remuneración pactada cubre únicamente los honorarios profesionales, el acceso SaaS y el soporte técnico de la plataforma {platform_name}. "
-            f"La adquisición, registro, renovación, titularidad y pago del dominio web institucional y del alojamiento en la nube (hosting / servidor VPS) serán asumidos "
-            f"íntegramente y de forma directa por EL CONTRATANTE, quedando expresamente excluidos del valor del Setup y del canon mensual. Igualmente quedan excluidos "
+            "CLÁUSULA CUARTA — DOMINIO WEB, HOSTING DEL PORTAL WEB Y EXCLUSIÓN DE COSTOS DE TERCEROS",
+            f"La remuneración pactada cubre únicamente los honorarios profesionales y la operación técnica en la nube de la plataforma SaaS {platform_name}. "
+            f"La adquisición, registro, renovación, titularidad y pago del dominio web institucional y del servicio de hosting destinado a alojar la página web institucional "
+            f"serán asumidos íntegramente y de forma directa por EL CONTRATANTE, quedando expresamente excluidos del valor del Setup y del canon mensual. Igualmente quedan excluidos "
             f"de la remuneración y no obligan al CONTRATISTA: almacenamiento adicional en nube, software biométrico o de control de personal, software especializado "
             f"de ingeniería/diseño (CAD/GIS) ni suscripciones a software externo (planes de software contable Alegra, pasarelas de pago ni cargos por consumo excedente de APIs de terceros).",
         ),
         (
-            "CLÁUSULA QUINTA — ADMINISTRACIÓN DE INFRAESTRUCTURA, CAPACIDAD Y ESCALAMIENTO",
-            f"EL CONTRATISTA ejecutará el despliegue inicial, configuración y administración técnica de {platform_name} sobre el hosting o servidor VPS contratado y costeado "
-            f"directamente por EL CONTRATANTE, dimensionado para una operación base de hasta 15 GB SSD, 300 suscriptores, 5 usuarios concurrentes web y 3 móviles. "
-            f"El servicio no incluye arquitecturas de alta disponibilidad (HA), almacenamiento redundante multi-zona, replicación en caliente ni centros de datos alternos "
-            f"de recuperación ante desastres (DRP). Si la demanda operativa o padrón del CONTRATANTE superare dichos parámetros, el escalamiento de recursos (servidor VPS, "
-            f"almacenamiento SSD o consumo extraordinario de APIs/LLMs) será asumido directamente por EL CONTRATANTE ante su proveedor. Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí.",
+            "CLÁUSULA QUINTA — INFRAESTRUCTURA DE LA PLATAFORMA, ALMACENAMIENTO Y ESCALAMIENTO POR SOBRECUPOS",
+            f"La plataforma SaaS {platform_name} operará en la infraestructura de servidor gestionada por EL CONTRATISTA bajo el canon mensual, comprendiendo alojamiento "
+            f"en servidor VPS hasta 15 GB SSD (hasta 300 suscriptores, 5 usuarios concurrentes web y 3 móviles). No incluye arquitecturas de alta disponibilidad (HA), "
+            f"almacenamiento redundante multi-zona, replicación en caliente ni centros de datos alternos de recuperación ante desastres (DRP). Si la demanda operativa o padrón "
+            f"del CONTRATANTE superare dichos parámetros de capacidad, el escalamiento de recursos (servidor VPS, almacenamiento SSD o consumo extraordinario de APIs/LLMs) "
+            f"se trasladará a precio de costo de proveedor sin que EL CONTRATISTA deba asumirlo a costo propio. Requerimientos adicionales de contingencia se cotizarán mediante Otro Sí.",
         ),
         (
             "CLÁUSULA SEXTA — PASARELAS DE PAGO Y COMERCIO ELECTRÓNICO",

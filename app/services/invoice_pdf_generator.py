@@ -142,7 +142,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     pdf.ln(4)
 
     # TABLA DE LIQUIDACIÓN Y CONCEPTO
-    concept_str = clean_latin1(invoice.get("concept") or f"Canon mensual por suscripción a plataforma SaaS {platform_name} y soporte técnico.")
+    concept_str = clean_latin1(invoice.get("concept") or f"Canon mensual por suscripción a plataforma SaaS {platform_name}, soporte técnico e infraestructura en servidor.")
     period_str = clean_latin1(invoice.get("period_label") or "Mes en Curso")
 
     pdf.set_fill_color(18, 38, 58)
