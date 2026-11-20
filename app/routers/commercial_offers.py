@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Response
 from app.database import get_db
 from app.services.pdf_generator import generate_offer_pdf
 from app.services.contract_pdf_generator import generate_contract_pdf
+from app.services.kickoff_pdf_generator import generate_kickoff_pdf
 
 router = APIRouter(tags=["Gestión de Ofertas & Propuestas CORALIS-PS"])
 
@@ -239,6 +240,25 @@ def download_contract_pdf(contract_id: int):
                 content=pdf_bytes,
                 media_type="application/pdf",
                 headers={"Content-Disposition": f"inline; filename=Contrato_CTR_{prop['proposal_number']}.pdf"}
+            )
+
+@router.get("/v1/sgsst/commercial/contracts/{contract_id}/kickoff-pdf")
+@router.get("/sgsst/commercial/contracts/{contract_id}/kickoff-pdf")
+def download_kickoff_pdf(contract_id: int):
+    with get_db() as db:
+        with db.cursor() as cur:
+            cur.execute("SELECT * FROM proposals WHERE id = %s;", (contract_id,))
+            prop = cur.fetchone()
+            if not prop:
+                raise HTTPException(status_code=404, detail="Contrato no encontrado.")
+            cust = _lookup_customer(cur, prop["customer_nit"])
+            cur.execute("SELECT key, value FROM system_config;")
+            cfg = {r["key"]: r["value"] for r in cur.fetchall()}
+            pdf_bytes = generate_kickoff_pdf(dict(prop), cust, cfg)
+            return Response(
+                content=pdf_bytes,
+                media_type="application/pdf",
+                headers={"Content-Disposition": f"inline; filename=Acta_Inicio_CTR_{prop['proposal_number']}.pdf"}
             )
 
 @router.put("/v1/sgsst/commercial/offers/{offer_id}/status")
