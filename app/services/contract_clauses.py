@@ -143,7 +143,18 @@ def build_contract_clauses(
             "inmediatamente anteriores al hecho generador.",
         ),
         (
-            "CLÁUSULA VIGÉSIMA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
+            "CLÁUSULA VIGÉSIMA — DEPENDENCIA DE API DE ALEGRA, CAMBIO DE SOFTWARE Y GESTIÓN ANTE TERCEROS",
+            f"La operación e interoperabilidad de los servicios financieros y contables automatizados de {platform_name} están estrictamente sujetas a la disponibilidad técnica, "
+            f"permisos de acceso, límites de consumo y políticas vigentes de la API del software contable ALEGRA. Si en el futuro ALEGRA modifica sus políticas, restringe permisos, "
+            f"impone cargos adicionales, limita o suspende el acceso a su API, dichas decisiones escapan por completo al control y responsabilidad del CONTRATISTA, sin que ello "
+            f"constituya incumplimiento contractual. Asimismo, si EL CONTRATANTE decide cambiar de software contable a futuro, la disponibilidad de las funciones integradas podrá verse "
+            f"limitada o interrumpida; cualquier integración futura con otra plataforma contable o sistema de terceros de cualquier naturaleza queda sujeta a factibilidad técnica y "
+            f"constituye una contratación independiente y separada del presente contrato, requiriendo una nueva cotización y acuerdo comercial. EL CONTRATISTA no realiza gestiones "
+            f"administrativas, comerciales, de soporte ni trámites de habilitación directa ante ALEGRA ni ante ningún tercero; corresponde exclusivamente al CONTRATANTE mantener activo "
+            f"su plan con acceso a API, suministrar credenciales vigentes y tramitar directamente cualquier requerimiento ante dichos proveedores.",
+        ),
+        (
+            "CLÁUSULA VIGÉSIMA PRIMERA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES",
             f"Para efectos legales las partes fijan domicilio en {city}. Notificaciones Contratante: {address} · {email} · {phone}. "
             f"Notificaciones Contratista: {consultant_city} · {consultant_email} · {consultant_phone}. En señal de aceptación, se firma en dos ejemplares de igual valor probatorio.",
         ),
