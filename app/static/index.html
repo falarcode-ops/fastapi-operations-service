@@ -180,6 +180,7 @@
                         <button id="cmr-tab-offers" class="btn-secondary btn-compact" onclick="switchCommercialTab('offers')" title="Ofertas Comerciales Formales (Alegra)" aria-label="Ofertas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
                         <button id="cmr-tab-contracts" class="btn-secondary btn-compact" onclick="switchCommercialTab('contracts')" title="Convenios y Contratos" aria-label="Contratos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><polyline points="10 2 10 10 13 7 16 10 16 2"/></svg></button>
                         <button id="cmr-tab-invoices" class="btn-secondary btn-compact" onclick="switchCommercialTab('invoices')" title="Cuentas de Cobro Emitidas" aria-label="Cuentas de Cobro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></button>
+                        <button id="cmr-tab-diagnostics" class="btn-secondary btn-compact" onclick="switchCommercialTab('diagnostics')" title="Diagnóstico Operativo (15 min)" aria-label="Diagnóstico Operativo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
                     </div>
                 </div>
 
@@ -386,6 +387,61 @@
                             </thead>
                             <tbody id="invoices-tbody">
                                 <tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">Cargando cuentas de cobro...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 8. OPERATIONAL DIAGNOSTIC SECTION (15-MIN CALL TOOL) -->
+                <div id="cmr-section-diagnostics" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.05rem; color: var(--text-primary);">Diagnóstico Operativo MiPymes (Sesión 15 min)</h3>
+                            <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Evalúa madurez operativa en vivo, recomienda el producto exacto y genera el Reporte PDF Ejecutivo en 1 clic.</p>
+                        </div>
+                        <button class="btn-secondary btn-compact" onclick="loadDiagnostics()">Actualizar</button>
+                    </div>
+                    <form id="diagnostic-form" onsubmit="submitOperationalDiagnostic(event)" style="background:rgba(15,23,42,0.55); border:1px solid var(--border-color); border-radius:10px; padding:14px; margin-bottom:16px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px;">
+                            <input id="diag-company" type="text" required placeholder="Nombre de la Empresa *" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                            <input id="diag-contact" type="text" placeholder="Nombre del Dueño / Contacto" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                            <select id="diag-sector" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                                <option value="Comercializadora / Ferretería">Comercializadora / Ferretería</option>
+                                <option value="Servicios Técnicos / Mantenimiento">Servicios Técnicos / Mantenimiento</option>
+                                <option value="Servicios Recurrentes / IPS / Acueducto">Servicios Recurrentes / IPS / Acueducto</option>
+                                <option value="Otra MiPyme B2B">Otra MiPyme B2B</option>
+                            </select>
+                            <input id="diag-employees" type="text" placeholder="Tamaño equipo (ej. 12 personas)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                            <input id="diag-hours" type="number" step="0.5" min="0" placeholder="Horas manuales perdidas/sem (ej. 15)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                            <input id="diag-tools" type="text" placeholder="Herramientas actuales (software contable, hojas, chats)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:10px; font-size:0.78rem;">
+                            <label>1. Procesos y Roles (1-5): <select id="diag-s-procesos"><option value="1">1 - Crítico</option><option value="2" selected>2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                            <label>2. Integración / Doble Digitación (1-5): <select id="diag-s-integracion"><option value="1" selected>1 - Crítico</option><option value="2">2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                            <label>3. Comercial y Chats (1-5): <select id="diag-s-comercial"><option value="1">1 - Crítico</option><option value="2" selected>2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                            <label>4. Operación y Campo (1-5): <select id="diag-s-operacion"><option value="1">1 - Crítico</option><option value="2" selected>2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                            <label>5. Inventario y Cartera (1-5): <select id="diag-s-inventario"><option value="1">1 - Crítico</option><option value="2" selected>2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                            <label>6. Visibilidad Gerencial (1-5): <select id="diag-s-gerencia"><option value="1">1 - Crítico</option><option value="2" selected>2 - Bajo</option><option value="3">3 - Medio</option><option value="4">4 - Alto</option><option value="5">5 - Óptimo</option></select></label>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input id="diag-notes" type="text" placeholder="Observaciones clave de la llamada..." style="flex:1; padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                            <button type="submit" class="btn-primary" style="padding:7px 16px; font-size:0.82rem;">Calcular, Guardar y Generar PDF</button>
+                        </div>
+                    </form>
+                    <div class="matrix-scroll-container">
+                        <table class="data-table matrix-table" style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:var(--bg-table-header); border-bottom:1px solid var(--border-color); text-align:left;">
+                                    <th style="padding:9px 12px;">Código</th>
+                                    <th style="padding:9px 12px;">Empresa / Contacto</th>
+                                    <th style="padding:9px 12px;">Madurez</th>
+                                    <th style="padding:9px 12px;">Cuello de Botella #1</th>
+                                    <th style="padding:9px 12px;">Producto Recomendado</th>
+                                    <th style="padding:9px 12px; text-align:center;">PDF</th>
+                                </tr>
+                            </thead>
+                            <tbody id="diagnostics-tbody">
+                                <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">Cargando diagnósticos...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3059,11 +3115,12 @@
     <script src="js/requests.js?v=1.7.9"></script>
     <script src="js/prospects.js?v=12.18.3"></script>
     <!-- Layer 4: Commercial Modules -->
-    <script src="js/commercial-config.js?v=1.7.35"></script>
+    <script src="js/commercial-config.js?v=1.7.37"></script>
     <script src="js/commercial-packages.js?v=12.36.0"></script>
     <script src="js/commercial-pricing.js?v=12.18.3"></script>
     <script src="js/commercial-offers.js?v=1.7.35"></script>
     <script src="js/commercial-invoices.js?v=1.7.35"></script>
+    <script src="js/commercial-diagnostics.js?v=1.7.37"></script>
     <script src="js/commercial-pre-quotes.js?v=1.7.9"></script>
     <script src="js/commercial-products.js?v=12.36.0"></script>
     <script src="js/commercial-generator.js?v=1.7.9"></script>

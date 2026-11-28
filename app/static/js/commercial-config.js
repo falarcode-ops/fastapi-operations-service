@@ -5,7 +5,7 @@ function switchCommercialTab(tab) {
     if (tab === 'zones' || tab === 'visit_pricing') tab = 'visit-pricing';
     if (tab === 'rates') tab = 'pricing';
 
-    const tabs = ['packages','pricing','visit-pricing','pre-quotes','offers','contracts','invoices','conditions'];
+    const tabs = ['packages','pricing','visit-pricing','pre-quotes','offers','contracts','invoices','diagnostics','conditions'];
     tabs.forEach(t => {
         const section = document.getElementById(`cmr-section-${t}`);
         const btn = document.getElementById(`cmr-tab-${t}`);
@@ -22,6 +22,7 @@ function switchCommercialTab(tab) {
     if (tab === 'offers')   loadOffers('');
     if (tab === 'contracts') loadContracts('');
     if (tab === 'invoices' && typeof loadInvoices === 'function') loadInvoices();
+    if (tab === 'diagnostics' && typeof loadDiagnostics === 'function') loadDiagnostics();
     if (tab === 'conditions') {
         if (typeof loadAllConditions === 'function') loadAllConditions();
     }
