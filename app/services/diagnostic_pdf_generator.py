@@ -1,17 +1,37 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List, Tuple
 from fpdf import FPDF
 from app.services.pdf_generator import clean_latin1
 from app.services.pdf_layout_helpers import draw_info_table
 from app.services.signature_stamp import stamp_consultant_signature
 
-DIMENSION_LABELS = [
-    ("procesos", "1. Estandarización de Procesos y Roles"),
-    ("integracion", "2. Integración entre Herramientas (Cero Doble Digitación)"),
-    ("comercial", "3. Trazabilidad Comercial, Cotizaciones y Chats"),
-    ("operacion", "4. Control Operativo, Órdenes y Trabajo en Campo"),
-    ("inventario", "5. Control de Inventario, Compras y Cartera"),
-    ("gerencia", "6. Visibilidad Gerencial e Indicadores en Tiempo Real"),
+FACT_QUESTIONS: List[Tuple[str, str, str]] = [
+    ("q_doble_dig", "Integración", "Cero doble digitación entre chats, hojas y software contable"),
+    ("q_cotizaciones", "Comercial", "Registro y seguimiento automático de cotizaciones/leads"),
+    ("q_cartera", "Financiero", "Control de cartera vencida al día sin reportes manuales"),
+    ("q_campo", "Operación/Campo", "Trazabilidad digital (foto/evidencia) de entregas o trabajos"),
+    ("q_inventario", "Abastecimiento", "Alertas oportunas de inventario, compras o repuestos"),
+    ("q_gerencia", "Dirección", "Visibilidad gerencial diaria en celular sin esperar cierre de mes"),
+    ("q_procesos", "Procesos", "Operación estandarizada sin dependencia de una sola persona"),
+    ("q_pagos", "Recaudo", "Conciliación ágil de pagos sin revisar pantallazos uno a uno"),
 ]
+
+ROADMAP_BY_PRODUCT = {
+    "Producto 1": [
+        ("Días 1–10 (Quick-Win)", "Mapeo del cuello de botella principal y despliegue del Conector Rápido integrando tus herramientas actuales."),
+        ("Días 11–30 (Estabilización)", "Validación en vivo con el equipo, capacitación grabada y medición real de horas semanales liberadas."),
+        ("Días 31–90 (Escalado)", "Evaluación de Cabina Gerencial o segundo conector para consolidar control comercial y financiero."),
+    ],
+    "Producto 2": [
+        ("Días 1–15 (Datos)", "Normalización de fuentes (software contable + hojas de cálculo) y definición de KPIs gerenciales."),
+        ("Días 16–30 (Cabina)", "Despliegue de la Cabina Gerencial interactiva en web/celular con actualización automatizada."),
+        ("Días 31–90 (Gobierno)", "Seguimiento quincenal de indicadores y automatización de alertas críticas de cartera o stock."),
+    ],
+    "Producto 3": [
+        ("Días 1–20 (Base SaaS)", "Alistamiento en servidor gestionado, carga de datos depurados e integración API con software contable."),
+        ("Días 21–45 (Módulos + UAT)", "Despliegue de módulos operativos a medida (web/móvil offline) y validación en pruebas UAT."),
+        ("Días 46–90 (Go-Live)", "Operación productiva con soporte continuo (<24h), trazabilidad 360° y tablero directivo en vivo."),
+    ],
+}
 
 
 class DiagnosticReportPdf(FPDF):
@@ -26,20 +46,27 @@ class DiagnosticReportPdf(FPDF):
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(255, 255, 255)
         self.set_xy(14, 2)
-        self.cell(125, 10, clean_latin1("REPORTE EJECUTIVO DE DIAGNÓSTICO OPERATIVO (15 MIN)"))
+        self.cell(125, 10, clean_latin1("REPORTE EJECUTIVO DE DIAGNÓSTICO OPERATIVO Y ROI"))
         self.set_font("Helvetica", "B", 8)
         self.set_xy(140, 2)
         self.cell(56, 10, self.diag_code, align="R", new_x="LMARGIN", new_y="NEXT")
-        self.ln(5)
+        self.ln(4.5)
 
     def footer(self):
         self.set_y(-12)
         self.set_draw_color(210, 215, 220)
         self.line(14, self.get_y(), 196, self.get_y())
-        self.set_font("Helvetica", "I", 7.5)
+        self.set_font("Helvetica", "I", 7.4)
         self.set_text_color(120, 125, 135)
         self.cell(130, 7, self.consultant_footer, align="L")
         self.cell(52, 7, f"Página {self.page_no()}/{{nb}}", align="R")
+
+
+def _pick_roadmap(product_name: str) -> List[Tuple[str, str]]:
+    for key in ("Producto 3", "Producto 2", "Producto 1"):
+        if key in (product_name or ""):
+            return ROADMAP_BY_PRODUCT[key]
+    return ROADMAP_BY_PRODUCT["Producto 1"]
 
 
 def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> bytes:
@@ -52,114 +79,118 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
 
     pdf = DiagnosticReportPdf(diag_code=diag_code, consultant_footer=footer_txt)
     pdf.alias_nb_pages()
-    pdf.set_auto_page_break(auto=True, margin=16)
-    pdf.set_margins(16, 18, 16)
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.set_margins(16, 17, 16)
     pdf.add_page()
 
-    # TÍTULO
-    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_font("Helvetica", "B", 11.5)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 6, clean_latin1("INFORME DE MADUREZ OPERATIVA Y RUTA DE AUTOMATIZACIÓN"), align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2.5)
+    pdf.cell(178, 5.5, clean_latin1("DIAGNÓSTICO DE MADUREZ OPERATIVA, COSTO DEL CAOS Y HOJA DE RUTA"), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
 
-    # IDENTIFICACIÓN
     created = str(diag.get("created_at") or "")[:10]
     info_rows = [
-        (f"EMPRESA: {diag.get('company_name') or '—'}", f"FECHA: {created}", 124.0),
+        (f"EMPRESA: {diag.get('company_name') or '—'}", f"FECHA: {created}", 126.0),
         (f"CONTACTO: {diag.get('contact_name') or '—'}", f"SECTOR: {diag.get('sector') or 'MiPyme'}", 104.0),
-        (f"EQUIPO: {diag.get('employees_range') or '5-35 colaboradores'}", f"HORAS MANUALES/SEM: {diag.get('manual_hours_week') or 0} h", 104.0),
-        (f"HERRAMIENTAS ACTUALES: {diag.get('current_tools') or 'Hojas de cálculo / Mensajería / Software contable'}",),
+        (f"EQUIPO: {diag.get('employees_range') or '—'}", f"HERRAMIENTAS: {diag.get('current_tools') or 'Hojas / Chats / Contable'}", 72.0),
     ]
-    draw_info_table(pdf, "1. PERFIL OPERATIVO EVALUADO", info_rows, total_w=178.0, font_size=7.6, line_h=3.8)
-    pdf.ln(4)
+    draw_info_table(pdf, "1. PERFIL OPERATIVO EVALUADO", info_rows, total_w=178.0, font_size=7.4, line_h=3.6)
+    pdf.ln(3)
 
-    # TARJETAS DE RESULTADO CLAVE
+    # 3 TARJETAS FINANCIERAS Y DE MADUREZ
+    scores = diag.get("scores_json") or {}
     maturity = int(diag.get("maturity_score") or 0)
     hrs_week = float(diag.get("manual_hours_week") or 0)
-    hrs_saved_mo = int(round(hrs_week * 4 * 0.65))
-    level_lbl = "CRÍTICO (Alto Potencial de Ahorro)" if maturity < 45 else ("EN TRANSICIÓN" if maturity < 75 else "ESTRUCTURADO")
+    hourly_cost = float(scores.get("_hourly_cost_cop") or 18000)
+    monthly_leak = float(scores.get("_monthly_leak_cop") or 0)
+    chaos_cost_mo = (hrs_week * 4.0 * hourly_cost) + monthly_leak
+    savings_mo = chaos_cost_mo * 0.65
+    hrs_saved_mo = int(round(hrs_week * 4.0 * 0.65))
 
-    y_kpi = pdf.get_y()
-    pdf.set_fill_color(240, 246, 252)
-    pdf.set_draw_color(195, 210, 225)
-    pdf.rect(16, y_kpi, 86, 18, "DF")
-    pdf.rect(108, y_kpi, 86, 18, "DF")
+    y_k = pdf.get_y()
+    cards = [
+        ("MADUREZ OPERATIVA", f"{maturity}%", "Nivel actual verificado", (18, 38, 58)),
+        ("COSTO OCULTO DEL CAOS", f"${chaos_cost_mo:,.0f} /mes", f"{hrs_week:.0f} h/sem + fugas operativas", (190, 45, 45)),
+        ("AHORRO POTENCIAL EST.", f"${savings_mo:,.0f} /mes", f"~{hrs_saved_mo} h/mes (~${savings_mo*12:,.0f}/año)", (5, 145, 95)),
+    ]
+    for idx, (lbl, big, sub, col) in enumerate(cards):
+        cx = 16 + idx * 60
+        pdf.set_fill_color(245, 248, 252)
+        pdf.set_draw_color(195, 210, 225)
+        pdf.rect(cx, y_k, 58, 17, "DF")
+        pdf.set_xy(cx + 2, y_k + 1.8)
+        pdf.set_font("Helvetica", "B", 6.8)
+        pdf.set_text_color(80, 90, 105)
+        pdf.cell(54, 3.5, clean_latin1(lbl))
+        pdf.set_xy(cx + 2, y_k + 6.0)
+        pdf.set_font("Helvetica", "B", 10.8)
+        pdf.set_text_color(*col)
+        pdf.cell(54, 5.2, clean_latin1(big))
+        pdf.set_xy(cx + 2, y_k + 11.8)
+        pdf.set_font("Helvetica", "", 6.4)
+        pdf.set_text_color(95, 105, 120)
+        pdf.cell(54, 3.5, clean_latin1(sub))
+    pdf.set_y(y_k + 20)
 
-    pdf.set_xy(18, y_kpi + 2)
-    pdf.set_font("Helvetica", "B", 7.5)
-    pdf.set_text_color(70, 80, 95)
-    pdf.cell(82, 4, clean_latin1("ÍNDICE DE MADUREZ OPERATIVA"))
-    pdf.set_xy(18, y_kpi + 6.5)
-    pdf.set_font("Helvetica", "B", 13)
-    pdf.set_text_color(18, 38, 58)
-    pdf.cell(82, 6, clean_latin1(f"{maturity}%  —  {level_lbl[:22]}"))
-
-    pdf.set_xy(110, y_kpi + 2)
-    pdf.set_font("Helvetica", "B", 7.5)
-    pdf.set_text_color(70, 80, 95)
-    pdf.cell(82, 4, clean_latin1("TIEMPO OPERATIVO RECUPERABLE ESTIMADO"))
-    pdf.set_xy(110, y_kpi + 6.5)
-    pdf.set_font("Helvetica", "B", 13)
-    pdf.set_text_color(5, 150, 105)
-    pdf.cell(82, 6, clean_latin1(f"~{hrs_saved_mo} horas / mes liberadas"))
-    pdf.set_y(y_kpi + 22)
-
-    # MATRIZ VISUAL DE 6 DIMENSIONES
-    pdf.set_font("Helvetica", "B", 8.5)
-    pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 5.5, clean_latin1("2. EVALUACIÓN POR DIMENSIÓN OPERATIVA (ESCALA 1 A 5)"), new_x="LMARGIN", new_y="NEXT")
-
-    scores = diag.get("scores_json") or {}
-    for key, label in DIMENSION_LABELS:
-        val = max(1, min(5, int(scores.get(key) or 1)))
-        y_b = pdf.get_y()
-        pdf.set_font("Helvetica", "", 7.6)
-        pdf.set_text_color(40, 45, 55)
-        pdf.cell(104, 5.8, clean_latin1(label))
-        # Barra fondo
-        bar_x = 122
-        bar_w = 56
-        pdf.set_fill_color(230, 236, 242)
-        pdf.rect(bar_x, y_b + 1.4, bar_w, 3.0, "F")
-        # Barra progreso
-        if val <= 2:
-            pdf.set_fill_color(220, 68, 68)
-        elif val == 3:
-            pdf.set_fill_color(234, 158, 25)
-        else:
-            pdf.set_fill_color(16, 185, 129)
-        pdf.rect(bar_x, y_b + 1.4, bar_w * (val / 5.0), 3.0, "F")
-        pdf.set_xy(180, y_b)
-        pdf.set_font("Helvetica", "B", 7.6)
-        pdf.cell(14, 5.8, f"{val} / 5", align="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(3.5)
-
-    # CUELLO DE BOTELLA Y RECOMENDACIÓN
-    pdf.set_fill_color(235, 245, 240)
-    pdf.set_draw_color(16, 185, 129)
-    pdf.set_font("Helvetica", "B", 8.4)
-    pdf.set_text_color(5, 130, 90)
-    pdf.cell(178, 6, clean_latin1("  3. CUELLO DE BOTELLA PRIORITARIO Y SOLUCIÓN RECOMENDADA"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 7.8)
-    pdf.set_text_color(30, 40, 45)
-    rec_text = (
-        f"Cuello de Botella #1 Detectado: {diag.get('primary_bottleneck') or 'Procesos manuales desconectados'}.\n"
-        f"Solución Recomendada (Primer Paso): {diag.get('recommended_product') or 'Producto 1 — Conector Rápido'}.\n"
-        f"Observaciones del Consultor: {diag.get('notes') or 'Se recomienda conectar las herramientas actuales sin reemplazar el software contable vigente.'}"
-    )
-    pdf.multi_cell(178, 4.2, clean_latin1(rec_text), border="LRB")
-    pdf.ln(4)
-
-    # FIRMA
-    y_sig = pdf.get_y()
-    stamp_consultant_signature(pdf, cfg, x_center=105.0, y_line=y_sig + 14.0)
-    pdf.line(64, y_sig + 14, 146, y_sig + 14)
-    pdf.set_xy(64, y_sig + 15.5)
+    # AUDITORÍA FACTUAL (8 HECHOS)
     pdf.set_font("Helvetica", "B", 8.2)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(82, 4.2, clean_latin1(c_name.upper()), align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_xy(64, y_sig + 19.7)
-    pdf.set_font("Helvetica", "", 7.5)
-    pdf.cell(82, 4, clean_latin1(f"{doc_display} · Ingeniero Consultor Líder"), align="C")
+    pdf.cell(178, 5, clean_latin1("2. AUDITORÍA DE HECHOS OPERATIVOS (SÍ / PARCIAL / NO)"), new_x="LMARGIN", new_y="NEXT")
+
+    val_map = {2: ("CUMPLE (SÍ)", (16, 150, 95)), 1: ("PARCIAL", (215, 135, 15)), 0: ("BRECHA (NO)", (205, 50, 50))}
+    for idx, (qkey, area, desc) in enumerate(FACT_QUESTIONS):
+        raw_v = int(scores.get(qkey) if qkey in scores else 0)
+        st_txt, st_col = val_map.get(raw_v, val_map[0])
+        pdf.set_fill_color(248, 250, 253) if idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
+        pdf.set_draw_color(215, 222, 230)
+        pdf.set_font("Helvetica", "B", 7.0)
+        pdf.set_text_color(18, 38, 58)
+        pdf.cell(28, 4.8, clean_latin1(f" {area}"), border=1, fill=True)
+        pdf.set_font("Helvetica", "", 7.0)
+        pdf.set_text_color(40, 45, 55)
+        pdf.cell(120, 4.8, clean_latin1(f" {desc}"), border=1, fill=True)
+        pdf.set_font("Helvetica", "B", 6.8)
+        pdf.set_text_color(*st_col)
+        pdf.cell(30, 4.8, clean_latin1(st_txt), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
+    # RECOMENDACIÓN + HOJA DE RUTA 30/60/90
+    rec_prod = diag.get("recommended_product") or "Producto 1 — Conector Rápido"
+    pdf.set_fill_color(235, 245, 240)
+    pdf.set_draw_color(16, 185, 129)
+    pdf.set_font("Helvetica", "B", 8.0)
+    pdf.set_text_color(5, 130, 90)
+    pdf.cell(178, 5.5, clean_latin1("  3. SOLUCIÓN RECOMENDADA Y HOJA DE RUTA 30 / 60 / 90 DÍAS"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 7.3)
+    pdf.set_text_color(30, 40, 45)
+    summary = (
+        f"Brecha Prioritaria: {diag.get('primary_bottleneck') or 'Procesos desconectados'}  |  "
+        f"Solución Sugerida: {rec_prod}\n"
+        f"Observaciones: {diag.get('notes') or 'Integrar y potenciar las herramientas actuales sin reemplazar el software contable vigente.'}"
+    )
+    pdf.multi_cell(178, 3.8, clean_latin1(summary), border="LRB")
+    pdf.ln(1.8)
+
+    for step_lbl, step_desc in _pick_roadmap(rec_prod):
+        pdf.set_font("Helvetica", "B", 7.2)
+        pdf.set_text_color(18, 38, 58)
+        pdf.cell(38, 4.2, clean_latin1(f"• {step_lbl}:"))
+        pdf.set_font("Helvetica", "", 7.1)
+        pdf.set_text_color(40, 45, 55)
+        pdf.multi_cell(140, 3.8, clean_latin1(step_desc))
+
+    # FIRMA
+    pdf.ln(2)
+    y_sig = pdf.get_y()
+    stamp_consultant_signature(pdf, cfg, x_center=105.0, y_line=y_sig + 13.0)
+    pdf.line(64, y_sig + 13, 146, y_sig + 13)
+    pdf.set_xy(64, y_sig + 14.5)
+    pdf.set_font("Helvetica", "B", 8.0)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(82, 4.0, clean_latin1(c_name.upper()), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_xy(64, y_sig + 18.5)
+    pdf.set_font("Helvetica", "", 7.3)
+    pdf.cell(82, 3.8, clean_latin1(f"{doc_display} · Ingeniero Consultor Líder"), align="C")
 
     return bytes(pdf.output())

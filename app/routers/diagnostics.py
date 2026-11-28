@@ -2,7 +2,7 @@ import json
 from typing import Dict, Any
 from fastapi import APIRouter, HTTPException, Response
 from app.database import get_db
-from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf, DIMENSION_LABELS
+from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf, FACT_QUESTIONS
 
 router = APIRouter(tags=["Diagnóstico Operativo MiPymes (15 min)"])
 
@@ -30,17 +30,18 @@ def _ensure_table(cur) -> None:
 
 
 def _evaluate_diagnostic(scores: Dict[str, Any]) -> tuple[int, str, str]:
-    clean_scores = {k: max(1, min(5, int(scores.get(k) or 1))) for k, _ in DIMENSION_LABELS}
-    avg = sum(clean_scores.values()) / len(clean_scores)
-    maturity_pct = int(round((avg / 5.0) * 100))
+    answers = {qkey: max(0, min(2, int(scores.get(qkey) if qkey in scores else 0))) for qkey, _, _ in FACT_QUESTIONS}
+    total_pts = sum(answers.values())
+    max_pts = len(FACT_QUESTIONS) * 2
+    maturity_pct = int(round((total_pts / max_pts) * 100))
 
-    label_map = dict(DIMENSION_LABELS)
-    worst_key = min(clean_scores, key=lambda k: clean_scores[k])
-    bottleneck = label_map[worst_key]
+    meta_map = {qkey: f"{area}: {desc}" for qkey, area, desc in FACT_QUESTIONS}
+    worst_key = min(answers, key=lambda k: answers[k])
+    bottleneck = meta_map[worst_key]
 
-    if worst_key in ("operacion", "inventario") or maturity_pct < 42:
+    if answers["q_campo"] == 0 or answers["q_inventario"] == 0 or maturity_pct < 40:
         product = "Producto 3 — Extensión Operativa a Medida (SaaS Gestionado: Setup + Mensualidad)"
-    elif worst_key == "gerencia":
+    elif answers["q_gerencia"] == 0 and answers["q_doble_dig"] >= 1:
         product = "Producto 2 — Cabina Gerencial en Tiempo Real (Pago Único)"
     else:
         product = "Producto 1 — Conector Rápido de Automatización (Quick-Win Pago Único)"
@@ -67,7 +68,9 @@ def create_diagnostic(payload: Dict[str, Any]):
     if not company:
         raise HTTPException(status_code=400, detail="Debe ingresar el nombre de la empresa.")
 
-    scores = payload.get("scores") or {}
+    scores = dict(payload.get("scores") or {})
+    scores["_hourly_cost_cop"] = float(payload.get("hourly_cost_cop") or 18000)
+    scores["_monthly_leak_cop"] = float(payload.get("monthly_leak_cop") or 0)
     maturity_pct, bottleneck, product = _evaluate_diagnostic(scores)
 
     with get_db() as db:

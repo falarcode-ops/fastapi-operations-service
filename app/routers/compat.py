@@ -365,8 +365,49 @@ def list_editorial_topics(status: Optional[str] = None, limit: int = 12, offset:
 
 @router.get("/v1/social-publisher/posts")
 @router.get("/social-publisher/posts")
-def list_social_posts(limit: int = 20, offset: int = 0):
-    return {"total": 0, "posts": []}
+def list_social_posts(limit: int = 50, offset: int = 0, status: Optional[str] = None, channel: Optional[str] = None, search: Optional[str] = None):
+    with get_db() as db:
+        with db.cursor() as cur:
+            conds, params = ["1=1"], []
+            if status and status.upper() not in ("ALL", "TODOS"):
+                conds.append("UPPER(status) = %s")
+                params.append(status.upper())
+            if search:
+                conds.append("(title ILIKE %s OR base_content ILIKE %s)")
+                params.extend([f"%{search}%", f"%{search}%"])
+            if channel and channel.upper() not in ("ALL", "TODOS"):
+                conds.append("target_platforms::text ILIKE %s")
+                params.append(f"%{channel.lower()}%")
+            where_sql = " AND ".join(conds)
+            cur.execute(f"SELECT COUNT(*) AS total FROM social_posts WHERE {where_sql};", tuple(params))
+            total = cur.fetchone()["total"]
+            cur.execute(
+                f"SELECT * FROM social_posts WHERE {where_sql} ORDER BY id DESC LIMIT %s OFFSET %s;",
+                tuple(params + [limit, offset]),
+            )
+            rows = []
+            for r in cur.fetchall():
+                item = dict(r)
+                for dt_k in ("created_at", "updated_at", "scheduled_at", "published_at"):
+                    if item.get(dt_k) is not None and hasattr(item[dt_k], "isoformat"):
+                        item[dt_k] = item[dt_k].isoformat()
+                rows.append(item)
+            return {"total": total, "posts": rows}
+
+@router.get("/v1/social-publisher/posts/{post_id}")
+@router.get("/social-publisher/posts/{post_id}")
+def get_social_post_detail(post_id: int):
+    with get_db() as db:
+        with db.cursor() as cur:
+            cur.execute("SELECT * FROM social_posts WHERE id = %s;", (post_id,))
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Publicación no encontrada.")
+            item = dict(row)
+            for dt_k in ("created_at", "updated_at", "scheduled_at", "published_at"):
+                if item.get(dt_k) is not None and hasattr(item[dt_k], "isoformat"):
+                    item[dt_k] = item[dt_k].isoformat()
+            return item
 
 @router.get("/v1/social-publisher/editorial/years")
 @router.get("/social-publisher/editorial/years")
