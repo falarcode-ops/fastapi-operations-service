@@ -3,6 +3,7 @@ from fpdf import FPDF
 from app.services.pdf_generator import clean_latin1
 from app.services.pdf_layout_helpers import draw_info_table
 from app.services.signature_stamp import stamp_consultant_signature
+from app.services.diagnostic_flow_pdf import render_process_flow_section, DEFAULT_PROCESS_NODES
 
 FACT_QUESTIONS: List[Tuple[str, str, str]] = [
     ("q_doble_dig", "Integración", "Cero doble digitación entre chats, hojas y software contable"),
@@ -180,8 +181,12 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
         pdf.set_text_color(40, 45, 55)
         pdf.multi_cell(140, 3.8, clean_latin1(step_desc))
 
+    # PÁGINA 2: MAPA VECTORIAL DE FLUJO DE PROCESOS Y SOLUCIONES MODULARES
+    process_nodes = scores.get("_process_nodes") or DEFAULT_PROCESS_NODES
+    render_process_flow_section(pdf, process_nodes)
+
     # FIRMA
-    pdf.ln(2)
+    pdf.ln(6)
     y_sig = pdf.get_y()
     stamp_consultant_signature(pdf, cfg, x_center=105.0, y_line=y_sig + 13.0)
     pdf.line(64, y_sig + 13, 146, y_sig + 13)

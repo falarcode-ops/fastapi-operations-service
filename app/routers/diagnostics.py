@@ -3,6 +3,7 @@ from typing import Dict, Any
 from fastapi import APIRouter, HTTPException, Response
 from app.database import get_db
 from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf, FACT_QUESTIONS
+from app.services.diagnostic_flow_pdf import DEFAULT_PROCESS_NODES
 
 router = APIRouter(tags=["Diagnóstico Operativo MiPymes (15 min)"])
 
@@ -71,6 +72,7 @@ def create_diagnostic(payload: Dict[str, Any]):
     scores = dict(payload.get("scores") or {})
     scores["_hourly_cost_cop"] = float(payload.get("hourly_cost_cop") or 18000)
     scores["_monthly_leak_cop"] = float(payload.get("monthly_leak_cop") or 0)
+    scores["_process_nodes"] = payload.get("process_nodes") or DEFAULT_PROCESS_NODES
     maturity_pct, bottleneck, product = _evaluate_diagnostic(scores)
 
     with get_db() as db:

@@ -427,6 +427,14 @@
                             <label>7. ¿Opera sin frenarse si falta 1 persona clave? <select id="diag-q-proc"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
                             <label>8. ¿Concilian pagos sin revisar pantallazos uno a uno? <select id="diag-q-pagos"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
                         </div>
+                        <div style="margin:10px 0 12px 0; padding:10px 12px; border-radius:8px; border:1px solid rgba(56,189,248,0.22); background:rgba(15,23,42,0.45);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <span style="font-size:0.8rem; font-weight:700; color:#38bdf8;">Mapa de Flujo de Procesos (Nodos → Solución Modular ARQUEM)</span>
+                                <button type="button" class="btn-secondary btn-compact" onclick="addDiagNode()" style="font-size:0.74rem; padding:3px 9px;">+ Agregar Nodo</button>
+                            </div>
+                            <div id="diag-nodes-list"></div>
+                            <div id="diag-flow-preview" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.25);"></div>
+                        </div>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <input id="diag-notes" type="text" placeholder="Observaciones ejecutivas de la llamada..." style="flex:1; padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
                             <button type="submit" class="btn-primary" style="padding:7px 16px; font-size:0.82rem;">Calcular ROI, Guardar y Generar PDF</button>
@@ -3153,7 +3161,7 @@
     <script src="js/commercial-pricing.js?v=12.18.3"></script>
     <script src="js/commercial-offers.js?v=1.7.35"></script>
     <script src="js/commercial-invoices.js?v=1.7.35"></script>
-    <script src="js/commercial-diagnostics.js?v=1.7.38"></script>
+    <script src="js/commercial-diagnostics.js?v=1.7.42"></script>
     <script src="js/commercial-pre-quotes.js?v=1.7.9"></script>
     <script src="js/commercial-products.js?v=12.36.0"></script>
     <script src="js/commercial-generator.js?v=1.7.9"></script>
