@@ -479,7 +479,41 @@ def list_admin_campaigns():
 
 @router.get("/config")
 def get_system_config():
-    return {"company_name": "CORALIS-PS - Servicios Profesionales", "crm_name": "CORALIS-PS", "currency": "COP", "version": "1.6.0"}
+    defaults = {
+        "company_name": "CORALIS-PS - Servicios Profesionales",
+        "crm_name": "CORALIS-PS",
+        "currency": "COP",
+        "version": "1.7.40",
+    }
+    with get_db() as db:
+        with db.cursor() as cur:
+            cur.execute("SELECT key, value FROM system_config;")
+            for r in cur.fetchall():
+                defaults[r["key"]] = r["value"]
+    return defaults
+
+@router.post("/config")
+def save_system_config(payload: Dict[str, Any]):
+    with get_db() as db:
+        with db.cursor() as cur:
+            saved = 0
+            for k, v in payload.items():
+                if v is None:
+                    continue
+                val_str = str(v).strip()
+                if not val_str:
+                    continue
+                cur.execute(
+                    """
+                    INSERT INTO system_config (key, value)
+                    VALUES (%s, %s)
+                    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+                    """,
+                    (k, val_str),
+                )
+                saved += 1
+            db.commit()
+    return {"status": "success", "saved": saved, "message": "Configuración guardada en base de datos."}
 
 # ── 8. CLIENTES EXTRA HELPERS ───────────────────────────────
 @router.put("/customers/{nit}/type")

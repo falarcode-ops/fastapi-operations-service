@@ -1173,6 +1173,34 @@
                                     <button type="button" class="btn-secondary btn-compact" onclick="testTelegramAlert()" title="Probar notificación en tiempo real a Telegram"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> <span>Probar</span></button>
                                 </div>
                             </div>
+
+                            <!-- Meta / Facebook Page Card -->
+                            <div class="grid-card config-section-card">
+                                <div class="config-header" onclick="toggleAccordionCard(this)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span class="config-icon" style="display:flex; align-items:center; color:#38bdf8;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                                        <h3 style="margin: 0; font-size: 0.92rem; font-weight: 600;">Meta / Facebook (Página ARQUEM)</h3>
+                                    </div>
+                                    <span class="accordion-chevron" style="font-size: 0.8rem; transition: transform 0.25s ease; color: var(--accent-cyan);">▼</span>
+                                </div>
+                                <div class="config-card-body" style="display: none;">
+                                    <p class="config-desc">Credenciales de Graph API para publicar texto e imágenes directo desde CORALIS-PS.</p>
+                                    <div class="form-group">
+                                        <label for="cfg-facebook_page_id">Facebook Page ID (ARQUEM)</label>
+                                        <input type="text" id="cfg-facebook_page_id" placeholder="Ej. 61597399685874">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cfg-facebook_page_access_token">Page Access Token (Larga Duración)</label>
+                                        <div style="position: relative; display: flex; width: 100%;">
+                                            <input type="password" id="cfg-facebook_page_access_token" placeholder="EAAG..." style="padding-right: 40px; flex: 1;">
+                                            <button type="button" onclick="togglePasswordVisibility('cfg-facebook_page_access_token', this)" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; padding: 4px; z-index: 2;" title="Mostrar/Ocultar token">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">Al pegar ambos datos, haz clic en <strong>Guardar Configuración del Sistema</strong>.</p>
+                                </div>
+                            </div>
     
                             <!-- SMTP Email Card -->
                             <div class="grid-card config-section-card">
