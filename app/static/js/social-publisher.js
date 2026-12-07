@@ -160,7 +160,7 @@ function setSocialBlockFilter(blockName) {
         'Marco Legal y Normativo': 'legal',
         'Educación y Cultura Preventiva': 'cultura',
         'Tendencias e Industria': 'tendencias',
-        'ÁLACOR como Empresa': 'empresa',
+        'ARQUEM (Página Oficial)': 'empresa',
         'Engagement Comunitario': 'engagement'
     };
     const activeKey = map[blockName] || 'all';
@@ -222,7 +222,7 @@ function getBlockBadgeHtml(blockName) {
         'Marco Legal y Normativo': 'Marco Legal',
         'Educación y Cultura Preventiva': 'Cultura Preventiva',
         'Tendencias e Industria': 'Tendencias',
-        'ÁLACOR como Empresa': 'ÁLACOR',
+        'ARQUEM (Página Oficial)': 'ARQUEM',
         'Engagement Comunitario': 'Engagement'
     };
     const label = shortLabel[blockName] || blockName;
@@ -296,7 +296,7 @@ function renderSocialPostsFeed(posts) {
               </span>`
             : `<span class="social-channel-badge badge-corp" title="Publicación Corporativa ÁLACOR" style="display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:12px; font-size:0.68rem; font-weight:500; background:rgba(255,255,255,0.04); color:var(--text-muted); border:1px solid rgba(255,255,255,0.08);">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/></svg>
-                ÁLACOR
+                ARQUEM
               </span>`;
 
         // Multimedia preview thumbnail e indicador compacto
@@ -504,7 +504,7 @@ function openSocialQuickPreviewModal(postId) {
     }
 
     const isPersonal = (post.channel_type || '').toUpperCase() === 'PERSONAL';
-    const authorName = isPersonal ? (post.author_username || 'Perfil Personal') : 'ÁLACOR S.A.S.';
+    const authorName = isPersonal ? (post.author_username || 'Perfil Personal') : 'ARQUEM';
     const authorSub = isPersonal ? 'Perfil Personal · LinkedIn' : 'Publicidad Oficial · Global';
     const authorBg = isPersonal ? '#0a66c2' : 'var(--accent-primary)';
     const authorInitials = isPersonal ? (authorName.replace(/[^a-zA-Z0-9 ]/g, '').trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'FA') : 'Á';
@@ -949,10 +949,10 @@ function updateSocialLivePreview() {
             authorNameEl.innerText = authorDisplayName;
             authorSubEl.innerText = 'CEO & Cofundador · Ingeniero Industrial';
         } else {
-            avatarEl.innerText = 'Á';
+            avatarEl.innerText = 'AQ';
             avatarEl.style.background = 'var(--accent-primary)';
-            authorNameEl.innerText = 'ÁLACOR S.A.S.';
-            authorSubEl.innerText = 'Publicidad Oficial · Global';
+            authorNameEl.innerText = 'ARQUEM';
+            authorSubEl.innerText = 'Software Modular a la Medida';
         }
     }
 
