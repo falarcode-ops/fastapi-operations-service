@@ -5,6 +5,7 @@ from app.database import get_db
 from app.services.diagnostic_catalog import get_fields, get_sector, list_sectors
 from app.services.diagnostic_flow_pdf import DEFAULT_PROCESS_NODES
 from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf
+from app.services.diagnostic_roi_calculator import compute_chaos_roi
 
 router = APIRouter(tags=["Diagnóstico Operativo MiPymes (15 min)"])
 
@@ -108,12 +109,16 @@ def create_diagnostic(payload: Dict[str, Any]):
 
     answers = payload.get("answers") or {}
     maturity_pct, bottleneck, product, audit = _evaluate(sector, answers)
+    roi = compute_chaos_roi(payload)
     scores = {
         "answers": answers,
         "_sector_id": sector["id"],
         "_audit": audit,
-        "_hourly_cost_cop": float(payload.get("hourly_cost_cop") or 18000),
-        "_monthly_leak_cop": float(payload.get("monthly_leak_cop") or 0),
+        "_hourly_cost_cop": roi["hourly_cost_cop"],
+        "_monthly_leak_cop": roi["monthly_leak_cop"],
+        "_rework_cost_month": roi["rework_cost_month"],
+        "_total_chaos_cost_month": roi["total_chaos_cost_month"],
+        "_roi_model": roi,
         "_process_nodes": payload.get("process_nodes") or sector["nodes"] or DEFAULT_PROCESS_NODES,
     }
 
@@ -133,10 +138,10 @@ def create_diagnostic(payload: Dict[str, Any]):
                     company,
                     payload.get("contact_name") or "",
                     sector["label"],
-                    payload.get("employees_range") or "",
+                    roi["employees_range"] or payload.get("employees_range") or "",
                     payload.get("current_tools") or "",
                     json.dumps(scores),
-                    float(payload.get("manual_hours_week") or 0),
+                    roi["manual_hours_week"],
                     maturity_pct,
                     bottleneck,
                     product,

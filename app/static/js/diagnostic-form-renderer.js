@@ -33,6 +33,9 @@ function getDiagHelpInfo(kind, key) {
         if (!q) return null;
         return { title: `${q.area || 'Pregunta'} — Guía`, what: q.what, how: q.how, example: q.example || '', exampleLabel: 'Ejemplo' };
     }
+    if (kind === 'roi' && typeof getDiagRoiHelpInfo === 'function') {
+        return getDiagRoiHelpInfo(key, _diagCurrentSector);
+    }
     if (kind === 'flow') {
         return {
             title: 'Mapa de flujo de procesos',
@@ -181,6 +184,7 @@ async function initDiagnosticForm() {
     }
     const container = document.getElementById('diag-fields-container');
     if (container && !container.dataset.ready) renderDiagnosticFields();
+    if (typeof initDiagRoiCalculator === 'function') initDiagRoiCalculator();
     renderDiagnosticFlowBuilder();
 }
 
@@ -192,6 +196,7 @@ function resetDiagnosticForm() {
     const container = document.getElementById('diag-fields-container');
     if (container) delete container.dataset.ready;
     renderDiagnosticFields();
+    if (typeof resetDiagRoiCalculator === 'function') resetDiagRoiCalculator();
     renderDiagnosticFlowBuilder();
     const notes = document.getElementById('diag-notes');
     if (notes) notes.value = '';
@@ -212,6 +217,11 @@ function collectDiagnosticForm() {
     }
     if (!payload.company_name) { alert('Escriba el nombre de la empresa.'); return null; }
     if (!payload.sector_id || !_diagCurrentSector) { alert('Seleccione el rubro de la empresa.'); return null; }
+    if (typeof collectDiagRoiPayload === 'function') {
+        const roi = collectDiagRoiPayload();
+        if (!roi) return null;
+        Object.assign(payload, roi);
+    }
     const answers = {};
     const missing = [];
     _diagCurrentSector.questions.forEach((q, i) => {

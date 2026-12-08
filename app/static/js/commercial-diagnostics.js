@@ -83,7 +83,8 @@ async function loadDiagnostics() {
             const hrs = Number(d.manual_hours_week || 0);
             const hrCost = Number(s._hourly_cost_cop || 18000);
             const leak = Number(s._monthly_leak_cop || 0);
-            const chaosTxt = `$${Math.round((hrs * 4 * hrCost) + leak).toLocaleString('es-CO')}/mes`;
+            const chaos = s._total_chaos_cost_month != null ? Number(s._total_chaos_cost_month) : ((hrs * 4 * hrCost) + leak);
+            const chaosTxt = `$${Math.round(chaos).toLocaleString('es-CO')}/mes`;
             return `
             <tr style="border-bottom:1px solid var(--border-color);">
                 <td style="padding:10px 12px; font-weight:700; color:var(--accent-primary);">DIAG-${String(d.id).padStart(3, '0')}</td>

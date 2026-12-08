@@ -101,6 +101,51 @@ def _pick_roadmap(product_name: str) -> List[Tuple[str, str]]:
     return ROADMAP_BY_PRODUCT["Producto 1"]
 
 
+def _render_roi_breakdown(pdf: FPDF, roi_model: Dict[str, Any]) -> None:
+    """Dibuja tabla auditable de costos hora-hombre segmentados y fugas COPQ."""
+    segs = roi_model.get("segments") or []
+    copq = roi_model.get("copq") or {}
+    if not segs and not copq.get("avg_ticket_cop"):
+        return
+    pdf.set_font("Helvetica", "B", 7.8)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(178, 4.6, clean_latin1("1B. DESGLOSE CIENTÍFICO DEL COSTO DEL CAOS (BASE 188 H/MES · 21.67 DÍAS/MES)"), new_x="LMARGIN", new_y="NEXT")
+    headers = [("Rol / Especialidad", 46, "L"), ("Pers.", 12, "C"), ("Salario Base + Carga", 40, "R"), ("Costo/Hora", 24, "R"), ("H/Mes", 18, "R"), ("Costo/Mes", 38, "R")]
+    pdf.set_fill_color(234, 240, 247)
+    pdf.set_draw_color(205, 214, 224)
+    pdf.set_font("Helvetica", "B", 6.6)
+    for idx, (htxt, hw, ha) in enumerate(headers):
+        kw = {"new_x": "LMARGIN", "new_y": "NEXT"} if idx == len(headers) - 1 else {}
+        pdf.cell(hw, 4.2, clean_latin1(htxt), border=1, fill=True, align=ha, **kw)
+    pdf.set_font("Helvetica", "", 6.6)
+    for r_idx, s in enumerate(segs):
+        pdf.set_fill_color(250, 252, 255) if r_idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
+        tag = "x1.52" if s.get("contract_type") == "nomina" else "OPS"
+        sal = float(s.get("monthly_salary_cop") or 0)
+        vals = [
+            (f" {str(s.get('role') or '')[:26]}", 46, "L"),
+            (f"{int(s.get('people') or 0)}", 12, "C"),
+            (f"${sal:,.0f} ({tag})", 40, "R"),
+            (f"${float(s.get('hourly_cost_cop') or 0):,.0f}", 24, "R"),
+            (f"{float(s.get('hours_month') or 0):.1f}", 18, "R"),
+            (f"${float(s.get('rework_cost_month') or 0):,.0f}", 38, "R"),
+        ]
+        for idx, (vtxt, vw, va) in enumerate(vals):
+            kw = {"new_x": "LMARGIN", "new_y": "NEXT"} if idx == len(vals) - 1 else {}
+            pdf.cell(vw, 4.2, clean_latin1(vtxt), border=1, fill=True, align=va, **kw)
+    leak = float(roi_model.get("monthly_leak_cop") or 0)
+    if leak > 0 or copq.get("avg_ticket_cop"):
+        tkt = float(copq.get("avg_ticket_cop") or 0)
+        mrg = float(copq.get("margin_pct") or 35)
+        ls = float(copq.get("lost_sales_count") or 0)
+        er = float(copq.get("rework_errors_count") or 0)
+        pdf.set_fill_color(254, 247, 245)
+        pdf.cell(140, 4.2, clean_latin1(f" Fugas COPQ (Ticket ${tkt:,.0f} · Margen {mrg:.0f}% · {ls:g} vtas perdidas + {er:g} reprocesos/mes)"), border=1, fill=True)
+        pdf.set_font("Helvetica", "B", 6.6)
+        pdf.cell(38, 4.2, clean_latin1(f"${leak:,.0f}"), border=1, fill=True, align="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2.5)
+
+
 def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> bytes:
     cfg = config or {}
     c_name = clean_latin1(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez")
@@ -131,18 +176,26 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
 
     # 3 TARJETAS FINANCIERAS Y DE MADUREZ
     scores = diag.get("scores_json") or {}
+    roi_model = scores.get("_roi_model") or {}
     maturity = int(diag.get("maturity_score") or 0)
     hrs_week = float(diag.get("manual_hours_week") or 0)
-    hourly_cost = float(scores.get("_hourly_cost_cop") or 18000)
-    monthly_leak = float(scores.get("_monthly_leak_cop") or 0)
-    chaos_cost_mo = (hrs_week * 4.0 * hourly_cost) + monthly_leak
+    hrs_month = float(roi_model.get("manual_hours_month") or (hrs_week * 4.0))
+    hourly_cost = float(roi_model.get("hourly_cost_cop") or scores.get("_hourly_cost_cop") or 18000)
+    monthly_leak = float(roi_model.get("monthly_leak_cop") or scores.get("_monthly_leak_cop") or 0)
+    rework_mo = float(roi_model.get("rework_cost_month") or (hrs_month * hourly_cost))
+    chaos_cost_mo = float(roi_model.get("total_chaos_cost_month") or scores.get("_total_chaos_cost_month") or (rework_mo + monthly_leak))
     savings_mo = chaos_cost_mo * 0.65
-    hrs_saved_mo = int(round(hrs_week * 4.0 * 0.65))
+    hrs_saved_mo = int(round(hrs_month * 0.65))
+    chaos_sub = (
+        f"Retrabajo ${rework_mo:,.0f} + Fugas ${monthly_leak:,.0f}"
+        if roi_model.get("segments")
+        else f"{hrs_week:.0f} h/sem + fugas operativas"
+    )
 
     y_k = pdf.get_y()
     cards = [
         ("MADUREZ OPERATIVA", f"{maturity}%", "Nivel actual verificado", (18, 38, 58)),
-        ("COSTO OCULTO DEL CAOS", f"${chaos_cost_mo:,.0f} /mes", f"{hrs_week:.0f} h/sem + fugas operativas", (190, 45, 45)),
+        ("COSTO OCULTO DEL CAOS", f"${chaos_cost_mo:,.0f} /mes", chaos_sub, (190, 45, 45)),
         ("AHORRO POTENCIAL EST.", f"${savings_mo:,.0f} /mes", f"~{hrs_saved_mo} h/mes (~${savings_mo*12:,.0f}/año)", (5, 145, 95)),
     ]
     for idx, (lbl, big, sub, col) in enumerate(cards):
@@ -163,6 +216,7 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
         pdf.set_text_color(95, 105, 120)
         pdf.cell(54, 3.5, clean_latin1(sub))
     pdf.set_y(y_k + 20)
+    _render_roi_breakdown(pdf, roi_model)
 
     # AUDITORÍA OPERATIVA GUIADA POR RUBRO
     pdf.set_font("Helvetica", "B", 8.2)
