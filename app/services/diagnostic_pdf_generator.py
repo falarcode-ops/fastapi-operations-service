@@ -102,47 +102,49 @@ def _pick_roadmap(product_name: str) -> List[Tuple[str, str]]:
 
 
 def _render_roi_breakdown(pdf: FPDF, roi_model: Dict[str, Any]) -> None:
-    """Dibuja tabla auditable de costos hora-hombre segmentados y fugas COPQ."""
+    """Dibuja tabla ejecutiva por rango salarial y fugas operativas sin exponer fórmulas internas."""
     segs = roi_model.get("segments") or []
     copq = roi_model.get("copq") or {}
-    if not segs and not copq.get("avg_ticket_cop"):
+    leak = float(roi_model.get("monthly_leak_cop") or 0)
+    if not segs and leak <= 0:
         return
     pdf.set_font("Helvetica", "B", 7.8)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 4.6, clean_latin1("1B. DESGLOSE CIENTÍFICO DEL COSTO DEL CAOS (BASE 188 H/MES · 21.67 DÍAS/MES)"), new_x="LMARGIN", new_y="NEXT")
-    headers = [("Rol / Especialidad", 46, "L"), ("Pers.", 12, "C"), ("Salario Base + Carga", 40, "R"), ("Costo/Hora", 24, "R"), ("H/Mes", 18, "R"), ("Costo/Mes", 38, "R")]
+    pdf.cell(178, 4.6, clean_latin1("1B. IMPACTO OPERATIVO ESTIMADO POR GRUPOS DE TRABAJO"), new_x="LMARGIN", new_y="NEXT")
+    headers = [("Rol / Especialidad", 48, "L"), ("Pers.", 12, "C"), ("Rango Salarial", 48, "L"), ("Vinculación", 22, "C"), ("H/Mes", 16, "R"), ("Costo/Mes", 32, "R")]
     pdf.set_fill_color(234, 240, 247)
     pdf.set_draw_color(205, 214, 224)
     pdf.set_font("Helvetica", "B", 6.6)
     for idx, (htxt, hw, ha) in enumerate(headers):
         kw = {"new_x": "LMARGIN", "new_y": "NEXT"} if idx == len(headers) - 1 else {}
         pdf.cell(hw, 4.2, clean_latin1(htxt), border=1, fill=True, align=ha, **kw)
-    pdf.set_font("Helvetica", "", 6.6)
+    pdf.set_font("Helvetica", "", 6.5)
     for r_idx, s in enumerate(segs):
         pdf.set_fill_color(250, 252, 255) if r_idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
-        tag = "x1.52" if s.get("contract_type") == "nomina" else "OPS"
-        sal = float(s.get("monthly_salary_cop") or 0)
+        vinc = "Nómina" if s.get("contract_type") == "nomina" else "Indep."
+        s_lbl = str(s.get("salary_label") or f"${float(s.get('monthly_salary_cop') or 0):,.0f}")[:29]
         vals = [
-            (f" {str(s.get('role') or '')[:26]}", 46, "L"),
+            (f" {str(s.get('role') or '')[:27]}", 48, "L"),
             (f"{int(s.get('people') or 0)}", 12, "C"),
-            (f"${sal:,.0f} ({tag})", 40, "R"),
-            (f"${float(s.get('hourly_cost_cop') or 0):,.0f}", 24, "R"),
-            (f"{float(s.get('hours_month') or 0):.1f}", 18, "R"),
-            (f"${float(s.get('rework_cost_month') or 0):,.0f}", 38, "R"),
+            (f" {s_lbl}", 48, "L"),
+            (vinc, 22, "C"),
+            (f"{float(s.get('hours_month') or 0):.1f}", 16, "R"),
+            (f"${float(s.get('rework_cost_month') or 0):,.0f}", 32, "R"),
         ]
         for idx, (vtxt, vw, va) in enumerate(vals):
             kw = {"new_x": "LMARGIN", "new_y": "NEXT"} if idx == len(vals) - 1 else {}
             pdf.cell(vw, 4.2, clean_latin1(vtxt), border=1, fill=True, align=va, **kw)
-    leak = float(roi_model.get("monthly_leak_cop") or 0)
-    if leak > 0 or copq.get("avg_ticket_cop"):
-        tkt = float(copq.get("avg_ticket_cop") or 0)
-        mrg = float(copq.get("margin_pct") or 35)
-        ls = float(copq.get("lost_sales_count") or 0)
-        er = float(copq.get("rework_errors_count") or 0)
+    if leak > 0 or copq.get("mode") == "operational_proxy":
+        if copq.get("mode") == "operational_proxy":
+            f_lbl = copq.get("incident_frequency_label") or "Ocasional"
+            i_lbl = copq.get("incident_impact_label") or "Impacto operativo"
+            leak_desc = f" Fugas por fallas y reprocesos ({f_lbl} · {i_lbl})"[:86]
+        else:
+            leak_desc = " Fugas operativas, reprocesos y oportunidades perdidas al mes"
         pdf.set_fill_color(254, 247, 245)
-        pdf.cell(140, 4.2, clean_latin1(f" Fugas COPQ (Ticket ${tkt:,.0f} · Margen {mrg:.0f}% · {ls:g} vtas perdidas + {er:g} reprocesos/mes)"), border=1, fill=True)
+        pdf.cell(146, 4.2, clean_latin1(leak_desc), border=1, fill=True)
         pdf.set_font("Helvetica", "B", 6.6)
-        pdf.cell(38, 4.2, clean_latin1(f"${leak:,.0f}"), border=1, fill=True, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(32, 4.2, clean_latin1(f"${leak:,.0f}"), border=1, fill=True, align="R", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2.5)
 
 

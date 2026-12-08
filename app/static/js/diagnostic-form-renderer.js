@@ -143,7 +143,7 @@ function renderDiagnosticQuestions() {
                 ${diagHelpBtnHtml('question', q.id, `Pregunta ${i + 1}`)}
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
-                ${q.options.map(o => `<label style="font-size:0.79rem; display:flex; gap:7px; align-items:flex-start; cursor:pointer;"><input type="radio" name="dq_${q.id}" value="${o.value}" style="margin-top:3px;"> <span>${diagEsc(o.label)}</span></label>`).join('')}
+                ${q.options.map(o => `<label style="font-size:0.79rem; display:flex; gap:7px; align-items:flex-start; cursor:pointer;"><input type="radio" name="dq_${q.id}" value="${o.value}" onchange="if(typeof _renderRoiSummary==='function')_renderRoiSummary()" style="margin-top:3px;"> <span>${diagEsc(o.label)}</span></label>`).join('')}
             </div>
         </div>`).join('');
 }

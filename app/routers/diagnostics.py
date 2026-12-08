@@ -109,7 +109,7 @@ def create_diagnostic(payload: Dict[str, Any]):
 
     answers = payload.get("answers") or {}
     maturity_pct, bottleneck, product, audit = _evaluate(sector, answers)
-    roi = compute_chaos_roi(payload)
+    roi = compute_chaos_roi(payload, maturity_pct=maturity_pct)
     scores = {
         "answers": answers,
         "_sector_id": sector["id"],
