@@ -396,48 +396,31 @@
                 <div id="cmr-section-diagnostics" style="display: none;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                         <div>
-                            <h3 style="margin: 0; font-size: 1.05rem; color: var(--text-primary);">Diagnóstico Operativo & Calculadora de Costo del Caos (15 min)</h3>
-                            <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Auditoría factual (Sí/Parcial/No), cálculo de pérdida mensual en COP, producto recomendado y Hoja de Ruta 30/60/90 en PDF.</p>
+                            <h3 style="margin: 0; font-size: 1.05rem; color: var(--text-primary);">Diagnóstico Operativo Guiado por Rubro (15 min)</h3>
+                            <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Elija el rubro de la empresa: el cuestionario, el mapa de pasos y las recomendaciones se adaptan a su actividad. Genera el reporte PDF ejecutivo con ROI y mapa de flujo.</p>
                         </div>
                         <button class="btn-secondary btn-compact" onclick="loadDiagnostics()">Actualizar</button>
                     </div>
                     <form id="diagnostic-form" onsubmit="submitOperationalDiagnostic(event)" style="background:rgba(15,23,42,0.55); border:1px solid var(--border-color); border-radius:10px; padding:14px; margin-bottom:16px;">
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:9px; margin-bottom:10px;">
-                            <input id="diag-company" type="text" required placeholder="Nombre de la Empresa *" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <input id="diag-contact" type="text" placeholder="Dueño / Contacto" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <select id="diag-sector" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                                <option value="Comercializadora / Ferretería">Comercializadora / Ferretería</option>
-                                <option value="Servicios Técnicos / Mantenimiento">Servicios Técnicos / Mantenimiento</option>
-                                <option value="Servicios Recurrentes / IPS / Acueducto">Servicios Recurrentes / IPS / Acueducto</option>
-                                <option value="Otra MiPyme B2B">Otra MiPyme B2B</option>
-                            </select>
-                            <input id="diag-employees" type="text" placeholder="Equipo (ej. 10 personas)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <input id="diag-hours" type="number" step="0.5" min="0" placeholder="Horas manuales/sem (ej. 18)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <input id="diag-hr-cost" type="number" step="1000" min="0" value="18000" placeholder="Costo hora equipo (COP)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <input id="diag-leak" type="number" step="50000" min="0" placeholder="Fuga est./mes cartera-errores (COP)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <input id="diag-tools" type="text" placeholder="Herramientas actuales (contable, hojas, chats)" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:8px; margin-bottom:10px; font-size:0.76rem;">
-                            <label>1. ¿Evitan digitar doble entre chats, hojas y contable? <select id="diag-q-doble"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>2. ¿Cotizaciones/leads se registran con seguimiento auto? <select id="diag-q-cotiz"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>3. ¿Saben cartera vencida hoy sin pedir reportes? <select id="diag-q-cartera"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>4. ¿Hay trazabilidad digital (foto/repuestos) en campo? <select id="diag-q-campo"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>5. ¿Hay alertas antes de quedarse sin stock/repuestos? <select id="diag-q-inv"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>6. ¿Ve ventas y margen en celular sin cierre de mes? <select id="diag-q-gerencia"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>7. ¿Opera sin frenarse si falta 1 persona clave? <select id="diag-q-proc"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                            <label>8. ¿Concilian pagos sin revisar pantallazos uno a uno? <select id="diag-q-pagos"><option value="0" selected>No (Brecha)</option><option value="1">Parcial</option><option value="2">Sí</option></select></label>
-                        </div>
+                        <div id="diag-fields-container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-bottom:14px;"></div>
+                        <div id="diag-questions-container" style="margin-bottom:12px;"></div>
                         <div style="margin:10px 0 12px 0; padding:10px 12px; border-radius:8px; border:1px solid rgba(56,189,248,0.22); background:rgba(15,23,42,0.45);">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <span style="font-size:0.8rem; font-weight:700; color:#38bdf8;">Mapa de Flujo de Procesos (Nodos → Solución Modular ARQUEM)</span>
-                                <button type="button" class="btn-secondary btn-compact" onclick="addDiagNode()" style="font-size:0.74rem; padding:3px 9px;">+ Agregar Nodo</button>
+                                <span style="font-size:0.8rem; font-weight:700; color:#38bdf8;">Mapa de pasos del negocio (de dónde viene el trabajo hasta que se cobra) → Solución modular ARQUEM</span>
+                                <button type="button" class="btn-secondary btn-compact" onclick="addDiagNode()" style="font-size:0.74rem; padding:3px 9px;">+ Agregar paso</button>
+                            </div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+                                <span style="color:#38bdf8; font-weight:700;">Cómo usarlo:</span> en cada paso escriba con qué lo hacen hoy (chat, hoja de cálculo, papel...) y marque cómo está: Fluido (funciona bien), Fricción (funciona pero con trabajo manual) o Crítico (genera errores o pérdidas).
                             </div>
                             <div id="diag-nodes-list"></div>
                             <div id="diag-flow-preview" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.25);"></div>
                         </div>
-                        <div style="display:flex; gap:10px; align-items:center;">
-                            <input id="diag-notes" type="text" placeholder="Observaciones ejecutivas de la llamada..." style="flex:1; padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
-                            <button type="submit" class="btn-primary" style="padding:7px 16px; font-size:0.82rem;">Calcular ROI, Guardar y Generar PDF</button>
+                        <div>
+                            <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Observaciones de la llamada</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <input id="diag-notes" type="text" placeholder="Qué dolor mencionó el cliente, con sus propias palabras" style="flex:1; padding:7px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);">
+                                <button type="submit" class="btn-primary" style="padding:7px 16px; font-size:0.82rem;">Calcular, guardar y generar PDF</button>
+                            </div>
                         </div>
                     </form>
                     <div class="matrix-scroll-container">
@@ -3161,7 +3144,8 @@
     <script src="js/commercial-pricing.js?v=12.18.3"></script>
     <script src="js/commercial-offers.js?v=1.7.35"></script>
     <script src="js/commercial-invoices.js?v=1.7.35"></script>
-    <script src="js/commercial-diagnostics.js?v=1.7.42"></script>
+    <script src="js/commercial-diagnostics.js?v=1.7.43"></script>
+    <script src="js/diagnostic-form-renderer.js?v=1.7.43"></script>
     <script src="js/commercial-pre-quotes.js?v=1.7.9"></script>
     <script src="js/commercial-products.js?v=12.36.0"></script>
     <script src="js/commercial-generator.js?v=1.7.9"></script>

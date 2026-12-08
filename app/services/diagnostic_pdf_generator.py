@@ -16,6 +16,37 @@ FACT_QUESTIONS: List[Tuple[str, str, str]] = [
     ("q_pagos", "Recaudo", "Conciliación ágil de pagos sin revisar pantallazos uno a uno"),
 ]
 
+VAL_STATUS_MAP = {
+    2: ("ÓPTIMO", (16, 150, 95)),
+    1: ("PARCIAL", (215, 135, 15)),
+    0: ("BRECHA", (205, 50, 50)),
+}
+
+
+def _audit_rows(scores: Dict[str, Any]) -> List[Tuple[str, str, str, Tuple[int, int, int]]]:
+    """Extract normalized audit rows from sector snapshot or legacy FACT_QUESTIONS."""
+    audit_list = scores.get("_audit")
+    if isinstance(audit_list, list) and audit_list:
+        rows = []
+        for item in audit_list:
+            val = int(item.get("value") if item.get("value") is not None else 0)
+            fallback_txt, st_col = VAL_STATUS_MAP.get(val, VAL_STATUS_MAP[0])
+            st_txt = str(item.get("answer_short") or fallback_txt)[:22]
+            rows.append((
+                str(item.get("area") or "Operación")[:18],
+                str(item.get("short") or item.get("id") or "")[:68],
+                st_txt,
+                st_col,
+            ))
+        return rows
+    legacy_answers = scores.get("answers") if isinstance(scores.get("answers"), dict) else scores
+    rows = []
+    for qkey, area, desc in FACT_QUESTIONS:
+        raw_v = int(legacy_answers.get(qkey) if qkey in legacy_answers else 0)
+        st_txt, st_col = VAL_STATUS_MAP.get(raw_v, VAL_STATUS_MAP[0])
+        rows.append((area, desc[:68], st_txt, st_col))
+    return rows
+
 ROADMAP_BY_PRODUCT = {
     "Producto 1": [
         ("Días 1–10 (Quick-Win)", "Mapeo del cuello de botella principal y despliegue del Conector Rápido integrando tus herramientas actuales."),
@@ -133,15 +164,12 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
         pdf.cell(54, 3.5, clean_latin1(sub))
     pdf.set_y(y_k + 20)
 
-    # AUDITORÍA FACTUAL (8 HECHOS)
+    # AUDITORÍA OPERATIVA GUIADA POR RUBRO
     pdf.set_font("Helvetica", "B", 8.2)
     pdf.set_text_color(18, 38, 58)
-    pdf.cell(178, 5, clean_latin1("2. AUDITORÍA DE HECHOS OPERATIVOS (SÍ / PARCIAL / NO)"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(178, 5, clean_latin1("2. AUDITORÍA OPERATIVA GUIADA POR RUBRO"), new_x="LMARGIN", new_y="NEXT")
 
-    val_map = {2: ("CUMPLE (SÍ)", (16, 150, 95)), 1: ("PARCIAL", (215, 135, 15)), 0: ("BRECHA (NO)", (205, 50, 50))}
-    for idx, (qkey, area, desc) in enumerate(FACT_QUESTIONS):
-        raw_v = int(scores.get(qkey) if qkey in scores else 0)
-        st_txt, st_col = val_map.get(raw_v, val_map[0])
+    for idx, (area, desc, st_txt, st_col) in enumerate(_audit_rows(scores)):
         pdf.set_fill_color(248, 250, 253) if idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
         pdf.set_draw_color(215, 222, 230)
         pdf.set_font("Helvetica", "B", 7.0)
@@ -149,10 +177,10 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
         pdf.cell(28, 4.8, clean_latin1(f" {area}"), border=1, fill=True)
         pdf.set_font("Helvetica", "", 7.0)
         pdf.set_text_color(40, 45, 55)
-        pdf.cell(120, 4.8, clean_latin1(f" {desc}"), border=1, fill=True)
-        pdf.set_font("Helvetica", "B", 6.8)
+        pdf.cell(112, 4.8, clean_latin1(f" {desc}"), border=1, fill=True)
+        pdf.set_font("Helvetica", "B", 6.7)
         pdf.set_text_color(*st_col)
-        pdf.cell(30, 4.8, clean_latin1(st_txt), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(38, 4.8, clean_latin1(st_txt), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
     # RECOMENDACIÓN + HOJA DE RUTA 30/60/90

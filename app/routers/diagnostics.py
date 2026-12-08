@@ -1,18 +1,26 @@
 import json
-from typing import Dict, Any
+from typing import Any, Dict, List, Tuple
 from fastapi import APIRouter, HTTPException, Response
 from app.database import get_db
-from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf, FACT_QUESTIONS
+from app.services.diagnostic_catalog import get_fields, get_sector, list_sectors
 from app.services.diagnostic_flow_pdf import DEFAULT_PROCESS_NODES
+from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf
 
 router = APIRouter(tags=["Diagnóstico Operativo MiPymes (15 min)"])
+
+PRODUCT_NAMES = {
+    "P1": "Producto 1 — Conector Rápido de Automatización (Quick-Win Pago Único)",
+    "P2": "Producto 2 — Cabina Gerencial en Tiempo Real (Pago Único)",
+    "P3": "Producto 3 — Extensión Operativa a Medida (SaaS Gestionado: Setup + Mensualidad)",
+}
+PRODUCT_PRIORITY = ["P3", "P2", "P1"]
 
 _DDL_TABLE = """
 CREATE TABLE IF NOT EXISTS operational_diagnostics (
     id SERIAL PRIMARY KEY,
     company_name VARCHAR(255) NOT NULL,
     contact_name VARCHAR(255),
-    sector VARCHAR(120),
+    sector VARCHAR(255),
     employees_range VARCHAR(60),
     current_tools TEXT,
     scores_json JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -28,25 +36,51 @@ CREATE TABLE IF NOT EXISTS operational_diagnostics (
 
 def _ensure_table(cur) -> None:
     cur.execute(_DDL_TABLE)
+    cur.execute("ALTER TABLE operational_diagnostics ALTER COLUMN sector TYPE VARCHAR(255);")
 
 
-def _evaluate_diagnostic(scores: Dict[str, Any]) -> tuple[int, str, str]:
-    answers = {qkey: max(0, min(2, int(scores.get(qkey) if qkey in scores else 0))) for qkey, _, _ in FACT_QUESTIONS}
-    total_pts = sum(answers.values())
-    max_pts = len(FACT_QUESTIONS) * 2
-    maturity_pct = int(round((total_pts / max_pts) * 100))
+def _evaluate(sector: Dict[str, Any], answers: Dict[str, Any]) -> Tuple[int, str, str, List[Dict[str, Any]]]:
+    """Calcula madurez, brecha principal, producto recomendado e instantánea de auditoría del rubro."""
+    audit: List[Dict[str, Any]] = []
+    gaps = {"P1": 0, "P2": 0, "P3": 0}
+    total = max_pts = 0
+    worst = None
+    for q in sector["questions"]:
+        weight = int(q.get("weight", 1))
+        value = max(0, min(2, int(answers.get(q["id"], 0))))
+        option = next((o for o in q["options"] if o["value"] == value), q["options"][-1])
+        audit.append({
+            "id": q["id"], "area": q["area"], "short": q["short"], "value": value,
+            "answer": option["label"], "answer_short": option["short"], "module": q["module"],
+        })
+        total += value * weight
+        max_pts += 2 * weight
+        gaps[q["product_hint"]] += (2 - value) * weight
+        if worst is None or value < worst[0]:
+            worst = (value, q)
+    maturity = int(round(total / max_pts * 100)) if max_pts else 0
+    bottleneck = f"{worst[1]['area']}: {worst[1]['short']}" if worst else "Sin datos"
+    best = max(PRODUCT_PRIORITY, key=lambda k: (gaps[k], -PRODUCT_PRIORITY.index(k)))
+    if maturity < 40 and gaps["P3"] > 0:
+        best = "P3"
+    return maturity, bottleneck, PRODUCT_NAMES[best], audit
 
-    meta_map = {qkey: f"{area}: {desc}" for qkey, area, desc in FACT_QUESTIONS}
-    worst_key = min(answers, key=lambda k: answers[k])
-    bottleneck = meta_map[worst_key]
 
-    if answers["q_campo"] == 0 or answers["q_inventario"] == 0 or maturity_pct < 40:
-        product = "Producto 3 — Extensión Operativa a Medida (SaaS Gestionado: Setup + Mensualidad)"
-    elif answers["q_gerencia"] == 0 and answers["q_doble_dig"] >= 1:
-        product = "Producto 2 — Cabina Gerencial en Tiempo Real (Pago Único)"
-    else:
-        product = "Producto 1 — Conector Rápido de Automatización (Quick-Win Pago Único)"
-    return maturity_pct, bottleneck, product
+@router.get("/v1/sgsst/commercial/diagnostics/catalog")
+@router.get("/sgsst/commercial/diagnostics/catalog")
+@router.get("/v1/commercial/diagnostics/catalog")
+def diagnostics_catalog():
+    return {"sectors": list_sectors(), "fields": get_fields()}
+
+
+@router.get("/v1/sgsst/commercial/diagnostics/catalog/{sector_id}")
+@router.get("/sgsst/commercial/diagnostics/catalog/{sector_id}")
+@router.get("/v1/commercial/diagnostics/catalog/{sector_id}")
+def diagnostics_catalog_sector(sector_id: str):
+    sector = get_sector(sector_id)
+    if not sector:
+        raise HTTPException(status_code=404, detail="Rubro no encontrado en el catálogo.")
+    return sector
 
 
 @router.get("/v1/sgsst/commercial/diagnostics")
@@ -68,12 +102,20 @@ def create_diagnostic(payload: Dict[str, Any]):
     company = (payload.get("company_name") or "").strip()
     if not company:
         raise HTTPException(status_code=400, detail="Debe ingresar el nombre de la empresa.")
+    sector = get_sector(payload.get("sector_id") or "")
+    if not sector:
+        raise HTTPException(status_code=400, detail="Debe seleccionar un rubro válido.")
 
-    scores = dict(payload.get("scores") or {})
-    scores["_hourly_cost_cop"] = float(payload.get("hourly_cost_cop") or 18000)
-    scores["_monthly_leak_cop"] = float(payload.get("monthly_leak_cop") or 0)
-    scores["_process_nodes"] = payload.get("process_nodes") or DEFAULT_PROCESS_NODES
-    maturity_pct, bottleneck, product = _evaluate_diagnostic(scores)
+    answers = payload.get("answers") or {}
+    maturity_pct, bottleneck, product, audit = _evaluate(sector, answers)
+    scores = {
+        "answers": answers,
+        "_sector_id": sector["id"],
+        "_audit": audit,
+        "_hourly_cost_cop": float(payload.get("hourly_cost_cop") or 18000),
+        "_monthly_leak_cop": float(payload.get("monthly_leak_cop") or 0),
+        "_process_nodes": payload.get("process_nodes") or sector["nodes"] or DEFAULT_PROCESS_NODES,
+    }
 
     with get_db() as db:
         with db.cursor() as cur:
@@ -90,8 +132,8 @@ def create_diagnostic(payload: Dict[str, Any]):
                 (
                     company,
                     payload.get("contact_name") or "",
-                    payload.get("sector") or "MiPyme",
-                    payload.get("employees_range") or "5-20",
+                    sector["label"],
+                    payload.get("employees_range") or "",
                     payload.get("current_tools") or "",
                     json.dumps(scores),
                     float(payload.get("manual_hours_week") or 0),

@@ -1,0 +1,574 @@
+[
+  {
+    "id": "comercio",
+    "label": "Comercio de productos",
+    "description": "Ferreterías, distribuidoras, tiendas, mayoristas o comercio electrónico.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q13"
+    ],
+    "nodes": [
+      {
+        "name": "1. Captación y pedidos",
+        "solution": "CRM y captura automática de pedidos"
+      },
+      {
+        "name": "2. Cotización",
+        "solution": "Generador de ofertas en 1 clic"
+      },
+      {
+        "name": "3. Compras e inventario",
+        "solution": "Control de stock y compras"
+      },
+      {
+        "name": "4. Despacho y entrega",
+        "solution": "Seguimiento de entregas"
+      },
+      {
+        "name": "5. Facturación y pagos",
+        "solution": "Integración con software contable"
+      },
+      {
+        "name": "6. Cartera y gerencia",
+        "solution": "Tablero gerencial y cobranza"
+      }
+    ]
+  },
+  {
+    "id": "servicios_tecnicos",
+    "label": "Servicios técnicos y mantenimiento (con trabajo en campo)",
+    "description": "Mantenimiento, instalaciones, talleres, cuadrillas o contratistas técnicos.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08"
+    ],
+    "nodes": [
+      {
+        "name": "1. Captación y cotización",
+        "solution": "CRM y cotizaciones en 1 clic"
+      },
+      {
+        "name": "2. Programación de visitas",
+        "solution": "Órdenes de trabajo y agenda de cuadrillas"
+      },
+      {
+        "name": "3. Ejecución en campo",
+        "solution": "App móvil sin internet con foto-evidencia"
+      },
+      {
+        "name": "4. Repuestos e inventario",
+        "solution": "Control de repuestos"
+      },
+      {
+        "name": "5. Facturación",
+        "solution": "Integración con software contable"
+      },
+      {
+        "name": "6. Cartera y gerencia",
+        "solution": "Tablero gerencial y cobranza"
+      }
+    ]
+  },
+  {
+    "id": "servicios_profesionales",
+    "label": "Servicios profesionales (consultoría, contable, jurídico, agencias)",
+    "description": "Empresas que venden conocimiento, asesoría o trabajo intelectual.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q11",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Captación y propuesta",
+        "solution": "CRM y propuestas en 1 clic"
+      },
+      {
+        "name": "2. Contrato y anticipo",
+        "solution": "Contratos y cobros automáticos"
+      },
+      {
+        "name": "3. Ejecución del proyecto",
+        "solution": "Tablero de proyectos y tiempos"
+      },
+      {
+        "name": "4. Entrega y seguimiento",
+        "solution": "Seguimiento y recordatorios"
+      },
+      {
+        "name": "5. Facturación y cobro",
+        "solution": "Integración contable y cobranza"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "salud",
+    "label": "Salud (consultorios, odontología, IPS pequeñas)",
+    "description": "Atención a pacientes con citas, historias y facturación.",
+    "questions": [
+      "Q09",
+      "Q10",
+      "Q05",
+      "Q03",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Agenda de citas",
+        "solution": "Agenda con recordatorios automáticos"
+      },
+      {
+        "name": "2. Admisión y expediente",
+        "solution": "Expediente digital del paciente"
+      },
+      {
+        "name": "3. Atención",
+        "solution": "Registro de atención con evidencias"
+      },
+      {
+        "name": "4. Insumos",
+        "solution": "Control de insumos"
+      },
+      {
+        "name": "5. Facturación y pagos",
+        "solution": "Integración contable y conciliación"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "educacion",
+    "label": "Educación y formación",
+    "description": "Colegios pequeños, academias, cursos, jardines o capacitación.",
+    "questions": [
+      "Q09",
+      "Q10",
+      "Q14",
+      "Q03",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Captación y matrícula",
+        "solution": "CRM y proceso de matrícula"
+      },
+      {
+        "name": "2. Programación académica",
+        "solution": "Calendario y agenda"
+      },
+      {
+        "name": "3. Seguimiento del estudiante",
+        "solution": "Expediente digital"
+      },
+      {
+        "name": "4. Cobro de mensualidades",
+        "solution": "Facturación y cobro recurrente"
+      },
+      {
+        "name": "5. Documentos y certificados",
+        "solution": "Gestión documental"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "restaurantes",
+    "label": "Restaurantes y alimentos",
+    "description": "Restaurantes, cafeterías, panaderías o producción de alimentos.",
+    "questions": [
+      "Q01",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q12",
+      "Q13"
+    ],
+    "nodes": [
+      {
+        "name": "1. Pedidos",
+        "solution": "Captura de pedidos"
+      },
+      {
+        "name": "2. Producción y cocina",
+        "solution": "Control de producción"
+      },
+      {
+        "name": "3. Inventario y compras",
+        "solution": "Control de inventario y compras"
+      },
+      {
+        "name": "4. Entrega y domicilios",
+        "solution": "Seguimiento de entregas"
+      },
+      {
+        "name": "5. Caja y facturación",
+        "solution": "Integración con software contable"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "construccion",
+    "label": "Construcción e ingeniería (proyectos y obras)",
+    "description": "Constructoras, obras civiles, interventorías o ingeniería de proyectos.",
+    "questions": [
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q11",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Cotización y contratación",
+        "solution": "CRM y cotizaciones"
+      },
+      {
+        "name": "2. Compras de materiales",
+        "solution": "Control de compras e inventario de obra"
+      },
+      {
+        "name": "3. Avance de obra",
+        "solution": "Bitácora móvil de obra con evidencia"
+      },
+      {
+        "name": "4. Personal y cuadrillas",
+        "solution": "Gestión de cuadrillas"
+      },
+      {
+        "name": "5. Facturación y actas",
+        "solution": "Integración contable y actas"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero de proyectos"
+      }
+    ]
+  },
+  {
+    "id": "transporte",
+    "label": "Transporte y logística",
+    "description": "Transporte de carga o pasajeros, mensajería o bodegaje.",
+    "questions": [
+      "Q01",
+      "Q03",
+      "Q04",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q13",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Solicitud y cotización",
+        "solution": "CRM y cotizaciones"
+      },
+      {
+        "name": "2. Programación de servicios",
+        "solution": "Planeación de rutas y servicios"
+      },
+      {
+        "name": "3. Ejecución y entrega",
+        "solution": "Confirmación y evidencia de entrega"
+      },
+      {
+        "name": "4. Mantenimiento de vehículos",
+        "solution": "Control de mantenimiento"
+      },
+      {
+        "name": "5. Facturación y cobro",
+        "solution": "Integración contable y cobranza"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "comunitario",
+    "label": "Servicios públicos y comunitarios (acueductos, administración de propiedad horizontal)",
+    "description": "Entidades que cobran cuotas periódicas a usuarios o copropietarios.",
+    "questions": [
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q14",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Padrón de usuarios",
+        "solution": "Padrón y expedientes digitales"
+      },
+      {
+        "name": "2. Registro en campo",
+        "solution": "App móvil sin internet"
+      },
+      {
+        "name": "3. Facturación periódica",
+        "solution": "Facturación y cobro recurrente"
+      },
+      {
+        "name": "4. Recaudo y conciliación",
+        "solution": "Conciliación automática de pagos"
+      },
+      {
+        "name": "5. Materiales e infraestructura",
+        "solution": "Control de inventario y mantenimiento"
+      },
+      {
+        "name": "6. Dirección o junta",
+        "solution": "Tablero para junta directiva"
+      }
+    ]
+  },
+  {
+    "id": "manufactura",
+    "label": "Manufactura y producción",
+    "description": "Talleres de fabricación, confecciones, muebles o transformación de productos.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q12"
+    ],
+    "nodes": [
+      {
+        "name": "1. Pedidos y cotización",
+        "solution": "CRM y cotizaciones"
+      },
+      {
+        "name": "2. Planeación de producción",
+        "solution": "Control de producción"
+      },
+      {
+        "name": "3. Compras e inventario",
+        "solution": "Control de inventario y compras"
+      },
+      {
+        "name": "4. Calidad y despacho",
+        "solution": "Trazabilidad y despachos"
+      },
+      {
+        "name": "5. Facturación y cobro",
+        "solution": "Integración contable y cobranza"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "agro",
+    "label": "Agro (cultivos, ganadería, agroindustria)",
+    "description": "Fincas, cultivos, cría de animales o transformación agrícola.",
+    "questions": [
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Planeación de producción",
+        "solution": "Calendario de labores"
+      },
+      {
+        "name": "2. Labores en campo",
+        "solution": "Registro móvil de labores con evidencia"
+      },
+      {
+        "name": "3. Insumos e inventario",
+        "solution": "Control de insumos"
+      },
+      {
+        "name": "4. Cosecha y comercialización",
+        "solution": "Seguimiento de ventas y despachos"
+      },
+      {
+        "name": "5. Facturación y cobro",
+        "solution": "Integración contable y cobranza"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "turismo",
+    "label": "Turismo y hotelería",
+    "description": "Hoteles pequeños, hostales, agencias o experiencias turísticas.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10"
+    ],
+    "nodes": [
+      {
+        "name": "1. Consultas y reservas",
+        "solution": "CRM y reservas"
+      },
+      {
+        "name": "2. Agenda y disponibilidad",
+        "solution": "Calendario y disponibilidad"
+      },
+      {
+        "name": "3. Atención al cliente",
+        "solution": "Expediente digital del cliente"
+      },
+      {
+        "name": "4. Insumos y mantenimiento",
+        "solution": "Control de insumos"
+      },
+      {
+        "name": "5. Facturación y pagos",
+        "solution": "Integración contable y conciliación"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "belleza",
+    "label": "Belleza y bienestar",
+    "description": "Peluquerías, spa, estética, gimnasios o centros de bienestar.",
+    "questions": [
+      "Q02",
+      "Q03",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10"
+    ],
+    "nodes": [
+      {
+        "name": "1. Citas",
+        "solution": "Agenda con recordatorios automáticos"
+      },
+      {
+        "name": "2. Ficha del cliente",
+        "solution": "Expediente digital del cliente"
+      },
+      {
+        "name": "3. Atención",
+        "solution": "Registro de servicios"
+      },
+      {
+        "name": "4. Productos e inventario",
+        "solution": "Control de inventario"
+      },
+      {
+        "name": "5. Caja y pagos",
+        "solution": "Integración contable y conciliación"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  },
+  {
+    "id": "otro",
+    "label": "Otro tipo de empresa",
+    "description": "Si su actividad no aparece en la lista. Se usan preguntas generales.",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q15"
+    ],
+    "nodes": [
+      {
+        "name": "1. Captación",
+        "solution": "CRM y captura automática"
+      },
+      {
+        "name": "2. Cotización o propuesta",
+        "solution": "Generador de ofertas en 1 clic"
+      },
+      {
+        "name": "3. Ejecución del servicio o venta",
+        "solution": "Módulo operativo a la medida"
+      },
+      {
+        "name": "4. Compras o recursos",
+        "solution": "Control de compras"
+      },
+      {
+        "name": "5. Facturación y cobro",
+        "solution": "Integración contable y cobranza"
+      },
+      {
+        "name": "6. Gerencia",
+        "solution": "Tablero gerencial"
+      }
+    ]
+  }
+]

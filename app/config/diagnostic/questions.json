@@ -1,0 +1,422 @@
+{
+  "Q01": {
+    "id": "Q01",
+    "area": "Integración",
+    "short": "Datos repetidos en varios lugares",
+    "text": "Cuando entra un pedido, un cliente nuevo o un servicio, ¿cuántas veces se escribe ese mismo dato en distintos lugares (chat, hoja de cálculo, programa contable, cuaderno)?",
+    "what": "Cuántas veces una misma información se vuelve a escribir a mano.",
+    "how": "Piense en el último pedido, cliente o servicio que entró y cuente en cuántos lugares distintos se anotó.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Una sola vez",
+        "short": "Una sola vez"
+      },
+      {
+        "value": 1,
+        "label": "Dos veces",
+        "short": "Dos veces"
+      },
+      {
+        "value": 0,
+        "label": "Tres veces o más",
+        "short": "3 o más veces"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "Conector de datos entre herramientas",
+    "weight": 1
+  },
+  "Q02": {
+    "id": "Q02",
+    "area": "Comercial",
+    "short": "Seguimiento a cotizaciones y prospectos",
+    "text": "Cuando alguien pide una cotización o propuesta, ¿qué pasa después de enviarla?",
+    "what": "Si existe un seguimiento ordenado hasta que el cliente responde.",
+    "how": "Responda según lo que ocurre habitualmente hoy, no según lo que le gustaría que ocurriera.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Queda registrada y alguien recibe un aviso para volver a contactar al cliente",
+        "short": "Registrado con aviso"
+      },
+      {
+        "value": 1,
+        "label": "Cada persona la anota o la recuerda por su cuenta",
+        "short": "Cada quien por su cuenta"
+      },
+      {
+        "value": 0,
+        "label": "Normalmente no se hace seguimiento",
+        "short": "Sin seguimiento"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "CRM y seguimiento automático de cotizaciones",
+    "weight": 1
+  },
+  "Q03": {
+    "id": "Q03",
+    "area": "Cartera",
+    "short": "Saber cuánto le deben los clientes",
+    "text": "Si hoy le preguntan cuánto dinero le deben sus clientes y desde hace cuántos días, ¿cuánto tarda en responder?",
+    "what": "Qué tan rápido y confiable es conocer el dinero pendiente de cobro.",
+    "how": "Si su negocio cobra siempre de contado y no fía, elija 'Lo veo en minutos'.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Lo veo en minutos",
+        "short": "En minutos"
+      },
+      {
+        "value": 1,
+        "label": "Me toma horas o un día revisar",
+        "short": "Horas o 1 día"
+      },
+      {
+        "value": 0,
+        "label": "No lo sé con exactitud",
+        "short": "No lo sabe"
+      }
+    ],
+    "product_hint": "P2",
+    "module": "Control de cartera y cobranza automática",
+    "weight": 1
+  },
+  "Q04": {
+    "id": "Q04",
+    "area": "Operación",
+    "short": "Evidencia de lo ejecutado en campo o en el servicio",
+    "text": "Cuando el equipo termina un trabajo, visita o entrega, ¿cómo queda la prueba de que se hizo (fotos, firmas, hora, responsable)?",
+    "what": "Si hay un respaldo verificable del trabajo realizado.",
+    "how": "Piense en el último trabajo terminado y dónde podría encontrar hoy su evidencia.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Queda ordenada en un solo lugar",
+        "short": "Un solo lugar"
+      },
+      {
+        "value": 1,
+        "label": "Existe, pero está dispersa (fotos en chats, papeles sueltos)",
+        "short": "Dispersa"
+      },
+      {
+        "value": 0,
+        "label": "No queda ninguna prueba",
+        "short": "Sin prueba"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "App móvil con foto-evidencia (funciona sin internet)",
+    "weight": 1
+  },
+  "Q05": {
+    "id": "Q05",
+    "area": "Abastecimiento",
+    "short": "Aviso antes de quedarse sin materiales o insumos",
+    "text": "¿Cómo se entera de que debe volver a comprar materiales, productos o insumos?",
+    "what": "Si la compra se anticipa o se hace cuando ya hay un problema.",
+    "how": "Responda pensando en lo que más usa su negocio (mercancía, repuestos, materiales o insumos).",
+    "options": [
+      {
+        "value": 2,
+        "label": "Una alerta o revisión periódica me avisa antes de que se acaben",
+        "short": "Alerta previa"
+      },
+      {
+        "value": 1,
+        "label": "Lo noto cuando ya casi se acaban",
+        "short": "Casi agotado"
+      },
+      {
+        "value": 0,
+        "label": "Me entero cuando ya no hay",
+        "short": "Ya agotado"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "Control de inventario y compras con alertas",
+    "weight": 1
+  },
+  "Q06": {
+    "id": "Q06",
+    "area": "Dirección",
+    "short": "Ver ventas y ganancia sin pedir reportes",
+    "text": "¿Con qué rapidez puede ver cuánto vendió y cuánto ganó, aproximadamente, sin pedirle un reporte a nadie?",
+    "what": "Qué tan disponible está la información del negocio para tomar decisiones.",
+    "how": "Elija la opción que describe lo que hace hoy, aunque sea de forma aproximada.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Cuando quiero, desde el celular o el computador",
+        "short": "Cuando quiere"
+      },
+      {
+        "value": 1,
+        "label": "Solo al final de cada mes",
+        "short": "Cada mes"
+      },
+      {
+        "value": 0,
+        "label": "Casi nunca lo sé con claridad",
+        "short": "Sin claridad"
+      }
+    ],
+    "product_hint": "P2",
+    "module": "Tablero gerencial en tiempo real",
+    "weight": 1
+  },
+  "Q07": {
+    "id": "Q07",
+    "area": "Procesos",
+    "short": "Continuidad si falta la persona clave",
+    "text": "Si la persona que mejor conoce la operación falta una semana, ¿qué ocurre?",
+    "what": "Qué tanto depende el negocio de una sola persona.",
+    "how": "Piense en la persona que más sabe de cómo se hacen las cosas y en lo que pasaría si no estuviera.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Otra persona continúa con instrucciones claras",
+        "short": "Continúa otra persona"
+      },
+      {
+        "value": 1,
+        "label": "Se atrasa bastante, pero se logra resolver",
+        "short": "Se atrasa"
+      },
+      {
+        "value": 0,
+        "label": "La operación se detiene",
+        "short": "Se detiene"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "Procedimientos estandarizados y automatización",
+    "weight": 1
+  },
+  "Q08": {
+    "id": "Q08",
+    "area": "Recaudo",
+    "short": "Confirmar y registrar los pagos recibidos",
+    "text": "Cuando un cliente paga por transferencia o aplicación del banco, ¿cómo se confirma y se registra ese pago?",
+    "what": "Cuánto trabajo manual exige confirmar que un pago llegó y quedó registrado.",
+    "how": "Responda según el medio de pago que más se usa en su negocio.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Se concilia casi de forma automática",
+        "short": "Casi automático"
+      },
+      {
+        "value": 1,
+        "label": "Alguien revisa uno a uno y lo registra a mano",
+        "short": "Revisión manual"
+      },
+      {
+        "value": 0,
+        "label": "A veces se pierde o se registra tarde",
+        "short": "Se pierde o tarda"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "Conciliación automática de pagos",
+    "weight": 1
+  },
+  "Q09": {
+    "id": "Q09",
+    "area": "Agenda",
+    "short": "Agenda y recordatorios de citas",
+    "text": "¿Cómo se agendan y se recuerdan las citas o reuniones con los clientes?",
+    "what": "Si las citas se gestionan con orden o se cruzan y se olvidan.",
+    "how": "Piense en la última semana: ¿se cruzó o se olvidó alguna cita?",
+    "options": [
+      {
+        "value": 2,
+        "label": "Hay una agenda con recordatorio automático",
+        "short": "Agenda con recordatorio"
+      },
+      {
+        "value": 1,
+        "label": "Se agenda por chat o llamada y se anota a mano",
+        "short": "Manual"
+      },
+      {
+        "value": 0,
+        "label": "Se cruzan o se olvidan citas con frecuencia",
+        "short": "Se cruzan citas"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "Agenda con recordatorios automáticos",
+    "weight": 1
+  },
+  "Q10": {
+    "id": "Q10",
+    "area": "Clientes",
+    "short": "Historial centralizado de cada cliente",
+    "text": "¿Dónde está la información e historial de cada cliente, paciente o estudiante?",
+    "what": "Si la información de cada persona atendida está en un solo lugar.",
+    "how": "Piense en cómo buscaría hoy el historial de un cliente que atendió hace seis meses.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Centralizada y la puede consultar quien la necesite",
+        "short": "Centralizada"
+      },
+      {
+        "value": 1,
+        "label": "Repartida en varias carpetas, hojas o cuadernos",
+        "short": "Repartida"
+      },
+      {
+        "value": 0,
+        "label": "Casi todo está en la memoria o en papeles sueltos",
+        "short": "En la memoria o papel"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "Expediente digital del cliente",
+    "weight": 1
+  },
+  "Q11": {
+    "id": "Q11",
+    "area": "Proyectos",
+    "short": "Estado de cada proyecto o trabajo",
+    "text": "¿Cómo se sabe en qué estado está cada proyecto o trabajo y cuánto falta para terminarlo?",
+    "what": "Si el avance de los trabajos es visible sin tener que preguntar.",
+    "how": "Piense en un proyecto en curso y cómo averiguaría hoy cuánto lleva de avance.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Hay un tablero o lista actualizada que todos ven",
+        "short": "Tablero actualizado"
+      },
+      {
+        "value": 1,
+        "label": "Hay que preguntarle a cada responsable",
+        "short": "Preguntando a cada uno"
+      },
+      {
+        "value": 0,
+        "label": "Solo se sabe cuando el cliente reclama",
+        "short": "Solo si reclaman"
+      }
+    ],
+    "product_hint": "P2",
+    "module": "Tablero de proyectos y tiempos",
+    "weight": 1
+  },
+  "Q12": {
+    "id": "Q12",
+    "area": "Producción",
+    "short": "Planeación y control de la producción diaria",
+    "text": "¿Cómo se programa y se controla lo que se produce o se prepara cada día?",
+    "what": "Si la producción diaria se planea y se registra o se improvisa.",
+    "how": "Responda según un día normal de trabajo.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Hay un plan diario y se registra lo producido",
+        "short": "Plan y registro"
+      },
+      {
+        "value": 1,
+        "label": "Se organiza hablando y se anota algo",
+        "short": "Verbal con notas"
+      },
+      {
+        "value": 0,
+        "label": "Se improvisa según lo que llegue",
+        "short": "Se improvisa"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "Control de producción y trazabilidad",
+    "weight": 1
+  },
+  "Q13": {
+    "id": "Q13",
+    "area": "Entregas",
+    "short": "Confirmación de entregas o servicios cumplidos",
+    "text": "¿Cómo se controla que cada entrega o servicio se cumplió?",
+    "what": "Si existe constancia de que lo prometido al cliente se entregó.",
+    "how": "Piense en la última entrega o servicio y cómo comprobaría hoy que se cumplió.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Cada entrega se confirma y queda registrada",
+        "short": "Confirmada y registrada"
+      },
+      {
+        "value": 1,
+        "label": "Se confirma por llamada o chat, sin registro formal",
+        "short": "Por llamada o chat"
+      },
+      {
+        "value": 0,
+        "label": "Se sabe solo si el cliente reclama",
+        "short": "Solo si reclaman"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "Seguimiento y confirmación de entregas",
+    "weight": 1
+  },
+  "Q14": {
+    "id": "Q14",
+    "area": "Cobro recurrente",
+    "short": "Cobro de cuotas o mensualidades",
+    "text": "Si cobra una cuota periódica (mensualidad, administración, servicio), ¿cómo se genera y se cobra cada periodo?",
+    "what": "Cuánto trabajo manual exige el cobro de cuotas que se repiten.",
+    "how": "Si no cobra cuotas periódicas, piense en cómo cobra sus servicios más repetidos.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Se genera y se envía casi sola",
+        "short": "Casi automática"
+      },
+      {
+        "value": 1,
+        "label": "Se prepara manualmente cada periodo",
+        "short": "Manual cada periodo"
+      },
+      {
+        "value": 0,
+        "label": "Se cobra de forma irregular",
+        "short": "Irregular"
+      }
+    ],
+    "product_hint": "P3",
+    "module": "Facturación y cobro recurrente automatizado",
+    "weight": 1
+  },
+  "Q15": {
+    "id": "Q15",
+    "area": "Documentos",
+    "short": "Encontrar documentos y soportes",
+    "text": "Cuando necesita un documento anterior (contrato, soporte, acta, informe), ¿cuánto tarda en encontrarlo?",
+    "what": "Qué tan ordenado y accesible está el archivo documental.",
+    "how": "Piense en el último documento que tuvo que buscar.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Minutos: está digitalizado y ordenado",
+        "short": "Minutos"
+      },
+      {
+        "value": 1,
+        "label": "Horas: hay que buscar en varias carpetas",
+        "short": "Horas"
+      },
+      {
+        "value": 0,
+        "label": "A veces no se encuentra",
+        "short": "A veces no aparece"
+      }
+    ],
+    "product_hint": "P1",
+    "module": "Gestión documental digital",
+    "weight": 1
+  }
+}
