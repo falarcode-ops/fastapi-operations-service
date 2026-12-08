@@ -92,22 +92,44 @@ function computeDiagRoiLive() {
 function getDiagRoiHelpInfo(key) {
     const map = {
         segments: {
-            title: 'Grupos de trabajo y nivel salarial',
-            what: 'Permite separar áreas con distinta dedicación o rango salarial sin necesidad de revelar sueldos exactos.',
-            how: 'Elija el rol, indique cuántas personas trabajan en esa función, seleccione el rango mensual aproximado y cuánto tiempo al día dedican a copiar, buscar o digitar datos.',
-            example: '2 auxiliares en rango Menos de $3M (1 hora/día) + 1 coordinador en $3M a $6M (30 min/día).',
+            title: 'Grupos de trabajo',
+            how: 'Agregue un grupo por cada rol o nivel salarial distinto dentro del equipo operativo.',
+            example: '2 auxiliares en Menos de $3M (1 hora/día) + 1 coordinador en $3M a $6M (30 min/día).',
+        },
+        col_role: {
+            title: 'Rol / Especialidad',
+            how: 'Seleccione la función principal que cumplen las personas de este grupo en la operación.',
+            example: 'Operativo / Auxiliar para bodega o producción; Comercial para ventas y cotizaciones.',
+        },
+        col_people: {
+            title: 'Pers. (Cantidad)',
+            how: 'Indique cuántas personas trabajan bajo ese mismo rol y condición en la empresa.',
+            example: 'Si tiene 3 vendedores en ese rango, escriba 3.',
+        },
+        col_salary: {
+            title: 'Rango salarial mensual',
+            how: 'Elija el rango mensual aproximado que recibe cada persona de ese grupo.',
+            example: 'Menos de $3M / mes (1–2 SMLV) para cargos auxiliares o de apoyo.',
+        },
+        col_contract: {
+            title: 'Vinculación',
+            how: 'Elija "Nómina" si tiene contrato laboral con prestaciones, o "Independiente" si trabaja por servicios, honorarios o es socio.',
+            example: 'Empleado con contrato laboral → Nómina · Contratista o socio → Independiente.',
+        },
+        col_daily: {
+            title: 'Repetitivo/día c/u',
+            how: 'Tiempo aproximado al día que CADA persona gasta pasando chats, buscando datos, llenando hojas o corrigiendo registros manuales (sin contar la atención directa al cliente).',
+            example: 'Si cada persona pierde 1 hora al día pasando pedidos de WhatsApp a Excel, elija "1 hora/día".',
         },
         incident_frequency: {
             title: 'Frecuencia de fallas o retrasos',
-            what: 'Qué tan seguido ocurren situaciones evitables como repetir un trabajo, cotizar tarde o perder el rastro de un pedido.',
-            how: 'Piense en un mes normal de trabajo y escoja la frecuencia que más se acerque.',
+            how: 'Piense en un mes normal de trabajo y escoja qué tan seguido ocurren reprocesos, cotizaciones tardías o pedidos embolatados.',
             example: 'Si pasa un par de veces cada quincena, elija "Ocasional (2–4 veces/mes)".',
         },
         incident_impact: {
             title: 'Alcance cuando ocurre una falla',
-            what: 'Qué tanto frena la operación o afecta al cliente cuando sucede alguno de esos errores o demoras.',
-            how: 'Seleccione la consecuencia más habitual en su empresa.',
-            example: 'Si toca corregir entre dos áreas o el cliente espera de más, elija "Retrasa entregas o involucra varias áreas".',
+            how: 'Seleccione la consecuencia más habitual cuando ocurre alguno de esos errores o demoras.',
+            example: 'Si involucra a dos áreas o retrasa entregas al cliente, elija "Retrasa entregas o involucra varias áreas".',
         },
     };
     return map[key] || null;
@@ -129,8 +151,10 @@ function renderDiagRoiCalculator() {
     const root = document.getElementById('diag-roi-container');
     if (!root) return;
     const inp = 'padding:5px 8px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary); font-size:0.78rem; width:100%;';
+    const cols = '1.35fr 0.65fr 1.35fr 0.95fr 1.05fr 28px';
+    const hdr = (txt, key, title) => `<span style="display:inline-flex; align-items:center; gap:3px;"><span>${txt}</span>${diagHelpBtnHtml('roi', key, title)}</span>`;
     const segRows = _diagSegments.map((s, idx) => `
-        <div style="display:grid; grid-template-columns:1.35fr 0.55fr 1.35fr 0.9fr 0.9fr 28px; gap:6px; align-items:center; margin-bottom:6px;">
+        <div style="display:grid; grid-template-columns:${cols}; gap:6px; align-items:center; margin-bottom:6px;">
             <select onchange="updateDiagSeg(${idx},'role',this.value)" style="${inp}">
                 ${ROI_ROLES.map(r => `<option value="${diagEsc(r)}" ${s.role === r ? 'selected' : ''}>${diagEsc(r)}</option>`).join('')}
             </select>
@@ -156,8 +180,13 @@ function renderDiagRoiCalculator() {
                 </span>
                 <button type="button" class="btn-secondary btn-compact" onclick="addDiagSeg()" style="font-size:0.74rem; padding:3px 9px;">+ Agregar otro grupo</button>
             </div>
-            <div style="display:grid; grid-template-columns:1.35fr 0.55fr 1.35fr 0.9fr 0.9fr 28px; gap:6px; font-size:0.68rem; color:var(--text-muted); margin-bottom:4px; padding:0 2px;">
-                <span>Rol / Especialidad</span><span>Pers.</span><span>Rango salarial mensual</span><span>Vinculación</span><span>Repetitivo/día c/u</span><span></span>
+            <div style="display:grid; grid-template-columns:${cols}; gap:6px; font-size:0.68rem; color:var(--text-muted); margin-bottom:4px; padding:0 2px; align-items:center;">
+                ${hdr('Rol / Especialidad', 'col_role', 'Rol o especialidad')}
+                ${hdr('Pers.', 'col_people', 'Cantidad de personas')}
+                ${hdr('Rango salarial', 'col_salary', 'Rango salarial mensual')}
+                ${hdr('Vinculación', 'col_contract', 'Tipo de vinculación')}
+                ${hdr('Repetitivo/día c/u', 'col_daily', 'Tiempo repetitivo diario')}
+                <span></span>
             </div>
             ${segRows}
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-top:10px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.2);">

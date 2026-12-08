@@ -483,7 +483,7 @@ def get_system_config():
         "company_name": "CORALIS-PS - Servicios Profesionales",
         "crm_name": "CORALIS-PS",
         "currency": "COP",
-        "version": "1.7.46",
+        "version": "1.7.47",
     }
     with get_db() as db:
         with db.cursor() as cur:
