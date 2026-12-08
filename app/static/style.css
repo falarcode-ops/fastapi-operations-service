@@ -3855,6 +3855,18 @@ body.logged-in .login-wrapper {
     filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.6));
 }
 
+.diag-help-btn {
+    opacity: 0.78;
+    pointer-events: auto;
+    color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.diag-help-btn:hover {
+    opacity: 1;
+    color: #7dd3fc;
+}
+
 .social-help-popover {
     position: fixed;
     z-index: 10600;
