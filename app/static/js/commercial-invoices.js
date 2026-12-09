@@ -49,6 +49,9 @@ async function loadInvoices() {
                         <button class="action-icon-btn" onclick="toggleInvoiceStatus(${inv.id}, '${nextStatus}')" data-tip="${toggleLabel}" title="${toggleLabel}" style="color:${isPaid ? '#f59e0b' : '#10b981'};">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </button>
+                        ${!isPaid ? `<button class="action-icon-btn" onclick="deleteInvoiceRecord(${inv.id}, '${inv.invoice_number || ('CC-' + inv.id)}')" data-tip="Eliminar Cuenta de Cobro" title="Eliminar Cuenta de Cobro" style="color:#f87171;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                        </button>` : ''}
                     </div>
                 </td>
             </tr>`;
@@ -75,5 +78,18 @@ async function toggleInvoiceStatus(id, newStatus) {
         await loadInvoices();
     } catch (err) {
         alert(err.message || 'Error al actualizar estado.');
+    }
+}
+
+async function deleteInvoiceRecord(id, invNum) {
+    if (!confirm(`¿Eliminar definitivamente la Cuenta de Cobro ${invNum}?`)) return;
+    try {
+        const res = await fetch(`${CMR_API}/invoices/${id}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'No se pudo eliminar la cuenta de cobro');
+        if (typeof showToast === 'function') showToast(`Cuenta ${invNum} eliminada`, 'success');
+        await loadInvoices();
+    } catch (err) {
+        alert(err.message || 'Error al eliminar cuenta de cobro.');
     }
 }

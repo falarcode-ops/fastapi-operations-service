@@ -153,3 +153,21 @@ def update_invoice_status(invoice_id: int, payload: Dict[str, Any]):
                 raise HTTPException(status_code=404, detail="Cuenta de cobro no encontrada.")
             db.commit()
             return dict(row)
+
+
+# ── 5. ELIMINACIÓN SEGURA DE CUENTA DE COBRO NO PAGADA ───────
+@router.delete("/v1/sgsst/commercial/invoices/{invoice_id}")
+@router.delete("/sgsst/commercial/invoices/{invoice_id}")
+@router.delete("/v1/commercial/invoices/{invoice_id}")
+def delete_invoice(invoice_id: int):
+    with get_db() as db:
+        with db.cursor() as cur:
+            cur.execute("SELECT id, invoice_number, status FROM invoices WHERE id = %s;", (invoice_id,))
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Cuenta de cobro no encontrada.")
+            if str(row.get("status") or "").upper() == "PAGADA":
+                raise HTTPException(status_code=400, detail="No se puede eliminar una cuenta de cobro ya marcada como PAGADA.")
+            cur.execute("DELETE FROM invoices WHERE id = %s;", (invoice_id,))
+            db.commit()
+            return {"status": "deleted", "id": invoice_id, "invoice_number": row.get("invoice_number")}
