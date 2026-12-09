@@ -49,8 +49,40 @@ function renderDiagnosticFlowPreview() {
 function updateDiagNode(idx, field, val) {
     if (_diagNodes[idx]) {
         _diagNodes[idx][field] = val;
+        if (field === 'tool') _diagNodes[idx]._manualTool = true;
+        if (field === 'status') _diagNodes[idx]._manualStatus = true;
         renderDiagnosticFlowPreview();
     }
+}
+
+function syncAutoDiagNodes() {
+    if (!_diagNodes.length) return;
+    const tools = Array.from(document.querySelectorAll('input[name="diag-tools-chk"]:checked')).map(c => c.value.toLowerCase()).join(', ');
+    const hasPapel = tools.includes('papel'), hasChat = tools.includes('chat');
+    const hasExcel = tools.includes('cálculo') || tools.includes('excel'), hasConta = tools.includes('contable');
+    const areaVal = {};
+    (_diagCurrentSector?.questions || []).forEach(q => {
+        const ck = document.querySelector(`input[name="dq_${q.id}"]:checked`);
+        if (ck) areaVal[(q.area || '').toLowerCase()] = parseInt(ck.value, 10);
+    });
+    const pickTool = nl => {
+        if (/campo|operac|obra|registro|manten|ruta/.test(nl)) return (hasPapel || hasChat) ? 'Papel / Chat' : (hasExcel ? 'Excel / Manual' : 'Manual');
+        if (/factur|recaud|cobro|concil|carter/.test(nl)) return (hasConta && hasExcel) ? 'Contable + Excel' : (hasConta ? 'Soft. Contable' : (hasExcel ? 'Excel / Chat' : 'Manual / Chat'));
+        if (/material|invent|insum|repuest|bodega/.test(nl)) return (hasExcel && hasPapel) ? 'Excel / Papel' : (hasExcel ? 'Hoja de cálculo' : 'Papel / Manual');
+        if (/direc|gerenc|junta/.test(nl)) return hasExcel ? 'Excel / Reportes' : (hasConta ? 'Contable / Manual' : 'Cierre manual');
+        return (hasChat && hasExcel) ? 'Chat / Excel' : (hasChat ? 'WhatsApp / Chat' : (hasExcel ? 'Hoja de cálculo' : 'Manual'));
+    };
+    const areaMap = [[/campo|operac|registro/, 'operación'], [/material|invent|insum|repuest/, 'abastecimiento'], [/direc|gerenc|junta/, 'dirección'], [/recaud|concil/, 'recaudo'], [/factur|cobro/, 'cobro recurrente'], [/carter|padrón/, 'cartera'], [/cotiz|captac|comerc/, 'comercial']];
+    let changed = false;
+    _diagNodes.forEach(n => {
+        const nl = (n.name || '').toLowerCase();
+        if (!n._manualTool) { n.tool = pickTool(nl); changed = true; }
+        if (!n._manualStatus) {
+            const match = areaMap.find(([re, ar]) => re.test(nl) && ar in areaVal);
+            if (match) { const v = areaVal[match[1]]; n.status = v === 0 ? 'CRITICO' : (v === 2 ? 'FLUIDO' : 'FRICCION'); changed = true; }
+        }
+    });
+    if (changed) renderDiagnosticFlowBuilder();
 }
 
 function addDiagNode() {
@@ -113,7 +145,7 @@ async function submitOperationalDiagnostic(event) {
     event.preventDefault();
     const payload = collectDiagnosticForm();
     if (!payload) return;
-    payload.process_nodes = _diagNodes.map(n => ({ ...n }));
+    payload.process_nodes = _diagNodes.map(({ name, tool, status, solution }) => ({ name, tool, status, solution }));
     payload.notes = (document.getElementById('diag-notes')?.value || '').trim();
     try {
         const res = await fetch(`${CMR_API}/diagnostics`, {

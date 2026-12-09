@@ -141,3 +141,55 @@ def compute_chaos_roi(payload: Dict[str, Any], maturity_pct: float = 40.0) -> Di
         "monthly_leak_cop": leak_cost,
         "total_chaos_cost_month": total_chaos,
     }
+
+
+def infer_process_nodes(
+    nodes: List[Dict[str, Any]],
+    current_tools: str,
+    audit: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Completa nodos con herramienta/estado inferidos desde herramientas y auditoría si siguen 'Por definir'."""
+    t = (current_tools or "").lower()
+    has_papel, has_chat, has_excel, has_conta = "papel" in t, "chat" in t, ("cálculo" in t or "excel" in t), "contable" in t
+    area_val = {str(a.get("area") or "").lower(): int(a.get("value", 1)) for a in (audit or [])}
+
+    def _pick_tool(name_l: str) -> str:
+        if any(k in name_l for k in ("campo", "operac", "obra", "registro", "manten", "ruta")):
+            return "Papel / Chat" if (has_papel or has_chat) else ("Excel / Manual" if has_excel else "Manual")
+        if any(k in name_l for k in ("factur", "recaud", "cobro", "concil", "carter")):
+            if has_conta and has_excel:
+                return "Contable + Excel"
+            return "Soft. Contable" if has_conta else ("Excel / Chat" if has_excel else "Manual / Chat")
+        if any(k in name_l for k in ("material", "invent", "insum", "repuest", "bodega")):
+            return "Excel / Papel" if (has_excel and has_papel) else ("Hoja de cálculo" if has_excel else "Papel / Manual")
+        if any(k in name_l for k in ("direc", "gerenc", "junta")):
+            return "Excel / Reportes" if has_excel else ("Contable / Manual" if has_conta else "Cierre manual")
+        return "Chat / Excel" if (has_chat and has_excel) else ("WhatsApp / Chat" if has_chat else ("Hoja de cálculo" if has_excel else "Manual"))
+
+    def _pick_status(name_l: str) -> str:
+        rules = [
+            (("campo", "operac", "registro"), "operación"),
+            (("material", "invent", "insum", "repuest"), "abastecimiento"),
+            (("direc", "gerenc", "junta"), "dirección"),
+            (("recaud", "concil"), "recaudo"),
+            (("factur", "cobro"), "cobro recurrente"),
+            (("carter", "padrón"), "cartera"),
+            (("cotiz", "captac", "comerc"), "comercial"),
+        ]
+        for keys, area in rules:
+            if any(k in name_l for k in keys) and area in area_val:
+                v = area_val[area]
+                return "CRITICO" if v == 0 else ("FLUIDO" if v == 2 else "FRICCION")
+        return "FRICCION"
+
+    out: List[Dict[str, Any]] = []
+    for n in (nodes or []):
+        item = dict(n)
+        nl = str(item.get("name") or "").lower()
+        cur_tool = str(item.get("tool") or "").strip()
+        if not cur_tool or cur_tool.lower() == "por definir":
+            item["tool"] = _pick_tool(nl)
+            if str(item.get("status") or "").upper() in ("", "FRICCION"):
+                item["status"] = _pick_status(nl)
+        out.append(item)
+    return out

@@ -136,9 +136,10 @@ def _render_roi_breakdown(pdf: FPDF, roi_model: Dict[str, Any]) -> None:
             pdf.cell(vw, 4.2, clean_latin1(vtxt), border=1, fill=True, align=va, **kw)
     if leak > 0 or copq.get("mode") == "operational_proxy":
         if copq.get("mode") == "operational_proxy":
-            f_lbl = copq.get("incident_frequency_label") or "Ocasional"
-            i_lbl = copq.get("incident_impact_label") or "Impacto operativo"
-            leak_desc = f" Fugas por fallas y reprocesos ({f_lbl} · {i_lbl})"[:86]
+            f_raw = str(copq.get("incident_frequency_label") or "Ocasional")
+            f_short = f_raw.split("(")[0].strip() or f_raw
+            i_lbl = str(copq.get("incident_impact_label") or "Impacto operativo")
+            leak_desc = f" Fugas operativas ({f_short} · {i_lbl})"
         else:
             leak_desc = " Fugas operativas, reprocesos y oportunidades perdidas al mes"
         pdf.set_fill_color(254, 247, 245)
@@ -266,7 +267,9 @@ def generate_diagnostic_pdf(diag: Dict[str, Any], config: Optional[Dict[str, Any
         pdf.multi_cell(140, 3.8, clean_latin1(step_desc))
 
     # PÁGINA 2: MAPA VECTORIAL DE FLUJO DE PROCESOS Y SOLUCIONES MODULARES
-    process_nodes = scores.get("_process_nodes") or DEFAULT_PROCESS_NODES
+    from app.services.diagnostic_roi_calculator import infer_process_nodes
+    raw_nodes = scores.get("_process_nodes") or DEFAULT_PROCESS_NODES
+    process_nodes = infer_process_nodes(raw_nodes, diag.get("current_tools") or "", scores.get("_audit") or [])
     render_process_flow_section(pdf, process_nodes)
 
     # FIRMA

@@ -418,5 +418,33 @@
     "product_hint": "P1",
     "module": "Gestión documental digital",
     "weight": 1
+  },
+  "Q16": {
+    "id": "Q16",
+    "area": "Dirección",
+    "short": "Ver recaudo y balance sin pedir reportes",
+    "text": "¿Con qué rapidez puede ver cuánto se ha recaudado, cuánto falta por cobrar y el saldo disponible, sin pedirle un reporte a nadie?",
+    "what": "Qué tan disponible está la información financiera y de recaudo para la junta o administración.",
+    "how": "Elija la opción que describe cómo consultan hoy el balance real de la entidad.",
+    "options": [
+      {
+        "value": 2,
+        "label": "Cuando se requiere, desde el celular o el computador",
+        "short": "En tiempo real"
+      },
+      {
+        "value": 1,
+        "label": "Solo al cierre de cada mes o asamblea",
+        "short": "Cada mes"
+      },
+      {
+        "value": 0,
+        "label": "Casi nunca se tiene claridad al día",
+        "short": "Sin claridad"
+      }
+    ],
+    "product_hint": "P2",
+    "module": "Tablero directivo y financiero en tiempo real",
+    "weight": 1
   }
 }

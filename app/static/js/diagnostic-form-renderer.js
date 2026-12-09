@@ -107,7 +107,7 @@ function diagFieldHtml(f) {
         const opts = (_diagCatalog.sectors || []).map(s => `<option value="${s.id}">${diagEsc(s.label)}</option>`).join('');
         input = `<select id="${f.dom_id}" required onchange="onDiagSectorChange(this.value)" style="${DIAG_INPUT_STYLE}"><option value="">Seleccione el rubro…</option>${opts}</select>`;
     } else if (f.type === 'checks') {
-        input = `<div id="${f.dom_id}" style="display:flex; flex-wrap:wrap; gap:6px 14px; padding:4px 0;">${(f.options || []).map(o => `<label style="font-size:0.78rem; display:flex; gap:5px; align-items:center;"><input type="checkbox" name="${f.dom_id}-chk" value="${diagEsc(o)}"> ${diagEsc(o)}</label>`).join('')}</div>`;
+        input = `<div id="${f.dom_id}" style="display:flex; flex-wrap:wrap; gap:6px 14px; padding:4px 0;">${(f.options || []).map(o => `<label style="font-size:0.78rem; display:flex; gap:5px; align-items:center;"><input type="checkbox" name="${f.dom_id}-chk" value="${diagEsc(o)}" onchange="if(typeof syncAutoDiagNodes==='function')syncAutoDiagNodes()"> ${diagEsc(o)}</label>`).join('')}</div>`;
     }
     const wide = f.type === 'checks' ? 'grid-column:1 / -1;' : '';
     return `<div style="${wide}">
@@ -143,7 +143,7 @@ function renderDiagnosticQuestions() {
                 ${diagHelpBtnHtml('question', q.id, `Pregunta ${i + 1}`)}
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
-                ${q.options.map(o => `<label style="font-size:0.79rem; display:flex; gap:7px; align-items:flex-start; cursor:pointer;"><input type="radio" name="dq_${q.id}" value="${o.value}" onchange="if(typeof _renderRoiSummary==='function')_renderRoiSummary()" style="margin-top:3px;"> <span>${diagEsc(o.label)}</span></label>`).join('')}
+                ${q.options.map(o => `<label style="font-size:0.79rem; display:flex; gap:7px; align-items:flex-start; cursor:pointer;"><input type="radio" name="dq_${q.id}" value="${o.value}" onchange="if(typeof _renderRoiSummary==='function')_renderRoiSummary(); if(typeof syncAutoDiagNodes==='function')syncAutoDiagNodes();" style="margin-top:3px;"> <span>${diagEsc(o.label)}</span></label>`).join('')}
             </div>
         </div>`).join('');
 }
@@ -162,7 +162,7 @@ async function onDiagSectorChange(sectorId) {
         _diagCurrentSector = await res.json();
         renderDiagnosticQuestions();
         _diagNodes = (_diagCurrentSector.nodes || []).map(n => ({ ...n }));
-        renderDiagnosticFlowBuilder();
+        if (typeof syncAutoDiagNodes === 'function') syncAutoDiagNodes(); else renderDiagnosticFlowBuilder();
     } catch (err) {
         console.error(err);
         alert('No se pudieron cargar las preguntas del rubro seleccionado.');

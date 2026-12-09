@@ -5,7 +5,7 @@ from app.database import get_db
 from app.services.diagnostic_catalog import get_fields, get_sector, list_sectors
 from app.services.diagnostic_flow_pdf import DEFAULT_PROCESS_NODES
 from app.services.diagnostic_pdf_generator import generate_diagnostic_pdf
-from app.services.diagnostic_roi_calculator import compute_chaos_roi
+from app.services.diagnostic_roi_calculator import compute_chaos_roi, infer_process_nodes
 
 router = APIRouter(tags=["Diagnóstico Operativo MiPymes (15 min)"])
 
@@ -110,6 +110,8 @@ def create_diagnostic(payload: Dict[str, Any]):
     answers = payload.get("answers") or {}
     maturity_pct, bottleneck, product, audit = _evaluate(sector, answers)
     roi = compute_chaos_roi(payload, maturity_pct=maturity_pct)
+    raw_nodes = payload.get("process_nodes") or sector["nodes"] or DEFAULT_PROCESS_NODES
+    clean_nodes = infer_process_nodes(raw_nodes, payload.get("current_tools") or "", audit)
     scores = {
         "answers": answers,
         "_sector_id": sector["id"],
@@ -119,7 +121,7 @@ def create_diagnostic(payload: Dict[str, Any]):
         "_rework_cost_month": roi["rework_cost_month"],
         "_total_chaos_cost_month": roi["total_chaos_cost_month"],
         "_roi_model": roi,
-        "_process_nodes": payload.get("process_nodes") or sector["nodes"] or DEFAULT_PROCESS_NODES,
+        "_process_nodes": clean_nodes,
     }
 
     with get_db() as db:
