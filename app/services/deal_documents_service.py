@@ -32,7 +32,7 @@ DEFAULT_OFFER_CONDITIONS: List[Dict[str, str]] = [
     {"title": "Pruebas Setup, Aceptacion & No Retracto (Ley 527/1999)", "body": "Prueba de 15 dias habiles tras despliegue. Sin objeciones criticas escritas opera aceptacion tacita y pago saldo Setup en 5 dias calendario. En desarrollo B2B a medida iniciado no aplica retracto (Art. 47 Ley 1480/2011) ni devolucion del anticipo por desistimiento o no uso."},
     {"title": "SLA & Limites por Redes Rurales", "body": "Atencion prioritaria < 4h habiles en incidentes criticos y < 24h habiles en soporte general. Se exime responsabilidad por caidas de operadores moviles rurales, energia local o APIs externas (Alegra, Telegram, VPS/IA)."},
     {"title": "Veracidad de Datos Migrados", "body": "La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente."},
-    {"title": "Permanencia & Clausula Penal", "body": "Permanencia de 36 meses desde la Puesta en Marcha, vinculante a directivas sucesoras. La terminacion anticipada sin justa causa exige restituir el subsidio comercial del Setup ($5.700.000 COP = $8.5M plena menos $2.8M pactado) y clausula penal del 50% de mensualidades restantes (Art. 1592 y 1601 C.C.)."},
+    {"title": "Permanencia & Clausula Penal", "body": "Permanencia de 36 meses desde la Puesta en Marcha, vinculante a directivas sucesoras. La terminacion anticipada sin justa causa exige restituir el subsidio comercial del Setup ($5.700.000 COP = $8.5M plena menos $2.8M pactado) y clausula penal del 50% de mensualidades restantes (Art. 1592 y 1601 C.C.). Ante fuerza mayor definitiva, incapacidad o deceso del consultor (Arts. 64 y 2062 C.C.) termina sin multa con respaldo abierto de datos."},
 ]
 
 

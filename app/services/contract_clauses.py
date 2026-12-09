@@ -161,12 +161,15 @@ def build_contract_clauses(
             "Asamblea o Revisor Fiscal. Ninguna administración futura podrá exigir requisitos documentales, pólizas o auditorías no pactadas aquí como condición de pago.",
         ),
         (
-            "CLÁUSULA VIGÉSIMA SEGUNDA — REAJUSTE ANUAL (IPC), PRÓRROGA Y TERMINACIÓN",
+            "CLÁUSULA VIGÉSIMA SEGUNDA — REAJUSTE (IPC), PRÓRROGA, TERMINACIÓN Y FUERZA MAYOR PERSONAL",
             "El canon mensual ($490.000 COP) permanecerá congelado durante los primeros 12 meses de servicio; del mes 13 en adelante se reajustará anualmente según el "
             "IPC certificado por el DANE. Vencidos los 36 meses iniciales, se prorrogará por periodos de 12 meses salvo aviso escrito con 60 días calendario de antelación. "
             "La mora mayor a 30 días faculta la terminación por EL CONTRATISTA y exigibilidad de saldos/penalidad. Terminado el convenio por cualquier causa, "
             "EL CONTRATISTA mantendrá habilitado el módulo de exportación autónoma durante treinta (30) días calendario para respaldo final incondicional, vencidos "
-            "los cuales ejecutará la purga definitiva del servidor (Art. 2.2.2.25.5.2 Decreto 1074/2015). Extracciones asistidas por fuera de la herramienta estándar se cotizarán aparte.",
+            "los cuales ejecutará la purga definitiva del servidor (Art. 2.2.2.25.5.2 Decreto 1074/2015). Extracciones asistidas por fuera de la herramienta estándar se cotizarán aparte. "
+            "Ante fuerza mayor prolongada (>30 días), incapacidad definitiva o fallecimiento del CONTRATISTA persona natural (Arts. 64 y 2062 C.C.), el contrato terminará "
+            "de pleno derecho sin culpa, indemnización ni penalidad para las partes o herederos, cesando cánones futuros (liquidándose solo avance si ocurre en Setup pre-UAT) "
+            "y garantizándose al CONTRATANTE acceso de descarga o entrega de su respaldo abierto (SQL/CSV/XLSX) por 30 días sin cesión de código fuente.",
         ),
         (
             "CLÁUSULA VIGÉSIMA TERCERA — NATURALEZA CIVIL/COMERCIAL, PRELACIÓN Y SOLUCIÓN DE CONTROVERSIAS (LEY 2220/2022)",
