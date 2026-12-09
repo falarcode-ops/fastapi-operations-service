@@ -132,9 +132,9 @@ def build_default_doc(doc_type: str, prop: Dict[str, Any], cust: Dict[str, Any],
                 {"title": "Hito Go-Live y Pagos", "detail": "Con la aceptación expresa, tácita (día hábil 15) o uso real: (1) pago saldo 50% Setup ($1.400.000 COP) en 5 días calendario; (2) inicio 1a mensualidad ($490.000 COP/mes) y conteo de 36 meses."},
             ],
             "closing_text": (
-                f"En constancia de lo anterior y ratificando la plena vigencia del Contrato CTR-{prop_num} (incluidas propiedad intelectual, dominio/hosting a "
-                f"cargo del contratante, ciberseguridad como obligación de medios, Ley 1581/2012, Ley 527/1999, DSE Res. 000167/2021, dependencia de API "
-                f"de terceros, intangibilidad ante cambios de junta y permanencia de 36 meses desde Puesta en Marcha), firman dos ejemplares."
+                f"En constancia de lo anterior y ratificando la vigencia del Contrato CTR-{prop_num} (propiedad intelectual, dominio/hosting del "
+                f"contratante, obligación de medios, Ley 1581/2012, Ley 527/1999, Decreto 2364/2012, DSE Res. 000167/2021, API terceros, intangibilidad "
+                f"y permanencia de 36 meses), firman dos ejemplares físicos o electrónicos válidos conforme al Art. 244 CGP."
             ),
         }
 

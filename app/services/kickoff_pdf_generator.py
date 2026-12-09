@@ -168,10 +168,9 @@ def generate_kickoff_pdf(
     pdf.set_font("Helvetica", "I", 7.3)
     pdf.set_text_color(60, 65, 75)
     closing_txt = ovr.get("closing_text") or (
-        f"En constancia de lo anterior y ratificando la plena vigencia del Contrato {contract_num} (incluidas sus cláusulas de propiedad intelectual, "
-        f"dominio/hosting a cargo del contratante, ciberseguridad como obligación de medios, Ley 1581/2012, Ley 527/1999, DSE Res. 000167/2021, "
-        f"dependencia de API de terceros, intangibilidad ante cambios de administración y permanencia de 36 meses desde Puesta en Marcha), las partes firman "
-        f"en dos (2) ejemplares de igual valor probatorio."
+        f"En constancia de lo anterior y ratificando la vigencia del Contrato {contract_num} (propiedad intelectual, dominio/hosting del "
+        f"contratante, obligación de medios, Ley 1581/2012, Ley 527/1999, Decreto 2364/2012, DSE Res. 000167/2021, API terceros, intangibilidad "
+        f"y permanencia de 36 meses), firman dos ejemplares físicos o electrónicos válidos conforme al Art. 244 CGP."
     )
     pdf.multi_cell(178, 3.5, clean_latin1(closing_txt))
 

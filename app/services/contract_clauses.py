@@ -166,9 +166,11 @@ def build_contract_clauses(
             "luego mediante conciliación extrajudicial en derecho conforme a la Ley 2220 de 2022 antes de acudir a la jurisdicción ordinaria.",
         ),
         (
-            "CLÁUSULA VIGÉSIMA CUARTA — DOMICILIO CONTRACTUAL Y NOTIFICACIONES ELECTRÓNICAS",
+            "CLÁUSULA VIGÉSIMA CUARTA — DOMICILIO, NOTIFICACIONES Y VALIDEZ DE FIRMA FÍSICA Y ELECTRÓNICA",
             f"Domicilio contractual: {city}. Notificaciones Contratante: {address} · {email} · {phone}. Notificaciones Contratista: {consultant_city} · "
-            f"{consultant_email} · {consultant_phone}. Las comunicaciones enviadas a estos correos tendrán plena validez conforme a la Ley 527 de 1999. Se firma en dos ejemplares.",
+            f"{consultant_email} · {consultant_phone}. Las comunicaciones cursadas por estos canales tendrán plena validez conforme a la Ley 527 de 1999. Las partes "
+            f"aceptan expresamente que este contrato y sus anexos podrán suscribirse válidamente mediante firma manuscrita en dos ejemplares o mediante firma electrónica "
+            f"o digitalizada (incluida estampa gráfica) remitida desde los correos o líneas oficiales aquí declarados (Decreto 2364 de 2012, Decreto 1074 de 2015 y Art. 244 CGP).",
         ),
     ]
 
