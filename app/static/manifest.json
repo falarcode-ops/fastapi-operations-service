@@ -1,22 +1,25 @@
 {
-  "name": "Coralis CRM",
-  "short_name": "Coralis",
-  "description": "Dashboard de Administración del CRM Coralis by AlaCor",
-  "start_url": "index.html",
+  "id": "/coralis-ps",
+  "name": "CORALIS-PS",
+  "short_name": "CORALIS-PS",
+  "description": "CORALIS-PS — CRM y Gestión de Servicios Profesionales | Ing. Fabián Alarcón",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#090d16",
-  "theme_color": "#00f2fe",
+  "theme_color": "#10b981",
   "orientation": "any",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-ps-192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-ps-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
     }
   ]
 }
