@@ -120,7 +120,7 @@ def build_default_doc(doc_type: str, prop: Dict[str, Any], cust: Dict[str, Any],
                 f"del 50% ($1.400.000 COP, Cuenta de Cobro CC-2026-001); y (c) la entrega de los insumos iniciales listados en el numeral 3."
             ),
             "checklist": [
-                {"item": "Catastro de Suscriptores y Saldos Históricos Depurados", "desc": "Hojas de cálculo/BD validadas por el Acueducto (Cláusula 13a).", "status": "[  ] Entregado"},
+                {"item": "Catastro de Suscriptores y Saldos Depurados", "desc": "Hojas de cálculo/BD validadas por el Acueducto (Cláusula 13a).", "status": "[  ] Entregado"},
                 {"item": "Acceso y Token API de Software Contable ALEGRA", "desc": "Plan activo con API gestionado por el cliente (Cláusula 20a).", "status": "[  ] Entregado"},
                 {"item": "Dominio Web Institucional y Hosting de Página Web", "desc": "Adquiridos y costeados por el cliente (Cláusula 4a).", "status": "[  ] Entregado"},
                 {"item": "Designación de 4 Enlaces Operativos y Canales", "desc": "Junta, Contadora, Analista Admin. y Fontanero (Telegram/Correo).", "status": "[  ] Entregado"},

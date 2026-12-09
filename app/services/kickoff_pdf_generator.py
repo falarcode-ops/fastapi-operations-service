@@ -3,7 +3,7 @@ from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
-from app.services.pdf_layout_helpers import draw_info_table
+from app.services.pdf_layout_helpers import draw_info_table, draw_signature_validity_note
 
 
 class KickoffActPdf(FPDF):
@@ -121,7 +121,7 @@ def generate_kickoff_pdf(
 
     raw_chk = ovr.get("checklist")
     checklist = [(c.get("item", ""), c.get("desc", ""), c.get("status", "[  ] Entregado")) for c in raw_chk] if isinstance(raw_chk, list) and raw_chk else [
-        ("Catastro de Suscriptores y Saldos Históricos Depurados", "Hojas de cálculo/BD validadas por el Acueducto (Cláusula 13a).", "[  ] Entregado"),
+        ("Catastro de Suscriptores y Saldos Depurados", "Hojas de cálculo/BD validadas por el Acueducto (Cláusula 13a).", "[  ] Entregado"),
         ("Acceso y Token API de Software Contable ALEGRA", "Plan activo con API gestionado por el cliente (Cláusula 20a).", "[  ] Entregado"),
         ("Dominio Web Institucional y Hosting de Página Web", "Adquiridos y costeados por el cliente (Cláusula 4a).", "[  ] Entregado"),
         ("Designación de 4 Enlaces Operativos y Canales", "Junta, Contadora, Analista Admin. y Fontanero (Telegram/Correo).", "[  ] Entregado"),
@@ -202,5 +202,7 @@ def generate_kickoff_pdf(
     pdf.cell(74, 4, clean_latin1(c_name.upper()), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(104, y_sig + 26.5)
     pdf.cell(74, 3.5, clean_latin1(f"{doc_display} · {c_prof}"), align="C")
+
+    draw_signature_validity_note(pdf, width=178.0, x=16.0, y=max(pdf.get_y() + 4.5, y_sig + 30.8))
 
     return bytes(pdf.output())

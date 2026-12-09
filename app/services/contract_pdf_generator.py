@@ -4,7 +4,7 @@ from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
 from app.services.contract_clauses import build_contract_clauses, build_contract_glossary
-from app.services.pdf_layout_helpers import draw_info_table
+from app.services.pdf_layout_helpers import draw_info_table, draw_signature_validity_note
 
 class CoralisContractPdf(FPDF):
     def __init__(self, contract_num: str = "CTR-PROP-2026-001", consultant_footer: str = "", platform_name: str = "HIDRION"):
@@ -187,5 +187,7 @@ def generate_contract_pdf(
     pdf.cell(74, 4, clean_latin1(f"{c_name.upper()}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_xy(104, y_sig + 26.5)
     pdf.cell(74, 3.5, clean_latin1(f"{doc_display} · {c_prof}"), align="C")
+
+    draw_signature_validity_note(pdf, width=178.0, x=16.0, y=max(pdf.get_y() + 4.5, y_sig + 31.0))
 
     return bytes(pdf.output())
