@@ -130,9 +130,14 @@ def build_contract_clauses(
             "de phishing, contraseñas compartidas/débiles, equipos locales con malware/software no licenciado o uso indebido por personal del CONTRATANTE.",
         ),
         (
-            "CLÁUSULA DÉCIMA SÉPTIMA — EXCLUSIÓN DE PÓLIZAS, CERTIFICACIONES Y AUDITORÍAS EXTERNAS",
-            "El contrato no exige ni incluye constitución de pólizas de seguros (cumplimiento, calidad o ciberseguro), certificaciones internacionales (ISO 27001, SOC 2), "
-            "auditorías externas ni pruebas de penetración. Si EL CONTRATANTE las requiriese a futuro, asumirá su costo directo mediante Otro Sí.",
+            "CLÁUSULA DÉCIMA SÉPTIMA — EXCLUSIÓN DE PÓLIZAS, HOMOLOGACIONES, AUDITORÍAS Y REQUERIMIENTOS DE AUTORIDAD",
+            f"El contrato no exige ni incluye constitución de pólizas (cumplimiento o ciberseguro), certificaciones (ISO 27001, SOC 2), auditorías externas, "
+            f"pruebas de penetración ni habilitaciones regulatorias especiales (como Proveedor Tecnológico DIAN u homologaciones sectoriales), pues la facturación/DSE "
+            f"tributaria descansa en el software contable ALEGRA contratado por EL CONTRATANTE; exigencias externas de esta índole no constituyen incumplimiento ni "
+            f"justa causa de terminación anticipada sin restituciones y solo se atenderán mediante Otro Sí costeado por EL CONTRATANTE. El código fuente constituye "
+            f"secreto empresarial protegido (Decisión Andina 486 Art. 260) no exigible por terceros. Ante mandato firme de autoridad competente (DIAN, SSPD, SIC o juez) "
+            f"dirigido al CONTRATISTA como Encargado, se entregarán exclusivamente los datos del CONTRATANTE en formato abierto (SQL/CSV/XLSX), notificándole "
+            f"previamente salvo reserva legal.",
         ),
         (
             "CLÁUSULA DÉCIMA OCTAVA — DESARROLLO ASISTIDO POR IA, MINIMIZACIÓN DE DATOS Y LLMs EXTERNOS",
