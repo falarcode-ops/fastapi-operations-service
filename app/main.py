@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat, commercial_catalog, commercial_performance, commercial_offers, invoices, diagnostics, social_compat, deal_documents
+from app.routers import auth, customers, proposals, commercial_logs, social_publisher, leads, compat, commercial_catalog, commercial_performance, commercial_offers, invoices, diagnostics, social_compat, deal_documents, deal_email
 
 app = FastAPI(
     title="CORALIS-PS - Professional Services",
@@ -56,6 +56,8 @@ app.include_router(commercial_offers.router, prefix="/api")
 app.include_router(commercial_offers.router, prefix="/api/v1")
 app.include_router(deal_documents.router, prefix="/api")
 app.include_router(deal_documents.router, prefix="/api/v1")
+app.include_router(deal_email.router, prefix="/api")
+app.include_router(deal_email.router, prefix="/api/v1")
 app.include_router(invoices.router, prefix="/api")
 app.include_router(invoices.router, prefix="/api/v1")
 app.include_router(diagnostics.router, prefix="/api")

@@ -43,7 +43,8 @@ function _ensureDocModal() {
             <div id="doc-ed-body" class="modal-body" style="padding:16px 18px; overflow-y:auto; flex:1; display:block;"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 18px; border-top:1px solid var(--border-color); background:rgba(15,23,42,0.65); flex-wrap:wrap;">
                 <button type="button" class="btn-secondary btn-compact" onclick="resetActiveDealDoc()" style="color:#f59e0b;">Restaurar plantilla oficial</button>
-                <div style="display:flex; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary" onclick="openDealEmailModal(_docEdState.proposalId)" style="border-color:rgba(16,185,129,0.5); color:#34d399;">✉ Enviar por Correo</button>
                     <button type="button" class="btn-secondary" onclick="saveActiveDealDoc(false)">Guardar cambios</button>
                     <button type="button" class="btn-primary" onclick="saveActiveDealDoc(true)">Guardar y Descargar PDF</button>
                 </div>
