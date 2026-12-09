@@ -3,7 +3,7 @@ from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.signature_stamp import stamp_consultant_signature
 from app.services.pdf_generator import clean_latin1
-from app.services.contract_clauses import build_contract_clauses
+from app.services.contract_clauses import build_contract_clauses, build_contract_glossary
 from app.services.pdf_layout_helpers import draw_info_table
 
 class CoralisContractPdf(FPDF):
@@ -136,9 +136,27 @@ def generate_contract_pdf(
         pdf.multi_cell(178, 2.9, clean_latin1(text))
         pdf.ln(1.1)
 
+    # GLOSARIO TÉCNICO Y NORMATIVO EN LETRA PEQUEÑA (Anexo Interpretativo Vinculante)
+    if pdf.get_y() > 205:
+        pdf.add_page()
+    else:
+        pdf.ln(2.0)
+    pdf.set_fill_color(236, 244, 252)
+    pdf.set_draw_color(195, 210, 225)
+    pdf.set_font("Helvetica", "B", 7.4)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(178, 5.2, clean_latin1("  GLOSARIO TÉCNICO, OPERATIVO Y NORMATIVO DE SIGLAS (ANEXO INTERPRETATIVO)"), border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_fill_color(250, 252, 255)
+    pdf.set_draw_color(200, 215, 230)
+    pdf.set_font("Helvetica", "", 5.8)
+    pdf.set_text_color(45, 50, 60)
+    glossary_lines = [f"- {term}: {defn}" for term, defn in build_contract_glossary()]
+    pdf.multi_cell(178, 2.55, clean_latin1("\n".join(glossary_lines)), border=1, fill=True)
+
     # BLOQUE DE FIRMAS
-    pdf.ln(2.0)
-    if pdf.get_y() > 248:
+    pdf.ln(3.0)
+    if pdf.get_y() > 246:
         pdf.add_page()
 
     y_sig = pdf.get_y()

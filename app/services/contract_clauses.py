@@ -169,3 +169,25 @@ def build_contract_clauses(
             f"{consultant_email} · {consultant_phone}. Las comunicaciones enviadas a estos correos tendrán plena validez conforme a la Ley 527 de 1999. Se firma en dos ejemplares.",
         ),
     ]
+
+
+def build_contract_glossary() -> List[Tuple[str, str]]:
+    """Retorna el glosario técnico, operativo y normativo en formato compacto para anexo interpretativo."""
+    return [
+        ("SaaS (Software as a Service)", "Acceso remoto a la aplicación en la nube por suscripción periódica sin venta ni cesión de código fuente."),
+        ("API (Application Programming Interface)", "Interfaz de programación para intercambio seguro de datos con plataformas externas (p. ej., ALEGRA o pasarelas)."),
+        ("PWA & Offline-First", "Aplicación Web Progresiva instalada en celular capaz de registrar lecturas sin internet y sincronizar al recuperar señal."),
+        ("PTAP / PQRS / KPIs", "Planta de Tratamiento de Agua Potable (PTAP); Peticiones, Quejas, Reclamos y Solicitudes (PQRS); Indicadores Clave de Desempeño (KPIs)."),
+        ("n8n / ALEGRA / Telegram", "Motor de flujos automatizados (n8n); software contable en la nube del cliente (ALEGRA); canal de notificaciones operativas (Telegram)."),
+        ("IA / LLMs", "Inteligencia Artificial y Modelos Extensos de Lenguaje empleados bajo minimización de datos sensibles para soporte y automatizaciones."),
+        ("VPS / SSD / HA / DRP", "Servidor Privado Virtual (VPS) con disco sólido (SSD); Alta Disponibilidad multizona (HA) y Recuperación ante Desastres (DRP) excluidos de tarifa base."),
+        ("TIC / LAN / WiFi / CAD / GIS", "Tecnologías de Información y Comunicaciones (TIC); redes locales cableadas/inalámbricas (LAN/WiFi); software externo de planos o mapas (CAD/GIS)."),
+        ("PSE / Adquirencia / Contracargo", "Pagos Seguros en Línea (PSE); servicios bancarios recaudadores y reversiones de pago iniciadas por titulares ante su banco."),
+        ("CCU / Ley 142 / CRA / SSPD", "Contrato de Condiciones Uniformes (CCU), Ley 142/1994 de Servicios Públicos, Comisión de Regulación (CRA) y Superintendencia (SSPD)."),
+        ("DSE / DIAN / RUT (49) / PILA", "Documento Soporte Electrónico en compras a no obligados a facturar (Res. DIAN 000167/2021); RUT No Responsable de IVA (49); Planilla de Seguridad Social (PILA)."),
+        ("UAT (User Acceptance Testing)", "Pruebas de Aceptación de Usuario con credenciales reales para verificar funcionalidad operativa antes de la Puesta en Marcha."),
+        ("SLA (Service Level Agreement)", "Acuerdo de Nivel de Servicio con tiempos objetivos de atención en horario hábil (<4h críticos / <24h soporte general)."),
+        ("SQL / CSV / XLSX", "Formatos abiertos estándar de bases de datos y hojas de cálculo para exportación autónoma de la información del cliente."),
+        ("Ransomware / Zero-Day / Phishing / TLS", "Secuestro malicioso de archivos (ransomware), fallas recién descubiertas (zero-day), engaño de credenciales (phishing) y cifrado en tránsito (TLS/SSL)."),
+        ("IPC / DANE", "Índice de Precios al Consumidor certificado por el Departamento Administrativo Nacional de Estadística (DANE) para reajuste anual."),
+    ]
