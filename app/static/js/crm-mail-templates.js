@@ -34,10 +34,10 @@ function buildMailTemplateSelectHtml(selectedKey = '') {
 }
 window.buildMailTemplateSelectHtml = buildMailTemplateSelectHtml;
 
-async function applyMailTemplateToComposer(templateKey) {
+async function applyMailTemplateToComposer(templateKey, explicitPid) {
     if (!templateKey) return;
-    const pid = document.getElementById('cm-deal')?.value || _mailState.draft.proposalId || '';
-    const toVal = document.getElementById('cm-to')?.value || _mailState.draft.to || '';
+    const pid = explicitPid !== undefined ? explicitPid : (document.getElementById('cm-deal')?.value || _mailState.draft.proposalId || '');
+    const toVal = _mailState.draft.to || document.getElementById('cm-to')?.value || '';
     try {
         const res = await fetch(`/api/v1/mail/templates/${encodeURIComponent(templateKey)}/render`, {
             method: 'POST',

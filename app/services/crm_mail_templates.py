@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS crm_email_templates (
 _SIGNATURE_BLOCK = (
     "Cordialmente,\n\n"
     "Ing. {c_name}\n"
-    "C.C. {c_doc} · Ingeniero Consultor Líder\n"
+    "Ingeniero Consultor Líder\n"
     "Celular / WhatsApp: {c_phone}\n"
     "Correo: {c_mail}"
 )
@@ -134,6 +134,9 @@ def ensure_mail_templates(cur) -> None:
             """,
             (tpl["template_key"], tpl["name"], tpl["subject_tpl"], tpl["body_tpl"], json.dumps(tpl["default_docs"])),
         )
+    cur.execute(
+        "UPDATE crm_email_templates SET body_tpl = REPLACE(body_tpl, 'C.C. {c_doc} · ', '') WHERE body_tpl LIKE '%C.C. {c_doc}%';"
+    )
 
 
 def list_mail_templates(cur) -> List[Dict[str, Any]]:

@@ -161,7 +161,7 @@ function _renderRightMailPane() {
             ${typeof buildMailTemplateSelectHtml === 'function' ? buildMailTemplateSelectHtml(d.templateKey || '') : ''}
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">Seleccionar Cliente</label><select class="form-input" onchange="onSelectMailContact(this.value)" style="width:100%; font-size:0.8rem;"><option value="">-- Elegir cliente --</option>${contactOpts}</select></div>
-                <div><label style="font-size:0.73rem; color:var(--text-muted);">Vincular Convenio (${activeNit ? `${filteredDeals.length} del cliente` : 'Adjuntos PDF 1-Clic'})</label><div style="display:flex; gap:4px;"><select id="cm-deal" class="form-input" onchange="_mailState.draft.proposalId=this.value" style="flex:1; font-size:0.8rem;"><option value="">${emptyDealLbl}</option>${dealOpts}</select><button type="button" class="btn-secondary btn-compact" onclick="loadDealDraftIntoComposer()" title="Cargar borrador formal del convenio">Borrador</button></div></div>
+                <div><label style="font-size:0.73rem; color:var(--text-muted);">Vincular Convenio (${activeNit ? `${filteredDeals.length} del cliente` : 'Adjuntos PDF 1-Clic'})</label><div style="display:flex; gap:4px;"><select id="cm-deal" class="form-input" onchange="onSelectMailDeal(this.value)" style="flex:1; font-size:0.8rem;"><option value="">${emptyDealLbl}</option>${dealOpts}</select><button type="button" class="btn-secondary btn-compact" onclick="loadDealDraftIntoComposer()" title="Cargar borrador formal del convenio">Borrador</button></div></div>
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">Para *</label><input id="cm-to" type="email" class="form-input" value="${_mEsc(d.to)}" style="width:100%; font-size:0.84rem;"></div>
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">CC (Opcional)</label><input id="cm-cc" type="email" class="form-input" value="${_mEsc(d.cc)}" style="width:100%; font-size:0.84rem;"></div>
             </div>
@@ -258,9 +258,21 @@ function onSelectMailContact(emailVal) {
     } else {
         d.proposalId = '';
     }
+    if (d.templateKey && typeof applyMailTemplateToComposer === 'function') {
+        applyMailTemplateToComposer(d.templateKey, d.proposalId);
+        return;
+    }
     renderCrmMailUI();
 }
 window.onSelectMailContact = onSelectMailContact;
+
+function onSelectMailDeal(dealId) {
+    _mailState.draft.proposalId = dealId || '';
+    if (_mailState.draft.templateKey && typeof applyMailTemplateToComposer === 'function') {
+        applyMailTemplateToComposer(_mailState.draft.templateKey, dealId || '');
+    }
+}
+window.onSelectMailDeal = onSelectMailDeal;
 
 function cancelCrmCompose() { _mailState.mode = 'read'; renderCrmMailUI(); }
 window.cancelCrmCompose = cancelCrmCompose;

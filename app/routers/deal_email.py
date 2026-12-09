@@ -85,7 +85,7 @@ def get_deal_email_draft_endpoint(proposal_id: int):
                 f"Una vez verificados firma y anticipo, suscribiremos el Acta de Inicio (ACTA-CTR-{prop_num}) con los insumos iniciales.\n\n"
                 f"Cordialmente,\n\n"
                 f"Ing. {c_name}\n"
-                f"C.C. {c_doc} · Ingeniero Consultor Líder\n"
+                f"Ingeniero Consultor Líder\n"
                 f"Celular / WhatsApp: {c_phone}\n"
                 f"Correo: {c_mail}"
             )
