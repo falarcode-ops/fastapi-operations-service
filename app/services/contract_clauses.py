@@ -77,14 +77,16 @@ def build_contract_clauses(
             "y administrativas idóneas; y (3) guardar estricta confidencialidad y reserva.",
         ),
         (
-            "CLÁUSULA DÉCIMA — ENTREGA A PRUEBAS (UAT), ACEPTACIÓN TÁCITA (LEY 527/1999) Y PUESTA EN MARCHA",
+            "CLÁUSULA DÉCIMA — ENTREGA A PRUEBAS (UAT), ACEPTACIÓN TÁCITA, NO RETRACTO Y CUMPLIMIENTO POR ENTREGA",
             f"Finalizado el Setup en el plazo estimado de cuatro (4) a cinco (5) semanas desde cumplidos los insumos del Acta de Inicio, EL CONTRATISTA notificará "
             f"por escrito la Entrega a Pruebas (UAT) con credenciales. Desde dicha notificación correrán quince (15) días hábiles improrrogables de validación: solo "
             f"fallas críticas bloqueantes reportadas por escrito suspenderán la aceptación mientras se corrigen; ajustes estéticos, alcances extra o demoras del "
             f"CONTRATANTE en entregar insumos/credenciales no retendrán el pago. Vencido el día hábil 15 sin objeciones críticas o iniciado el uso real —con plena "
             f"validez probatoria conforme a la Ley 527 de 1999 sobre mensajes de datos— quedará consolidada la Fecha de Puesta en Marcha: (1) EL CONTRATANTE pagará "
-            f"el saldo del 50% del Setup ($1.400.000 COP) en cinco (5) días calendario; y (2) desde esa fecha iniciará el cómputo de los 36 meses de vigencia del "
-            f"servicio recurrente y la causación del primer canon mensual ($490.000 COP/mes, proporcional por días si aplica).",
+            f"el saldo del 50% del Setup ($1.400.000 COP) en cinco (5) días calendario; y (2) desde esa fecha iniciará el cómputo de los 36 meses y del primer canon. "
+            f"Por tratarse de ingeniería B2B a la medida ya iniciada, no aplica derecho de retracto (Art. 47 núms. 2 y 3 Ley 1480/2011): si EL CONTRATANTE desiste "
+            f"durante el Setup sin dolo o culpa grave probada del CONTRATISTA, el anticipo del 50% ($1.400.000 COP) no será reembolsable y remunerará el alistamiento "
+            f"ejecutado. Entregada la plataforma conforme a la Cláusula Primera, la decisión unilateral del CONTRATANTE de no usarla no exime los pagos ni la permanencia.",
         ),
         (
             "CLÁUSULA DÉCIMA PRIMERA — SOPORTE (SLA), BOLSA MENSUAL Y FALLAS EXTERNAS",
@@ -94,9 +96,11 @@ def build_contract_clauses(
             "locales, cobertura celular rural o caídas en terceros (Alegra, Telegram, VPS/APIs).",
         ),
         (
-            "CLÁUSULA DÉCIMA SEGUNDA — CONTROL DE CAMBIOS Y DESARROLLOS EXTRA (OTRO SÍ)",
-            "Todo módulo nuevo, reporte complejo o integración que supere los 5 macroprocesos acordados y las 4 horas/mes de ajustes menores requerirá solicitud escrita, "
-            "cotización independiente y formalización mediante anexo bilateral (Otro Sí).",
+            "CLÁUSULA DÉCIMA SEGUNDA — CONGELAMIENTO DE ALCANCE, CONTROL DE CAMBIOS Y NO INJERENCIA DE TERCEROS",
+            "El alcance técnico queda congelado en los 5 macroprocesos descritos en la Cláusula Primera y la Oferta aprobada. Cambios de criterio subjetivo, "
+            "redefiniciones totales del proyecto, desistimiento funcional o solicitudes promovidas por terceros asesores o intervinientes posteriores a la firma no "
+            "anulan ni suspenden la aceptación UAT ni obligan al reemplazo gratuito de lo desarrollado. Todo módulo nuevo, cambio estructural o integración extra "
+            "superiores a las 4 horas/mes de ajustes menores requerirá solicitud escrita, cotización independiente y Otro Sí remunerado por separado.",
         ),
         (
             "CLÁUSULA DÉCIMA TERCERA — VERACIDAD Y DEPURACIÓN DE DATOS HISTÓRICOS",
