@@ -3,7 +3,7 @@ from typing import Dict, Any, Optional
 from fpdf import FPDF
 from app.services.deal_documents_service import DEFAULT_OFFER_CONDITIONS
 from app.services.offer_annex_pdf import render_offer_market_annex
-from app.services.pdf_layout_helpers import clean_latin1, clean_profession, draw_info_table
+from app.services.pdf_layout_helpers import clean_latin1, clean_profession, draw_info_table, draw_signature_validity_note
 from app.services.signature_stamp import stamp_consultant_signature
 
 class CoralisProposalPdf(FPDF):
@@ -354,6 +354,8 @@ def generate_offer_pdf(
         pdf.multi_cell(74, 3.2, clean_latin1(f"{signer_name[:42]}\n{signer_role}"), align="C")
     else:
         pdf.cell(74, 4, clean_latin1(f"{signer_name} · {signer_role}"), align="C")
+
+    draw_signature_validity_note(pdf, width=186.0, x=12.0, y=max(pdf.get_y() + 1.5, y_sig + 27.0))
 
     render_offer_market_annex(pdf, offer, cust, cfg, clean_latin1)
     return bytes(pdf.output())

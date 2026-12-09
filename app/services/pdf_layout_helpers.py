@@ -84,3 +84,19 @@ def draw_info_table(
             pdf.rect(x0, y_start, w_left, row_h)
             pdf.rect(x0 + w_left, y_start, w_right, row_h)
             pdf.set_xy(x0, y_start + row_h)
+
+
+SIGNATURE_VALIDITY_NOTE = (
+    "Validez de firmas: Las partes aceptan la suscripción mediante firma manuscrita en papel o firma electrónica/digitalizada "
+    "(incluida estampa gráfica) remitida por los canales electrónicos oficiales declarados (Ley 527/1999, Decreto 2364/2012, Decreto 1074/2015 y Art. 244 CGP)."
+)
+
+
+def draw_signature_validity_note(pdf, width: float = 178.0, x: Optional[float] = None, y: Optional[float] = None) -> None:
+    """Imprime la nota de validez de firma física y electrónica debajo de las firmas sin invadir el pie de página."""
+    if y is not None:
+        pdf.set_y(y)
+    pdf.set_x(x if x is not None else pdf.l_margin)
+    pdf.set_font("Helvetica", "I", 5.5)
+    pdf.set_text_color(90, 98, 110)
+    pdf.multi_cell(width, 2.5, clean_latin1(SIGNATURE_VALIDITY_NOTE), align="C")
