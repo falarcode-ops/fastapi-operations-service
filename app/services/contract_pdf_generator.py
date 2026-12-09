@@ -91,8 +91,8 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     summary_rows.extend([
         (f"REPRESENTANTE LEGAL: {disp_c}", f"DOMICILIO: {city} · {address}", 96.0),
         (f"CONTRATISTA: {c_name.upper()}", f"IDENTIFICACIÓN: {doc_display}", 96.0),
-        (f"VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% entrega)", f"MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes", 96.0),
-        ("PLAZO DE PERMANENCIA: 36 meses obligatorios", "RÉGIMEN FISCAL: No Responsable de IVA (0%)", 96.0),
+        (f"VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% UAT)", f"MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes", 96.0),
+        ("PERMANENCIA: 36 meses (desde Puesta en Marcha)", "RÉGIMEN FISCAL: No Responsable de IVA (0% · DSE)", 96.0),
     ])
     draw_info_table(pdf, "CUADRO RESUMEN DE IDENTIFICACIÓN CONTRACTUAL", summary_rows, total_w=178.0, font_size=7.4, line_h=3.6)
     pdf.ln(3)

@@ -148,7 +148,7 @@ def generate_kickoff_pdf(
     phases = [
         ("Fase 1 (Semanas 1 - 2)", f"Alistamiento en servidor gestionado por el contratista, migración de catastro depurado e integración API ALEGRA."),
         ("Fase 2 (Semanas 3 - 4)", f"Parametrización de los 5 macroprocesos de {platform_name}: Dirección, Comercial/PQRS/Telegram-n8n, Admin./Bodega, Financiero y PWA Móvil Offline."),
-        ("Fase 3 (Semana 5)", "Notificación escrita de Entrega a Pruebas (UAT) con credenciales + apertura del plazo improrrogable de 15 días hábiles (Cláusula 10a)."),
+        ("Fase 3 (Semanas 4 - 5)", "Notificación escrita de Entrega a Pruebas (UAT) con credenciales + plazo improrrogable de 15 días hábiles (Cláusula 10a · Ley 527/1999)."),
         ("Hito Go-Live y Pagos", "Con la aceptación expresa, tácita (día hábil 15) o uso real: (1) pago saldo 50% Setup ($1.400.000 COP) en 5 días calendario; (2) inicio 1a mensualidad ($490.000 COP/mes) y conteo de 36 meses."),
     ]
     for ph, detail in phases:
@@ -167,8 +167,9 @@ def generate_kickoff_pdf(
         178,
         3.5,
         clean_latin1(
-            f"En constancia de lo anterior y ratificando la plena vigencia del Contrato {contract_num} (incluidas sus cláusulas de ciberseguridad, "
-            f"usuarios, dependencia de API de terceros, intangibilidad ante cambios de administración y permanencia de 36 meses), las partes firman "
+            f"En constancia de lo anterior y ratificando la plena vigencia del Contrato {contract_num} (incluidas sus cláusulas de propiedad intelectual, "
+            f"dominio/hosting a cargo del contratante, ciberseguridad como obligación de medios, Ley 1581/2012, Ley 527/1999, DSE Res. 000167/2021, "
+            f"dependencia de API de terceros, intangibilidad ante cambios de administración y permanencia de 36 meses desde Puesta en Marcha), las partes firman "
             f"en dos (2) ejemplares de igual valor probatorio."
         ),
     )
