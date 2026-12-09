@@ -1,6 +1,9 @@
 """Servicio desacoplado de despacho de paquetes documentales vía SMTP (Gmail / corporativo)."""
 import smtplib
+from email.headerregistry import Address
 from email.message import EmailMessage
+from email.policy import SMTP
+from email.utils import formatdate, make_msgid
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.contract_pdf_generator import generate_contract_pdf
@@ -125,13 +128,15 @@ def send_smtp_email(
     if not user or not password:
         raise ValueError("Configura primero el correo remitente y la Contraseña de Aplicación SMTP de Gmail.")
 
-    msg = EmailMessage()
-    msg["From"] = f"{from_name} <{user}>" if from_name else user
+    msg = EmailMessage(policy=SMTP)
+    msg["From"] = Address(display_name=from_name, addr_spec=user) if from_name else user
     msg["To"] = to_email.strip()
     if cc_email and cc_email.strip():
         msg["Cc"] = cc_email.strip()
     msg["Subject"] = subject.strip()
-    msg.set_content(body)
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=user.split("@")[-1] if "@" in user else None)
+    msg.set_content(body, subtype="plain", charset="utf-8")
 
     for filename, data in attachments:
         maintype, subtype = ("application", "pdf") if filename.lower().endswith(".pdf") else ("application", "octet-stream")
@@ -140,11 +145,11 @@ def send_smtp_email(
     if port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=20) as server:
             server.login(user, password)
-            server.send_message(msg)
+            server.send_message(msg, from_addr=user)
     else:
         with smtplib.SMTP(host, port, timeout=20) as server:
             server.ehlo()
             server.starttls()
             server.ehlo()
             server.login(user, password)
-            server.send_message(msg)
+            server.send_message(msg, from_addr=user)
