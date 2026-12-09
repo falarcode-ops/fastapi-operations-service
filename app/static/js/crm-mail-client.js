@@ -10,8 +10,9 @@ let _mailState = {
     deals: [],
     selectedId: null,
     mode: 'read', // 'read' | 'compose'
-    draft: { to: '', cc: '', subject: '', body: '', proposalId: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'] },
+    draft: { to: '', cc: '', subject: '', body: '', proposalId: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'], templateKey: '' },
     showSmtp: false,
+    showTemplates: false,
 };
 
 function _mEsc(s) {
@@ -42,6 +43,7 @@ async function loadCrmMailClient(keepMode = false) {
         _mailState.smtp = data.smtp || {};
         _mailState.contacts = data.contacts || [];
         _mailState.deals = data.deals || [];
+        if (typeof fetchCrmMailTemplates === 'function') await fetchCrmMailTemplates();
         if (_mailState.mode === 'read' && !_mailState.selectedId && _mailState.messages.length) {
             _mailState.selectedId = _mailState.messages[0].id;
         }
@@ -93,6 +95,7 @@ function renderCrmMailUI() {
             </div>
             <hr style="border:none; border-top:1px solid var(--border-color); margin:6px 0;">
             <button type="button" id="mail-sync-btn" class="btn-secondary btn-compact" onclick="syncCrmInboxNow()" style="width:100%; justify-content:center; font-size:0.78rem;">↻ Sincronizar Clientes</button>
+            <button type="button" class="btn-secondary btn-compact" onclick="openMailTemplatesManager()" style="width:100%; justify-content:center; font-size:0.78rem;">📝 Plantillas Correo</button>
             <button type="button" class="btn-secondary btn-compact" onclick="toggleMailSmtpPanel()" style="width:100%; justify-content:center; font-size:0.78rem; color:${smtpOk ? '#34d399' : '#f59e0b'};">⚙ ${smtpOk ? 'SMTP/IMAP Listo' : 'Configurar Gmail'}</button>
             <div style="margin-top:auto; font-size:0.7rem; color:var(--text-muted); padding:8px; border-radius:8px; background:rgba(15,23,42,0.45); line-height:1.4;">
                 <strong style="color:#38bdf8;">Filtro Anti-Spam Activo</strong><br>
@@ -116,6 +119,9 @@ function renderCrmMailUI() {
 }
 
 function _renderRightMailPane() {
+    if (_mailState.showTemplates && typeof renderMailTemplatesManager === 'function') {
+        return renderMailTemplatesManager();
+    }
     if (_mailState.showSmtp) {
         const s = _mailState.smtp || {};
         return `<h3 style="margin:0 0 8px 0; font-size:1rem;">Configuración Correo Oficial (Gmail SMTP / IMAP)</h3>
@@ -142,6 +148,7 @@ function _renderRightMailPane() {
                 <h3 style="margin:0; font-size:1rem; color:#38bdf8;">Nuevo Correo Comercial</h3>
                 <button type="button" class="btn-secondary btn-compact" onclick="cancelCrmCompose()">Cerrar</button>
             </div>
+            ${typeof buildMailTemplateSelectHtml === 'function' ? buildMailTemplateSelectHtml(d.templateKey || '') : ''}
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">Seleccionar Cliente</label><select class="form-input" onchange="if(this.value) document.getElementById('cm-to').value=this.value" style="width:100%; font-size:0.8rem;"><option value="">-- Elegir cliente --</option>${contactOpts}</select></div>
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">Vincular Convenio (Adjuntos PDF 1-Clic)</label><div style="display:flex; gap:4px;"><select id="cm-deal" class="form-input" onchange="_mailState.draft.proposalId=this.value" style="flex:1; font-size:0.8rem;"><option value="">-- Ninguno --</option>${dealOpts}</select><button type="button" class="btn-secondary btn-compact" onclick="loadDealDraftIntoComposer()" title="Cargar borrador formal del convenio">Borrador</button></div></div>
@@ -218,6 +225,7 @@ window.openMailMessage = openMailMessage;
 
 function startNewCrmEmail(prefill) {
     _mailState.showSmtp = false;
+    _mailState.showTemplates = false;
     _mailState.mode = 'compose';
     _mailState.draft = Object.assign({ to: '', cc: '', subject: '', body: '', proposalId: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'] }, prefill || {});
     renderCrmMailUI();

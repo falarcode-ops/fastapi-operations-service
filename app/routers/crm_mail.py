@@ -11,6 +11,12 @@ from app.services.crm_mail_service import (
     record_outbound_email,
     sync_whitelisted_imap,
 )
+from app.services.crm_mail_templates import (
+    delete_mail_template,
+    list_mail_templates,
+    render_mail_template,
+    save_mail_template,
+)
 from app.services.email_dispatcher import (
     build_deal_attachments,
     get_smtp_public_config,
@@ -155,3 +161,51 @@ async def send_crm_mail(
             )
             db.commit()
             return {"status": "sent", "id": saved["id"], "to": to_email.strip(), "attachments": att_names}
+
+
+@router.get("/v1/mail/templates")
+@router.get("/mail/templates")
+def get_mail_templates_endpoint():
+    with get_db() as db:
+        with db.cursor() as cur:
+            tpls = list_mail_templates(cur)
+            db.commit()
+            return {"templates": tpls}
+
+
+@router.post("/v1/mail/templates")
+@router.post("/mail/templates")
+def save_mail_template_endpoint(payload: Dict[str, Any]):
+    with get_db() as db:
+        with db.cursor() as cur:
+            try:
+                saved = save_mail_template(cur, payload)
+            except ValueError as ve:
+                raise HTTPException(status_code=400, detail=str(ve))
+            db.commit()
+            return {"status": "ok", "template": saved}
+
+
+@router.delete("/v1/mail/templates/{template_key}")
+@router.delete("/mail/templates/{template_key}")
+def delete_mail_template_endpoint(template_key: str):
+    with get_db() as db:
+        with db.cursor() as cur:
+            delete_mail_template(cur, template_key)
+            db.commit()
+            return {"status": "deleted", "template_key": template_key}
+
+
+@router.post("/v1/mail/templates/{template_key}/render")
+@router.post("/mail/templates/{template_key}/render")
+def render_mail_template_endpoint(template_key: str, payload: Dict[str, Any]):
+    pid = payload.get("proposal_id")
+    pid_int = int(pid) if pid and str(pid).isdigit() else None
+    with get_db() as db:
+        with db.cursor() as cur:
+            try:
+                rendered = render_mail_template(cur, template_key, proposal_id=pid_int, to_email=str(payload.get("to_email") or ""))
+            except ValueError as ve:
+                raise HTTPException(status_code=404, detail=str(ve))
+            db.commit()
+            return rendered
