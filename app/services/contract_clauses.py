@@ -105,12 +105,14 @@ def build_contract_clauses(
         (
             "CLÁUSULA DÉCIMA CUARTA — PERMANENCIA, RESTITUCIÓN DE SUBSIDIO Y CLÁUSULA PENAL (ARTS. 1592 Y 1601 C.C.)",
             "El servicio recurrente tendrá permanencia mínima obligatoria de treinta y seis (36) meses contados desde la Fecha de Puesta en Marcha (Cláusula Décima), "
-            "siendo vinculante para la junta actual y administraciones sucesoras. En caso de terminación unilateral anticipada sin justa causa atribuible a dolo o "
-            "culpa grave probada del CONTRATISTA: (a) cesará el subsidio comercial condicionado otorgado sobre el Setup (tarifa plena de $8.500.000 COP menos $2.800.000 COP "
-            "pactados), debiendo restituirse el valor del subsidio equivalente a Cinco Millones Setecientos Mil Pesos ($5.700.000 COP); y (b) adicionalmente, conforme "
-            "a los Arts. 1592 y 1600 del Código Civil, pagará a título de pena pecuniaria el cincuenta por ciento (50%) de los cánones mensuales pendientes para "
-            "completar los 36 meses, sujetándose en todo caso al límite de proporcionalidad del Art. 1601 del Código Civil. El contrato, el acta de inicio y el estado "
-            "de cuenta de liquidación prestarán mérito ejecutivo conforme al Art. 422 del Código General del Proceso (Ley 1564 de 2012).",
+            "siendo vinculante para la junta actual y administraciones sucesoras. Las partes dejan constancia de que la ingeniería e implantación inicial de los cinco (5) "
+            "macroprocesos equivale aproximadamente a 120 horas especializadas valoradas en Ocho Millones Quinientos Mil Pesos ($8.500.000 COP) según desglose técnico "
+            "del Anexo de Oferta (M1: $1,5M · M2: $1,7M · M3: $1,25M · M4: $2,05M · M5: $2,0M), respecto del cual se otorgó subsidio comercial de $5.700.000 COP "
+            "amortizable en los 36 meses pactando un Setup de $2.800.000 COP. En caso de terminación unilateral anticipada sin justa causa atribuible a dolo o "
+            "culpa grave probada del CONTRATISTA: (a) cesará dicho subsidio comercial, debiendo restituirse el valor equivalente a Cinco Millones Setecientos Mil Pesos "
+            "($5.700.000 COP); y (b) adicionalmente, conforme a los Arts. 1592 y 1600 del Código Civil, pagará a título de pena pecuniaria el cincuenta por ciento "
+            "(50%) de los cánones mensuales pendientes para completar los 36 meses, sujetándose en todo caso al límite de proporcionalidad del Art. 1601 del Código Civil. "
+            "El contrato, el acta de inicio y el estado de cuenta de liquidación prestarán mérito ejecutivo conforme al Art. 422 del Código General del Proceso (Ley 1564 de 2012).",
         ),
         (
             "CLÁUSULA DÉCIMA QUINTA — SEGURIDAD DE LA INFORMACIÓN Y OBLIGACIÓN DE MEDIOS (ART. 1604 C.C.)",

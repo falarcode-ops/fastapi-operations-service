@@ -154,3 +154,43 @@ def render_offer_market_annex(pdf, offer: Dict[str, Any], cust: Dict[str, Any], 
         pdf.set_text_color(45, 50, 60)
         pdf.multi_cell(186, 4.0, clean_latin1(f"  {body}"), border="LRB", fill=True)
         pdf.ln(2.2)
+
+    # 5. SECCIÓN 4: DESGLOSE TÉCNICO DE TARIFA PLENA SETUP ($8,500,000 COP / ~120 HORAS)
+    pdf.ln(1.0)
+    pdf.set_font("Helvetica", "B", 8.5)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(186, 5.0, clean_latin1("4. DESGLOSE DE INGENIERÍA DEL SETUP PLENO ($8.500.000 COP · ~120 HORAS) Y SUBSIDIO A 36 MESES"), new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_fill_color(18, 38, 58)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 6.6)
+    pdf.cell(96, 4.8, clean_latin1(" MACROPROCESO / ENTREGABLE TÉCNICO DE SETUP"), border=1, fill=True)
+    pdf.cell(22, 4.8, clean_latin1("ESFUERZO"), border=1, fill=True, align="C")
+    pdf.cell(34, 4.8, clean_latin1("VALOR PLENO"), border=1, fill=True, align="C")
+    pdf.cell(34, 4.8, clean_latin1("MODELO CONVENIO"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    setup_rows = [
+        (" 1. Dirección Estratégica: VPS, Seguridad TLS, BD y Dashboards KPI", "22 h", "$1,500,000 COP", "Amortizado en 36 meses"),
+        (" 2. Comercial: Portal Web, Catastro, PQRS y Bots Telegram / n8n", "24 h", "$1,700,000 COP", "Amortizado en 36 meses"),
+        (" 3. Administrativo: Bodega Químicos/Repuestos, Compras y Cuadrillas", "18 h", "$1,250,000 COP", "Amortizado en 36 meses"),
+        (" 4. Financiero: Facturación Masiva, Cartera y API Bidireccional ALEGRA", "28 h", "$2,050,000 COP", "Amortizado en 36 meses"),
+        (" 5. Operativo: PWA Móvil 100% Offline, Fotos/GPS, PTAP y Cortes", "28 h", "$2,000,000 COP", "Amortizado en 36 meses"),
+    ]
+    for idx, (mod, hrs, val, note) in enumerate(setup_rows):
+        pdf.set_fill_color(246, 249, 252) if idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
+        pdf.set_font("Helvetica", "", 6.4)
+        pdf.set_text_color(35, 40, 50)
+        pdf.cell(96, 4.2, clean_latin1(mod), border=1, fill=True)
+        pdf.cell(22, 4.2, clean_latin1(hrs), border=1, fill=True, align="C")
+        pdf.cell(34, 4.2, clean_latin1(val), border=1, fill=True, align="R")
+        pdf.set_text_color(70, 80, 95)
+        pdf.cell(34, 4.2, clean_latin1(note), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_fill_color(235, 244, 252)
+    pdf.set_font("Helvetica", "B", 6.6)
+    pdf.set_text_color(18, 38, 58)
+    pdf.cell(96, 4.8, clean_latin1(" TOTAL SETUP PLENO (~$70,833 COP/h) VS. PAGO CONVENIO (67% SUBS.):"), border=1, fill=True)
+    pdf.cell(22, 4.8, clean_latin1("120 h"), border=1, fill=True, align="C")
+    pdf.cell(34, 4.8, clean_latin1("$8,500,000 COP"), border=1, fill=True, align="R")
+    pdf.set_text_color(16, 115, 65)
+    pdf.cell(34, 4.8, clean_latin1(f"${impl_val:,.0f} (-$5.7M)"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
