@@ -36,7 +36,14 @@ class CoralisContractPdf(FPDF):
         self.cell(52, 7, f"Página {self.page_no()}/{{nb}}", align="R")
 
 
-def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str, Any]] = None, config: Optional[Dict[str, Any]] = None) -> bytes:
+def generate_contract_pdf(
+    proposal: Dict[str, Any],
+    customer: Optional[Dict[str, Any]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    doc_override: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    ovr = doc_override or {}
+    ovr_meta = ovr.get("header_meta") or {}
     prop_num = proposal.get("proposal_number") or "PROP-2026-001"
     contract_num = f"CTR-{prop_num}"
     
@@ -45,7 +52,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     c_doc = clean_latin1(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C.")
     raw_prof = cfg.get("consultant_profession") or "Ingeniero Consultor Líder"
     c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
-    platform_name = clean_latin1(cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
+    platform_name = clean_latin1(ovr_meta.get("platform_name") or cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
     c_email = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")
     c_phone = clean_latin1(cfg.get("company_phone") or "+57 312 4812295")
     c_city = clean_latin1(cfg.get("consultant_city") or "Bogotá D.C., Colombia")
@@ -57,15 +64,18 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or proposal.get("client_name") or "ENTIDAD CONTRATANTE")
     commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or proposal.get("customer_nit") or "POR DEFINIR")
-    contact_name = clean_latin1(cust.get("contact_name") or "Representante Legal / Junta Administradora")
+    contact_name = clean_latin1(ovr_meta.get("contact_name") or cust.get("contact_name") or "Representante Legal / Junta Administradora")
     contact_role = clean_latin1(cust.get("contact_role") or "Representante Legal")
-    city = clean_latin1(cust.get("city") or "Colombia")
-    address = clean_latin1(cust.get("address") or "Veredal / Sede Principal")
+    city = clean_latin1(ovr_meta.get("city") or cust.get("city") or "Chiquinquirá, Boyacá")
+    address = clean_latin1(ovr_meta.get("address") or cust.get("address") or "Vereda Sucre Oriental, Sector El Triángulo")
     email = clean_latin1(cust.get("email") or "comercial@entidad.gov.co")
     phone = clean_latin1(cust.get("phone") or "—")
 
-    impl_val = 2800000.0 if "SUITE" in (proposal.get("title") or "").upper() else float(proposal.get("estimated_value") or 2800000.0)
-    monthly_val = 490000.0 if "SUITE" in (proposal.get("title") or "").upper() else 0.0
+    def_impl = 2800000.0 if "SUITE" in (proposal.get("title") or "").upper() else float(proposal.get("estimated_value") or 2800000.0)
+    def_mo = 490000.0 if "SUITE" in (proposal.get("title") or "").upper() else 0.0
+    impl_val = float(ovr_meta.get("setup_price") if ovr_meta.get("setup_price") is not None else def_impl)
+    monthly_val = float(ovr_meta.get("monthly_price") if ovr_meta.get("monthly_price") is not None else def_mo)
+    term_mo = int(ovr_meta.get("term_months") or 36)
 
     pdf = CoralisContractPdf(contract_num=contract_num, consultant_footer=consultant_footer, platform_name=platform_name)
     pdf.alias_nb_pages()
@@ -92,7 +102,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
         (f"REPRESENTANTE LEGAL: {disp_c}", f"DOMICILIO: {city} · {address}", 96.0),
         (f"CONTRATISTA: {c_name.upper()}", f"IDENTIFICACIÓN: {doc_display}", 96.0),
         (f"VALOR SETUP: ${impl_val:,.0f} COP (50% anticipo / 50% UAT)", f"MENSUALIDAD (SaaS & Soporte): ${monthly_val:,.0f} COP/mes", 96.0),
-        ("PERMANENCIA: 36 meses (desde Puesta en Marcha)", "RÉGIMEN FISCAL: No Responsable de IVA (0% · DSE)", 96.0),
+        (f"PERMANENCIA: {term_mo} meses (desde Puesta en Marcha)", "RÉGIMEN FISCAL: No Responsable de IVA (0% · DSE)", 96.0),
     ])
     draw_info_table(pdf, "CUADRO RESUMEN DE IDENTIFICACIÓN CONTRACTUAL", summary_rows, total_w=178.0, font_size=7.4, line_h=3.6)
     pdf.ln(3)
@@ -100,7 +110,7 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     # CONSIDERANDOS
     pdf.set_font("Helvetica", "I", 7.2)
     pdf.set_text_color(60, 65, 75)
-    intro_p = (
+    intro_p = ovr.get("intro_text") or (
         f"Entre los suscritos a saber: por una parte, {company_name}, identificada con el NIT {customer_nit}, representada legalmente por "
         f"{contact_name}, quien en adelante se denominará EL CONTRATANTE; y por la otra, {c_name.upper()}, identificado con {doc_display}, "
         f"Ingeniero Consultor Líder quien en adelante se denominará EL CONTRATISTA, hemos acordado celebrar el presente Contrato de Prestación de Servicios Profesionales "
@@ -109,16 +119,12 @@ def generate_contract_pdf(proposal: Dict[str, Any], customer: Optional[Dict[str,
     pdf.multi_cell(178, 3.2, clean_latin1(intro_p))
     pdf.ln(2)
 
-    # CLAUSULADO FORMAL (Desacoplado en app/services/contract_clauses.py)
-    clauses = build_contract_clauses(
-        city=city,
-        address=address,
-        email=email,
-        phone=phone,
-        consultant_city=c_city,
-        platform_name=platform_name,
-        consultant_email=c_email,
-        consultant_phone=c_phone,
+    # CLAUSULADO FORMAL (Desacoplado en app/services/contract_clauses.py o personalizado)
+    raw_clauses = ovr.get("clauses")
+    clauses = [(c.get("title", ""), c.get("body", "")) for c in raw_clauses] if isinstance(raw_clauses, list) and raw_clauses else build_contract_clauses(
+        city=city, address=address, email=email, phone=phone,
+        consultant_city=c_city, platform_name=platform_name,
+        consultant_email=c_email, consultant_phone=c_phone,
     )
 
     for title, text in clauses:

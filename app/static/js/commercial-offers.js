@@ -57,6 +57,9 @@ function renderOffersFromCache() {
                 <button class="action-icon-btn" onclick="downloadOfferPDF(${o.id}, '${o.offer_number}')" data-tip="Descargar PDF" title="Descargar PDF">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 </button>
+                <button class="action-icon-btn" onclick="openDealDocEditor(${o.id}, 'OFFER')" data-tip="Editar Oferta y Documentos" title="Editar Oferta y Documentos" style="color:#38bdf8;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
                 <button class="action-icon-btn" onclick="updateOfferStatus(${o.id})" data-tip="Cambiar estado" title="Cambiar estado">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 </button>
@@ -180,6 +183,12 @@ function renderContractsFromCache() {
                     <button class="action-icon-btn" onclick="downloadKickoffPDF(${c.id})" data-tip="Descargar Acta de Inicio PDF" title="Descargar Acta de Inicio PDF" style="color:#a78bfa;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
                     </button>
+                    <button class="action-icon-btn" onclick="downloadNdaPDF(${c.id}, '${c.contract_number}')" data-tip="Descargar Acuerdo NDA PDF" title="Descargar Acuerdo NDA PDF" style="color:#f59e0b;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </button>
+                    <button class="action-icon-btn" onclick="openDealDocEditor(${c.id}, 'CONTRACT')" data-tip="Editar Documentos (Oferta/Contrato/Acta/NDA)" title="Editar Documentos del Convenio" style="color:#38bdf8;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
                     <button class="action-icon-btn" onclick="openInvoiceGeneratorModal(${c.id}, '${c.contract_number}', '${c.customer_nit}')" data-tip="Emitir Cuenta de Cobro (Bre-B)" title="Emitir Cuenta de Cobro (Bre-B)" style="color:#10b981;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                     </button>
@@ -281,3 +290,8 @@ window.openInvoiceGeneratorModal = openInvoiceGeneratorModal;
 function downloadKickoffPDF(id) {
     window.open(`${CMR_API}/contracts/${id}/kickoff-pdf`, '_blank');
 }
+
+function downloadNdaPDF(id, contractNumber) {
+    window.open(`${CMR_API}/contracts/${id}/nda-pdf`, '_blank');
+}
+window.downloadNdaPDF = downloadNdaPDF;

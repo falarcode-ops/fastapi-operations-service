@@ -6,6 +6,7 @@ from app.database import get_db
 from app.services.pdf_generator import generate_offer_pdf
 from app.services.contract_pdf_generator import generate_contract_pdf
 from app.services.kickoff_pdf_generator import generate_kickoff_pdf
+from app.services.deal_documents_service import load_saved_doc
 
 router = APIRouter(tags=["Gestión de Ofertas & Propuestas CORALIS-PS"])
 
@@ -192,7 +193,9 @@ def download_offer_pdf(offer_id: int):
                 "validity_days": 30,
                 "salesperson": f"Ing. {c_name}"
             }
-            pdf_bytes = generate_offer_pdf(offer_data, cust, cfg)
+            ovr = load_saved_doc(cur, offer_id, "OFFER")
+            db.commit()
+            pdf_bytes = generate_offer_pdf(offer_data, cust, cfg, doc_override=ovr)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",
@@ -235,7 +238,9 @@ def download_contract_pdf(contract_id: int):
             cust = _lookup_customer(cur, prop["customer_nit"])
             cur.execute("SELECT key, value FROM system_config;")
             cfg = {r["key"]: r["value"] for r in cur.fetchall()}
-            pdf_bytes = generate_contract_pdf(dict(prop), cust, cfg)
+            ovr = load_saved_doc(cur, contract_id, "CONTRACT")
+            db.commit()
+            pdf_bytes = generate_contract_pdf(dict(prop), cust, cfg, doc_override=ovr)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",
@@ -254,7 +259,9 @@ def download_kickoff_pdf(contract_id: int):
             cust = _lookup_customer(cur, prop["customer_nit"])
             cur.execute("SELECT key, value FROM system_config;")
             cfg = {r["key"]: r["value"] for r in cur.fetchall()}
-            pdf_bytes = generate_kickoff_pdf(dict(prop), cust, cfg)
+            ovr = load_saved_doc(cur, contract_id, "KICKOFF")
+            db.commit()
+            pdf_bytes = generate_kickoff_pdf(dict(prop), cust, cfg, doc_override=ovr)
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",

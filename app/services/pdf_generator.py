@@ -56,7 +56,14 @@ class CoralisProposalPdf(FPDF):
         self.cell(60, 8, f"Página {self.page_no()}/{{nb}}", align="R")
 
 
-def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]] = None, config: Optional[Dict[str, Any]] = None) -> bytes:
+def generate_offer_pdf(
+    offer: Dict[str, Any],
+    customer: Optional[Dict[str, Any]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    doc_override: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    ovr = doc_override or {}
+    ovr_meta = ovr.get("header_meta") or {}
     doc_type = clean_latin1(offer.get("doc_type", "OFERTA COMERCIAL FORMAL"))
     doc_num = clean_latin1(offer.get("offer_number") or offer.get("proposal_number") or offer.get("pre_quote_number") or "PROP-2026-001")
     
@@ -78,7 +85,7 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     email = clean_latin1(cust.get("email") or "—")
     phone = clean_latin1(cust.get("phone") or "—")
 
-    platform_name = clean_latin1(cfg.get("platform_name") or offer.get("platform_name") or "HIDRION")
+    platform_name = clean_latin1(ovr_meta.get("platform_name") or cfg.get("platform_name") or offer.get("platform_name") or "HIDRION")
     pdf = CoralisProposalPdf(doc_type=doc_type, doc_num=doc_num, consultant_footer=consultant_footer, platform_name=platform_name)
     pdf.alias_nb_pages()
     pdf.add_page()
@@ -91,8 +98,8 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(70, 75, 85)
-    created_at = clean_latin1(str(offer.get("created_at") or "2026-11-06")[:10])
-    validity = offer.get("validity_days") or 30
+    created_at = clean_latin1(str(ovr_meta.get("doc_date") or offer.get("created_at") or "2026-11-06")[:10])
+    validity = ovr_meta.get("validity_days") or offer.get("validity_days") or 30
     salesperson = clean_latin1(offer.get("salesperson") or f"Ing. {c_name}")
     pdf.cell(93, 5.8, clean_latin1(f"Fecha de Emisión: {created_at}"), new_x="RIGHT")
     pdf.cell(93, 5.8, clean_latin1(f"Validez Comercial: {validity} días calendario"), new_x="LMARGIN", new_y="NEXT")
@@ -136,7 +143,9 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
 
     pdf.set_font("Helvetica", "", 8.5)
     pdf.set_text_color(50, 55, 65)
-    if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper():
+    if ovr.get("scope_text"):
+        scope_text = str(ovr["scope_text"])
+    elif "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper():
         scope_text = (
             "Implantacion de Suite Operativa Integral para Acueducto / PYME bajo 5 Macroprocesos: "
             "(1) Direccion Estrategica: Dashboards gerenciales de telemetria, indicadores clave (KPIs) y reporteria normativa; "
@@ -172,12 +181,12 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
     pdf.cell(42, 6.4, clean_latin1("TARIFA ESPECIAL CONVENIO"), border=1, fill=True, align="C")
     pdf.cell(30, 6.4, clean_latin1("AHORRO REAL"), border=1, fill=True, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    impl_val = float(offer.get("implementation_price") or offer.get("estimated_implementation") or 2800000.0)
-    month_val = float(offer.get("monthly_price") or offer.get("estimated_monthly") or 490000.0)
+    impl_val = float(ovr_meta.get("setup_price") if ovr_meta.get("setup_price") is not None else (offer.get("implementation_price") or offer.get("estimated_implementation") or 2800000.0))
+    month_val = float(ovr_meta.get("monthly_price") if ovr_meta.get("monthly_price") is not None else (offer.get("monthly_price") or offer.get("estimated_monthly") or 490000.0))
 
     # Valores comerciales de referencia
-    comm_impl = 8500000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else impl_val * 2.0
-    comm_month = 1130000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else month_val * 2.0
+    comm_impl = float(ovr_meta.get("commercial_setup") or (8500000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else impl_val * 2.0))
+    comm_month = float(ovr_meta.get("commercial_monthly") or (1130000.0 if "SUITE" in pkg_code.upper() or "TRIANGULO" in company_name.upper() else month_val * 2.0))
 
     save_impl_pct = round((1.0 - (impl_val / comm_impl)) * 100) if comm_impl > 0 else 0
     save_impl_val = comm_impl - impl_val
@@ -339,6 +348,8 @@ def generate_offer_pdf(offer: Dict[str, Any], customer: Optional[Dict[str, Any]]
         "- Veracidad de Datos Migrados: La fidelidad, cuadre de cartera y depuracion de la informacion suministrada para la carga inicial son responsabilidad del cliente.",
         "- Permanencia & Clausula Penal: Permanencia de 36 meses desde la Puesta en Marcha, vinculante a directivas sucesoras. La terminacion anticipada sin justa causa exige restituir el subsidio comercial otorgado del Setup ($5.700.000 COP = $8.5M plena menos $2.8M pactado) y clausula penal del 50% de mensualidades restantes (Art. 1592 C.C.)."
     ]
+    if isinstance(ovr.get("clauses"), list) and ovr["clauses"]:
+        conditions_list = [f"- {c.get('title','')}: {c.get('body','')}" for c in ovr["clauses"]]
     cond_text = "\n".join(conditions_list)
     pdf.multi_cell(186, 2.35, clean_latin1(cond_text), border=1, fill=True)
     pdf.ln(2.0)

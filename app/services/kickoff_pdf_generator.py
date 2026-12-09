@@ -40,7 +40,10 @@ def generate_kickoff_pdf(
     proposal: Dict[str, Any],
     customer: Optional[Dict[str, Any]] = None,
     config: Optional[Dict[str, Any]] = None,
+    doc_override: Optional[Dict[str, Any]] = None,
 ) -> bytes:
+    ovr = doc_override or {}
+    ovr_meta = ovr.get("header_meta") or {}
     prop_num = proposal.get("proposal_number") or "PROP-2026-023"
     contract_num = f"CTR-{prop_num}"
     act_num = f"ACTA-{contract_num}"
@@ -50,7 +53,7 @@ def generate_kickoff_pdf(
     c_doc = clean_latin1(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C.")
     raw_prof = cfg.get("consultant_profession") or "Ingeniero Consultor Líder"
     c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
-    platform_name = clean_latin1(cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
+    platform_name = clean_latin1(ovr_meta.get("platform_name") or cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
     bre_b_key = clean_latin1(cfg.get("bre_b_key") or "3108182085")
     nequi_num = clean_latin1(cfg.get("nequi_number") or "3124812295")
 
@@ -61,9 +64,11 @@ def generate_kickoff_pdf(
     company_name = clean_latin1(cust.get("company_name") or cust.get("name") or proposal.get("client_name") or "ENTIDAD CONTRATANTE")
     commercial_name = clean_latin1(cust.get("commercial_name") or "")
     customer_nit = clean_latin1(cust.get("nit") or proposal.get("customer_nit") or "POR DEFINIR")
-    contact_name = clean_latin1(cust.get("contact_name") or "Representante Legal")
-    city = clean_latin1(cust.get("city") or "Chiquinquirá, Boyacá")
-    today_str = date.today().isoformat()
+    contact_name = clean_latin1(ovr_meta.get("contact_name") or cust.get("contact_name") or "Representante Legal")
+    city = clean_latin1(ovr_meta.get("city") or cust.get("city") or "Chiquinquirá, Boyacá")
+    today_str = clean_latin1(str(ovr_meta.get("act_date") or date.today().isoformat())[:10])
+    adv_amt = float(ovr_meta.get("advance_amount") if ovr_meta.get("advance_amount") is not None else 1400000)
+    bal_amt = float(ovr_meta.get("balance_amount") if ovr_meta.get("balance_amount") is not None else 1400000)
 
     pdf = KickoffActPdf(act_num=act_num, consultant_footer=consultant_footer, platform_name=platform_name)
     pdf.alias_nb_pages()
@@ -88,7 +93,7 @@ def generate_kickoff_pdf(
     kickoff_rows.extend([
         (f"REPRESENTANTE LEGAL: {contact_name}", f"FECHA DEL ACTA: {today_str}", 118.0),
         (f"CONTRATISTA: {c_name.upper()} ({doc_display})", f"CIUDAD: {city}", 118.0),
-        ("ANTICIPO 50% SETUP: $1,400,000 COP (Cuenta de Cobro CC-2026-001)", "SALDO 50% UAT: $1,400,000 COP", 118.0),
+        (f"ANTICIPO 50% SETUP: ${adv_amt:,.0f} COP (CC-2026-001)", f"SALDO 50% UAT: ${bal_amt:,.0f} COP", 118.0),
     ])
     draw_info_table(pdf, "1. IDENTIFICACIÓN DEL CONVENIO Y PARTES", kickoff_rows, total_w=178.0, font_size=7.5, line_h=3.7)
     pdf.ln(3.5)
@@ -99,17 +104,14 @@ def generate_kickoff_pdf(
     pdf.cell(178, 5, clean_latin1("2. CONSTANCIA DE ARRANQUE Y CONDICIÓN PRECEDENTE"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 7.6)
     pdf.set_text_color(40, 45, 55)
-    pdf.multi_cell(
-        178,
-        3.6,
-        clean_latin1(
-            f"Las partes suscriben la presente Acta de Inicio para formalizar el arranque del despliegue de la plataforma SaaS {platform_name} "
-            f"bajo los términos del Contrato {contract_num}. Se deja constancia expresa de que el inicio efectivo de las actividades de ingeniería "
-            f"y parametrización (Setup) queda perfeccionado una vez verificados: (a) la suscripción del Contrato {contract_num}; (b) el recaudo efectivo "
-            f"del anticipo del 50% ($1.400.000 COP, Cuenta de Cobro CC-2026-001, Llave Bre-B {bre_b_key} o NEQUI {nequi_num}); y (c) la entrega de los insumos iniciales "
-            f"por parte de EL CONTRATANTE listados en el numeral 3."
-        ),
+    intro_k = ovr.get("intro_text") or (
+        f"Las partes suscriben la presente Acta de Inicio para formalizar el arranque del despliegue de la plataforma SaaS {platform_name} "
+        f"bajo los términos del Contrato {contract_num}. Se deja constancia expresa de que el inicio efectivo de las actividades de ingeniería "
+        f"y parametrización (Setup) queda perfeccionado una vez verificados: (a) la suscripción del Contrato {contract_num}; (b) el recaudo efectivo "
+        f"del anticipo del 50% ($1.400.000 COP, Cuenta de Cobro CC-2026-001, Llave Bre-B {bre_b_key} o NEQUI {nequi_num}); y (c) la entrega de los insumos iniciales "
+        f"por parte de EL CONTRATANTE listados en el numeral 3."
     )
+    pdf.multi_cell(178, 3.6, clean_latin1(intro_k))
     pdf.ln(2.5)
 
     # SECCIÓN 3: CHECKLIST DE INSUMOS DEL CONTRATANTE
@@ -117,7 +119,8 @@ def generate_kickoff_pdf(
     pdf.set_text_color(18, 38, 58)
     pdf.cell(178, 5, clean_latin1("3. INSUMOS INICIALES A CARGO DEL CONTRATANTE (PARA DESPLIEGUE DE SETUP)"), new_x="LMARGIN", new_y="NEXT")
 
-    checklist = [
+    raw_chk = ovr.get("checklist")
+    checklist = [(c.get("item", ""), c.get("desc", ""), c.get("status", "[  ] Entregado")) for c in raw_chk] if isinstance(raw_chk, list) and raw_chk else [
         ("Catastro de Suscriptores y Saldos Históricos Depurados", "Hojas de cálculo/BD validadas por el Acueducto (Cláusula 13a).", "[  ] Entregado"),
         ("Acceso y Token API de Software Contable ALEGRA", "Plan activo con API gestionado por el cliente (Cláusula 20a).", "[  ] Entregado"),
         ("Dominio Web Institucional y Hosting de Página Web", "Adquiridos y costeados por el cliente (Cláusula 4a).", "[  ] Entregado"),
@@ -145,7 +148,8 @@ def generate_kickoff_pdf(
     pdf.set_text_color(18, 38, 58)
     pdf.cell(178, 5, clean_latin1("4. CRONOGRAMA MACRO DE SETUP Y REGLAS DE PUESTA EN MARCHA (GO-LIVE)"), new_x="LMARGIN", new_y="NEXT")
 
-    phases = [
+    raw_ph = ovr.get("phases")
+    phases = [(p.get("title", ""), p.get("detail", "")) for p in raw_ph] if isinstance(raw_ph, list) and raw_ph else [
         ("Fase 1 (Semanas 1 - 2)", f"Alistamiento en servidor gestionado por el contratista, migración de catastro depurado e integración API ALEGRA."),
         ("Fase 2 (Semanas 3 - 4)", f"Parametrización de los 5 macroprocesos de {platform_name}: Dirección, Comercial/PQRS/Telegram-n8n, Admin./Bodega, Financiero y PWA Móvil Offline."),
         ("Fase 3 (Semanas 4 - 5)", "Notificación escrita de Entrega a Pruebas (UAT) con credenciales + plazo improrrogable de 15 días hábiles (Cláusula 10a · Ley 527/1999)."),
@@ -163,16 +167,13 @@ def generate_kickoff_pdf(
     pdf.ln(2)
     pdf.set_font("Helvetica", "I", 7.3)
     pdf.set_text_color(60, 65, 75)
-    pdf.multi_cell(
-        178,
-        3.5,
-        clean_latin1(
-            f"En constancia de lo anterior y ratificando la plena vigencia del Contrato {contract_num} (incluidas sus cláusulas de propiedad intelectual, "
-            f"dominio/hosting a cargo del contratante, ciberseguridad como obligación de medios, Ley 1581/2012, Ley 527/1999, DSE Res. 000167/2021, "
-            f"dependencia de API de terceros, intangibilidad ante cambios de administración y permanencia de 36 meses desde Puesta en Marcha), las partes firman "
-            f"en dos (2) ejemplares de igual valor probatorio."
-        ),
+    closing_txt = ovr.get("closing_text") or (
+        f"En constancia de lo anterior y ratificando la plena vigencia del Contrato {contract_num} (incluidas sus cláusulas de propiedad intelectual, "
+        f"dominio/hosting a cargo del contratante, ciberseguridad como obligación de medios, Ley 1581/2012, Ley 527/1999, DSE Res. 000167/2021, "
+        f"dependencia de API de terceros, intangibilidad ante cambios de administración y permanencia de 36 meses desde Puesta en Marcha), las partes firman "
+        f"en dos (2) ejemplares de igual valor probatorio."
     )
+    pdf.multi_cell(178, 3.5, clean_latin1(closing_txt))
 
     # BLOQUE DE FIRMAS
     pdf.ln(5)
