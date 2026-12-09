@@ -144,13 +144,31 @@ def download_invoice_pdf(invoice_id: int):
 @router.put("/sgsst/commercial/invoices/{invoice_id}/status")
 @router.put("/v1/commercial/invoices/{invoice_id}/status")
 def update_invoice_status(invoice_id: int, payload: Dict[str, Any]):
-    new_status = payload.get("status", "PAGADA")
+    new_status = str(payload.get("status") or "PAGADA").upper().strip()
     with get_db() as db:
         with db.cursor() as cur:
+            cur.execute("SELECT status FROM invoices WHERE id = %s;", (invoice_id,))
+            prev = cur.fetchone()
+            if not prev:
+                raise HTTPException(status_code=404, detail="Cuenta de cobro no encontrada.")
+            prev_status = str(prev.get("status") or "").upper().strip()
+
             cur.execute("UPDATE invoices SET status = %s WHERE id = %s RETURNING *;", (new_status, invoice_id))
             row = cur.fetchone()
-            if not row:
-                raise HTTPException(status_code=404, detail="Cuenta de cobro no encontrada.")
+
+            if new_status == "PAGADA" and prev_status != "PAGADA":
+                amt = float(row.get("amount") or 0.0)
+                cur.execute(
+                    """
+                    INSERT INTO commercial_logs (customer_nit, interaction_type, summary, observations)
+                    VALUES (%s, 'PAGO', %s, %s);
+                    """,
+                    (
+                        row.get("customer_nit") or "N/A",
+                        f"Recaudo confirmado: {row.get('invoice_number')} (${amt:,.0f} COP)",
+                        f"Concepto: {row.get('concept') or 'Cuenta de Cobro'} | Estado actualizado a PAGADA automáticamente.",
+                    ),
+                )
             db.commit()
             return dict(row)
 
