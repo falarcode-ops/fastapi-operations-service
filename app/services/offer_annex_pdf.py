@@ -43,7 +43,7 @@ def render_offer_market_annex(pdf, offer: Dict[str, Any], cust: Dict[str, Any], 
         (" Conciliación IA de Pagos por Telegram", "No incluye", "No incluye", "Incluido (Lectura IA)"),
         (" Cruce Facturas Proveedor vs. Materiales", "No incluye", "Módulo ERP adicional", "Auditoría Automática"),
         (" Generador PDF (Contratos CCU / Actas)", "Solo recibo estándar", "Limitado / Costo extra", "Automatizado a 1 Clic"),
-        (" Bolsa Ingeniería Mensual & Garantía", "Tickets genéricos", "Cobro extra por hora", "Incluye 4h/mes + SLA <24h"),
+        (" Bolsa Ingeniería Mensual & Garantía", "Tickets genéricos", "Cobro extra por hora", "4h/mes (<4h crít. / <24h)"),
     ]
 
     for idx, (crit, opt_a, opt_b, opt_c) in enumerate(bench_rows):

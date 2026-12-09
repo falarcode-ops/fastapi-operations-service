@@ -134,11 +134,11 @@ def generate_contract_pdf(
         pdf.set_font("Helvetica", "", 7.0)
         pdf.set_text_color(40, 45, 55)
         pdf.multi_cell(178, 2.9, clean_latin1(text))
-        pdf.ln(1.5)
+        pdf.ln(1.1)
 
     # BLOQUE DE FIRMAS
-    pdf.ln(4)
-    if pdf.get_y() > 240:
+    pdf.ln(2.0)
+    if pdf.get_y() > 248:
         pdf.add_page()
 
     y_sig = pdf.get_y()

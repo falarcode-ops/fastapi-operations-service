@@ -35,10 +35,8 @@ def build_nda_clauses(platform_name: str = "HIDRION", post_term_years: int = 3) 
             "y el Decreto 1074 de 2015. Las políticas de almacenamiento de terceros proveedores externos de IA escapan al control del CONTRATISTA, quien obrará con debida diligencia técnica.",
         ),
         (
-            "SEXTA — DEVOLUCIÓN DE DATOS, DOMINIO WEB Y PURGA DE CREDENCIALES",
-            "Al finalizar el convenio por cualquier causa y previo paz y salvo integral: (1) EL CONTRATISTA entregará dentro de 15 días calendario copia íntegra en "
-            "formatos abiertos (.xlsx / .csv / .sql); (2) EL CONTRATANTE conserva propiedad y control directo de su dominio web institucional y hosting; y "
-            "(3) confirmada la entrega, EL CONTRATISTA revocará y eliminará definitivamente las credenciales de ALEGRA y sesiones operativas delegadas.",
+            "SEXTA — DEVOLUCIÓN AUTÓNOMA DE DATOS, DOMINIO WEB Y PURGA DE CREDENCIALES",
+            "Durante la vigencia, EL CONTRATANTE dispondrá de exportación autónoma en formatos abiertos (.xlsx / .csv / .sql). Al finalizar el convenio por cualquier causa y sin sujeción a paz y salvo: (1) permanecerá habilitada la autodescarga de datos durante treinta (30) días calendario previos a la purga definitiva del servidor (Art. 2.2.2.25.5.2 Decreto 1074/2015); (2) EL CONTRATANTE conserva propiedad y control directo de su dominio web institucional y hosting; y (3) vencido dicho término o confirmada la descarga, EL CONTRATISTA revocará credenciales de ALEGRA y eliminará copias remanentes.",
         ),
         (
             "SÉPTIMA — VIGENCIA Y RESERVA POST-CONTRACTUAL",

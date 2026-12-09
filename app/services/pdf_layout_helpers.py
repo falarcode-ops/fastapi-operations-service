@@ -1,8 +1,38 @@
-from typing import List, Tuple, Union
-from app.services.pdf_generator import clean_latin1
+from typing import List, Optional, Tuple, Union
 
 
 RowSpec = Union[Tuple[str], Tuple[str, str], Tuple[str, str, float]]
+
+
+def clean_latin1(text: str) -> str:
+    """Normaliza caracteres tipográficos UTF-8 a latin-1 compatible con FPDF/Helvetica."""
+    if not text:
+        return ""
+    replacements = {
+        "\u2022": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2026": "...",
+    }
+    for k, v in replacements.items():
+        text = text.replace(k, v)
+    return text.encode("latin-1", errors="replace").decode("latin-1")
+
+
+def clean_profession(raw_prof: Optional[str]) -> str:
+    """Limpia etiquetas de marca interna del cargo profesional mostrado en firmas PDF."""
+    base = (raw_prof or "Ingeniero Consultor Líder")
+    cleaned = (
+        base.replace("— CORALIS-PS", "")
+        .replace("- CORALIS-PS", "")
+        .replace("CORALIS-PS", "")
+        .strip(" -—·")
+    )
+    return clean_latin1(cleaned or "Ingeniero Consultor Líder")
 
 
 def draw_info_table(

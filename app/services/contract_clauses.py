@@ -27,7 +27,7 @@ def build_contract_clauses(
             "El software, código fuente, arquitectura, diseños y algoritmos son propiedad exclusiva e inalienable del Ing. Fabián Andrés Alarcón Chávez (Decisión "
             "Andina 351 de 1993, Art. 23, y Ley 23 de 1982). EL CONTRATANTE accede a la plataforma mediante licencia de uso SaaS temporal, no exclusiva e "
             "intransferible durante la vigencia contractual, sin cesión patrimonial ni entrega de código fuente. Todos los datos de suscriptores e históricos "
-            "pertenecen exclusivamente al CONTRATANTE; a la terminación y previo paz y salvo integral, se entregará volcado íntegro en formato abierto estándar (SQL/CSV/XLSX).",
+            "pertenecen exclusivamente al CONTRATANTE, quien podrá descargar respaldos de forma autónoma desde el módulo de exportación en formato abierto estándar (SQL/CSV/XLSX) sin condicionamiento a paz y salvo.",
         ),
         (
             "CLÁUSULA TERCERA — EXCLUSIÓN DE SERVICIOS TIC PROPIOS DE LA ENTIDAD",
@@ -66,7 +66,7 @@ def build_contract_clauses(
             "El canon mensual se cobrará mediante Cuenta de Cobro emitida dentro de los primeros cinco (5) días calendario de cada mes vencido, adjuntando RUT (Resp. 49) "
             "y soporte de aportes a Seguridad Social conforme a la normativa PILA vigente aplicable a trabajadores independientes, para que EL CONTRATANTE legalice el pago "
             "mediante Documento Soporte Electrónico (DSE - Resolución DIAN 000167 de 2021 y modificatorias) en Alegra. La mora superior a ocho (8) días calendario "
-            "faculta al CONTRATISTA para suspender temporalmente el acceso web y sincronización PWA sin incumplimiento contractual.",
+            "faculta al CONTRATISTA para suspender el acceso operativo web y sincronización PWA sin incumplimiento contractual, manteniendo activo el acceso solo para exportación autónoma de datos.",
         ),
         (
             "CLÁUSULA NOVENA — PROTECCIÓN DE DATOS Y TRANSMISIÓN INTERNACIONAL (LEY 1581 DE 2012)",
@@ -153,8 +153,9 @@ def build_contract_clauses(
             "CLÁUSULA VIGÉSIMA SEGUNDA — REAJUSTE ANUAL (IPC), PRÓRROGA Y TERMINACIÓN",
             "El canon mensual ($490.000 COP) permanecerá congelado durante los primeros 12 meses de servicio; del mes 13 en adelante se reajustará anualmente según el "
             "IPC certificado por el DANE. Vencidos los 36 meses iniciales, se prorrogará por periodos de 12 meses salvo aviso escrito con 60 días calendario de antelación. "
-            "La mora mayor a 30 días faculta la terminación por EL CONTRATISTA y exigibilidad de saldos/penalidad. Al cierre previo paz y salvo, habrá 15 días hábiles "
-            "para entrega de volcado y a los 30 días calendario podrán purgarse definitivamente los datos del servidor.",
+            "La mora mayor a 30 días faculta la terminación por EL CONTRATISTA y exigibilidad de saldos/penalidad. Terminado el convenio por cualquier causa, "
+            "EL CONTRATISTA mantendrá habilitado el módulo de exportación autónoma durante treinta (30) días calendario para respaldo final incondicional, vencidos "
+            "los cuales ejecutará la purga definitiva del servidor (Art. 2.2.2.25.5.2 Decreto 1074/2015). Extracciones asistidas por fuera de la herramienta estándar se cotizarán aparte.",
         ),
         (
             "CLÁUSULA VIGÉSIMA TERCERA — NATURALEZA CIVIL/COMERCIAL, PRELACIÓN Y SOLUCIÓN DE CONTROVERSIAS (LEY 2220/2022)",
