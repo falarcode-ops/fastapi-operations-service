@@ -52,6 +52,7 @@ async function loadCrmMailClient(keepMode = false) {
             _mailState.selectedId = _mailState.messages[0].id;
         }
         renderCrmMailUI();
+        _ensureMailAutoSync();
     } catch (e) {
         root.innerHTML = `<div style="padding:24px; color:#f87171;">${_mEsc(e.message)}</div>`;
     }
@@ -103,7 +104,8 @@ function renderCrmMailUI() {
             <button type="button" class="btn-secondary btn-compact" onclick="toggleMailSmtpPanel()" style="width:100%; justify-content:center; font-size:0.78rem; color:${smtpOk ? '#34d399' : '#f59e0b'};">⚙ ${smtpOk ? 'SMTP/IMAP Listo' : 'Configurar Gmail'}</button>
             <div style="margin-top:auto; font-size:0.7rem; color:var(--text-muted); padding:8px; border-radius:8px; background:rgba(15,23,42,0.45); line-height:1.4;">
                 <strong style="color:#38bdf8;">Filtro Anti-Spam Activo</strong><br>
-                Lista blanca: ${_mailState.contacts.length} cliente(s) registrados.
+                Lista blanca: ${_mailState.contacts.length} cliente(s).<br>
+                <span style="color:${smtpOk ? '#34d399' : '#94a3b8'};">${smtpOk ? '● Auto-sync: cada 3 min' : '○ Auto-sync en pausa'}</span>
             </div>
         </div>
 
@@ -309,19 +311,41 @@ async function saveCrmMailSmtp() {
 }
 window.saveCrmMailSmtp = saveCrmMailSmtp;
 
-async function syncCrmInboxNow() {
+let _mailAutoSyncTimer = null;
+let _mailSyncInFlight = false;
+
+function _ensureMailAutoSync() {
+    if (_mailAutoSyncTimer) return;
+    _mailAutoSyncTimer = setInterval(() => {
+        if (document.hidden || _mailSyncInFlight) return;
+        if (!_mailState.smtp || !_mailState.smtp.configured) return;
+        const pane = document.getElementById('tab-mail');
+        if (!pane || !pane.classList.contains('active')) return;
+        if (_mailState.mode === 'compose' || _mailState.showSmtp || _mailState.showTemplates) return;
+        syncCrmInboxNow(true);
+    }, 180000);
+}
+
+async function syncCrmInboxNow(silent = false) {
+    if (_mailSyncInFlight) return;
+    _mailSyncInFlight = true;
     const btn = document.getElementById('mail-sync-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Sincronizando...'; }
+    if (btn && !silent) { btn.disabled = true; btn.textContent = 'Sincronizando...'; }
     try {
         const res = await fetch('/api/v1/mail/sync', { method: 'POST' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.detail || 'Error IMAP');
-        if (typeof showToast === 'function') showToast(`Sincronizados ${d.synced} correo(s) nuevo(s) de ${d.contacts_checked} cliente(s)`, 'success');
-        await loadCrmMailClient(true);
+        if (!silent && typeof showToast === 'function') {
+            showToast(`Sincronizados ${d.synced} correo(s) nuevo(s) de ${d.contacts_checked} cliente(s)`, 'success');
+        } else if (silent && d.synced > 0 && typeof showToast === 'function') {
+            showToast(`📩 ${d.synced} correo(s) nuevo(s) de cliente(s)`, 'success');
+        }
+        if (!silent || d.synced > 0) await loadCrmMailClient(true);
     } catch (e) {
-        if (typeof showToast === 'function') showToast(e.message, 'error');
+        if (!silent && typeof showToast === 'function') showToast(e.message, 'error');
     } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '↻ Sincronizar Clientes'; }
+        _mailSyncInFlight = false;
+        if (btn && !silent) { btn.disabled = false; btn.textContent = '↻ Sincronizar Clientes'; }
     }
 }
 window.syncCrmInboxNow = syncCrmInboxNow;
