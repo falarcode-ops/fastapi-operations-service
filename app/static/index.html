@@ -494,6 +494,8 @@
             </section>
 
             <!-- SECTION: Communications & Commercial Logs Tab (v12.13.0) -->
+            <section id="tab-mail" class="tab-pane"></section>
+
             <section id="tab-logs" class="tab-pane">
                 <!-- Header Bar -->
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
@@ -3123,7 +3125,7 @@
     <script src="js/auth.js?v=1.7.3"></script>
     <script src="js/auth-otp.js?v=12.18.3"></script>
     <!-- Layer 2: Dashboard & Data -->
-    <script src="js/dashboard.js?v=12.62.1"></script>
+    <script src="js/dashboard.js?v=1.7.61"></script>
     <script src="js/chat.js?v=12.18.3"></script>
     <!-- Layer 3: Feature Modules -->
     <script src="js/customers.js?v=1.7.11"></script>
@@ -3140,8 +3142,9 @@
     <script src="js/commercial-config.js?v=1.7.37"></script>
     <script src="js/commercial-packages.js?v=12.36.0"></script>
     <script src="js/commercial-pricing.js?v=12.18.3"></script>
-    <script src="js/commercial-doc-editor.js?v=1.7.60"></script>
+    <script src="js/commercial-doc-editor.js?v=1.7.61"></script>
     <script src="js/commercial-email-modal.js?v=1.7.60"></script>
+    <script src="js/crm-mail-client.js?v=1.7.61"></script>
     <script src="js/commercial-offers.js?v=1.7.50"></script>
     <script src="js/commercial-invoices.js?v=1.7.35"></script>
     <script src="js/commercial-diagnostics.js?v=1.7.48"></script>
@@ -3198,6 +3201,12 @@
         </button>
 
         <div class="rail-divider"></div>
+
+        <!-- Correo Comercial (Gmail/Outlook CRM sin spam) -->
+        <button class="rail-item" id="bot-nav-mail" onclick="switchTab('mail')" title="Correo Comercial (Solo Clientes)">
+            <svg viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span class="rail-label">Correo</span>
+        </button>
 
         <!-- Comunicaciones -->
         <button class="rail-item" id="bot-nav-logs" onclick="switchTab('logs')" title="Comunicaciones & Bitácora">

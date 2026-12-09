@@ -131,6 +131,7 @@ function switchTab(tabId) {
         commercial: ['Gestion Comercial', isAdvisor() ? 'Pre-Ofertas y propuestas de su gestion.' : 'Catalogo de paquetes, tarifario y propuestas comerciales.'],
         customers:  ['Clientes', isAdvisor() ? 'Clientes asignados a su gestion.' : 'Listado de clientes y contactos de ALACOR.'],
         logs:             ['Comunicaciones & Bitácora', 'Buscador inteligente y trazabilidad de correos N8N, cotizaciones y gestiones.'],
+        mail:             ['Correo Comercial', 'Buzón estilo Gmail/Outlook libre de spam — solo clientes y convenios (SMTP / IMAP).'],
         'social-publisher': ['Marketing & Redes Sociales', 'Estudio de contenidos multicanal, programación editorial y sincronización con N8N.'],
         chat:             ['Historial del Chatbot', 'Conversaciones e intenciones detectadas.'],
         users:            ['Gestion de Usuarios', 'Administracion de usuarios, asesores comerciales, credenciales y permisos.'],
@@ -147,6 +148,11 @@ function switchTab(tabId) {
     if (tabId === 'logs') {
         if (typeof loadCommunicationsFeed === 'function') {
             loadCommunicationsFeed();
+        }
+    }
+    if (tabId === 'mail') {
+        if (typeof loadCrmMailClient === 'function') {
+            loadCrmMailClient();
         }
     }
 
