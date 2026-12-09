@@ -10,13 +10,17 @@ let _mailState = {
     deals: [],
     selectedId: null,
     mode: 'read', // 'read' | 'compose'
-    draft: { to: '', cc: '', subject: '', body: '', proposalId: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'], templateKey: '' },
+    draft: { to: '', cc: '', subject: '', body: '', proposalId: '', customerNit: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'], templateKey: '' },
     showSmtp: false,
     showTemplates: false,
 };
 
 function _mEsc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function _normNit(n) {
+    return String(n ?? '').replace(/[^0-9a-z]/gi, '').toUpperCase();
 }
 
 function _mFmtDate(iso) {
@@ -141,8 +145,14 @@ function _renderRightMailPane() {
 
     if (_mailState.mode === 'compose') {
         const d = _mailState.draft;
-        const contactOpts = _mailState.contacts.map(c => `<option value="${_mEsc(c.email)}">${_mEsc(c.commercial_name || c.company_name)} — ${_mEsc(c.email)}</option>`).join('');
-        const dealOpts = _mailState.deals.map(p => `<option value="${p.id}" ${String(d.proposalId) === String(p.id) ? 'selected' : ''}>${_mEsc(p.proposal_number)} — ${_mEsc(p.client_name)}</option>`).join('');
+        const activeNit = _normNit(d.customerNit);
+        const contactOpts = _mailState.contacts.map(c => {
+            const sel = (d.to && c.email.toLowerCase() === d.to.toLowerCase()) || (activeNit && _normNit(c.nit) === activeNit);
+            return `<option value="${_mEsc(c.email)}" ${sel ? 'selected' : ''}>${_mEsc(c.commercial_name || c.company_name)} — ${_mEsc(c.email)}</option>`;
+        }).join('');
+        const filteredDeals = activeNit ? _mailState.deals.filter(p => _normNit(p.customer_nit) === activeNit) : _mailState.deals;
+        const dealOpts = filteredDeals.map(p => `<option value="${p.id}" ${String(d.proposalId) === String(p.id) ? 'selected' : ''}>${_mEsc(p.proposal_number)} — ${_mEsc(p.client_name)}</option>`).join('');
+        const emptyDealLbl = activeNit && !filteredDeals.length ? '-- Sin convenios para este cliente --' : '-- Ninguno --';
         const chk = (k, lbl) => `<label style="display:flex; align-items:center; gap:4px; font-size:0.78rem;"><input type="checkbox" class="cm-doc-chk" value="${k}" ${(d.docs || []).includes(k) ? 'checked' : ''}> ${lbl}</label>`;
         return `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h3 style="margin:0; font-size:1rem; color:#38bdf8;">Nuevo Correo Comercial</h3>
@@ -150,8 +160,8 @@ function _renderRightMailPane() {
             </div>
             ${typeof buildMailTemplateSelectHtml === 'function' ? buildMailTemplateSelectHtml(d.templateKey || '') : ''}
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                <div><label style="font-size:0.73rem; color:var(--text-muted);">Seleccionar Cliente</label><select class="form-input" onchange="if(this.value) document.getElementById('cm-to').value=this.value" style="width:100%; font-size:0.8rem;"><option value="">-- Elegir cliente --</option>${contactOpts}</select></div>
-                <div><label style="font-size:0.73rem; color:var(--text-muted);">Vincular Convenio (Adjuntos PDF 1-Clic)</label><div style="display:flex; gap:4px;"><select id="cm-deal" class="form-input" onchange="_mailState.draft.proposalId=this.value" style="flex:1; font-size:0.8rem;"><option value="">-- Ninguno --</option>${dealOpts}</select><button type="button" class="btn-secondary btn-compact" onclick="loadDealDraftIntoComposer()" title="Cargar borrador formal del convenio">Borrador</button></div></div>
+                <div><label style="font-size:0.73rem; color:var(--text-muted);">Seleccionar Cliente</label><select class="form-input" onchange="onSelectMailContact(this.value)" style="width:100%; font-size:0.8rem;"><option value="">-- Elegir cliente --</option>${contactOpts}</select></div>
+                <div><label style="font-size:0.73rem; color:var(--text-muted);">Vincular Convenio (${activeNit ? `${filteredDeals.length} del cliente` : 'Adjuntos PDF 1-Clic'})</label><div style="display:flex; gap:4px;"><select id="cm-deal" class="form-input" onchange="_mailState.draft.proposalId=this.value" style="flex:1; font-size:0.8rem;"><option value="">${emptyDealLbl}</option>${dealOpts}</select><button type="button" class="btn-secondary btn-compact" onclick="loadDealDraftIntoComposer()" title="Cargar borrador formal del convenio">Borrador</button></div></div>
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">Para *</label><input id="cm-to" type="email" class="form-input" value="${_mEsc(d.to)}" style="width:100%; font-size:0.84rem;"></div>
                 <div><label style="font-size:0.73rem; color:var(--text-muted);">CC (Opcional)</label><input id="cm-cc" type="email" class="form-input" value="${_mEsc(d.cc)}" style="width:100%; font-size:0.84rem;"></div>
             </div>
@@ -227,10 +237,30 @@ function startNewCrmEmail(prefill) {
     _mailState.showSmtp = false;
     _mailState.showTemplates = false;
     _mailState.mode = 'compose';
-    _mailState.draft = Object.assign({ to: '', cc: '', subject: '', body: '', proposalId: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'] }, prefill || {});
+    _mailState.draft = Object.assign({ to: '', cc: '', subject: '', body: '', proposalId: '', customerNit: '', docs: ['OFFER', 'CONTRACT', 'NDA', 'INVOICE'], templateKey: '' }, prefill || {});
     renderCrmMailUI();
 }
 window.startNewCrmEmail = startNewCrmEmail;
+
+function onSelectMailContact(emailVal) {
+    const d = _mailState.draft;
+    d.cc = document.getElementById('cm-cc')?.value || d.cc || '';
+    d.subject = document.getElementById('cm-subject')?.value || d.subject || '';
+    d.body = document.getElementById('cm-body')?.value || d.body || '';
+    d.docs = Array.from(document.querySelectorAll('.cm-doc-chk:checked')).map(c => c.value);
+    d.to = emailVal || '';
+    const match = _mailState.contacts.find(c => (c.email || '').toLowerCase() === (emailVal || '').toLowerCase());
+    d.customerNit = match ? (match.nit || '') : '';
+    if (d.customerNit) {
+        const nitKey = _normNit(d.customerNit);
+        const deals = _mailState.deals.filter(p => _normNit(p.customer_nit) === nitKey);
+        d.proposalId = deals.length === 1 ? String(deals[0].id) : '';
+    } else {
+        d.proposalId = '';
+    }
+    renderCrmMailUI();
+}
+window.onSelectMailContact = onSelectMailContact;
 
 function cancelCrmCompose() { _mailState.mode = 'read'; renderCrmMailUI(); }
 window.cancelCrmCompose = cancelCrmCompose;
