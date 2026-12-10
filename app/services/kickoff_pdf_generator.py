@@ -54,7 +54,7 @@ def generate_kickoff_pdf(
     raw_prof = cfg.get("consultant_profession") or "Ingeniero Consultor Líder"
     c_prof = clean_latin1(raw_prof.replace("— CORALIS-PS", "").replace("- CORALIS-PS", "").replace("CORALIS-PS", "").strip() or "Ingeniero Consultor Líder")
     platform_name = clean_latin1(ovr_meta.get("platform_name") or cfg.get("platform_name") or proposal.get("platform_name") or "HIDRION")
-    bre_b_key = clean_latin1(cfg.get("bre_b_key") or "3108182085")
+    bre_b_key = clean_latin1(cfg.get("bre_b_key") or "").strip()
     nequi_num = clean_latin1(cfg.get("nequi_number") or "3124812295")
 
     doc_display = f"C.C. {c_doc}" if not c_doc.upper().startswith("C.C.") else c_doc

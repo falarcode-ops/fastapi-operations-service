@@ -238,7 +238,7 @@ def generate_offer_pdf(
     else:
         b_doc_val = f"C.C. {b_doc_val}" if not b_doc_val.upper().startswith("C.C.") else b_doc_val
 
-    bre_key = clean_latin1(cfg.get("bre_b_key") or "3108182085").strip()
+    bre_key = clean_latin1(cfg.get("bre_b_key") or "").strip()
     bre_type = clean_latin1(cfg.get("bre_b_key_type") or "Celular").strip()
     nequi_num = clean_latin1(cfg.get("nequi_number") or "3124812295").strip()
     c_mail = clean_latin1(cfg.get("company_email") or "falarcon.apps2024@gmail.com")

@@ -56,7 +56,7 @@ def get_deal_email_draft_endpoint(proposal_id: int):
             c_doc = cfg.get("consultant_document") or "79.922.097 de Bogotá D.C."
             c_phone = cfg.get("company_phone") or "+57 312 4812295"
             c_mail = cfg.get("company_email") or "falarcon.apps2024@gmail.com"
-            bre_b = cfg.get("bre_b_key") or "3108182085"
+            bre_b = (cfg.get("bre_b_key") or "").strip()
             nequi = cfg.get("nequi_number") or "3124812295"
 
             contact = cust.get("contact_name") or "Representante Legal"

@@ -175,7 +175,7 @@ def generate_invoice_pdf(invoice: Dict[str, Any], customer: Dict[str, Any], conf
     if not b_doc:
         b_doc = c_doc
     
-    bre_b_key = clean_latin1(config.get("bre_b_key") or "3108182085").strip()
+    bre_b_key = clean_latin1(config.get("bre_b_key") or "").strip()
     bre_b_type = clean_latin1(config.get("bre_b_key_type") or "Celular").strip()
     nequi_num = clean_latin1(config.get("nequi_number") or "3124812295").strip()
 

@@ -206,7 +206,7 @@ def render_mail_template(cur, template_key: str, proposal_id: Optional[int] = No
         "{prop_num}": str(prop.get("proposal_number") or "PROP-2026-001"),
         "{inv_num}": str(inv["invoice_number"]) if inv else "CC-2026-001",
         "{inv_amt}": f"${inv_amt:,.0f} COP",
-        "{bre_b}": str(cfg.get("bre_b_key") or "3108182085"),
+        "{bre_b}": str(cfg.get("bre_b_key") or ""),
         "{nequi}": str(cfg.get("nequi_number") or "3124812295"),
         "{c_name}": str(cfg.get("consultant_full_name") or "Fabián Andrés Alarcón Chávez"),
         "{c_doc}": str(cfg.get("consultant_document") or "79.922.097 de Bogotá D.C."),
